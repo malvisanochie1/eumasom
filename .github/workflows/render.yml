@@ -45,9 +45,10 @@ jobs:
           pip install --quiet boto3
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import os, boto3
+          endpoint = os.environ["STORAGE_ENDPOINT"].strip()
           client = boto3.client(
               "s3",
-              endpoint_url=os.environ["STORAGE_ENDPOINT"].strip(),
+              endpoint_url=endpoint if "://" in endpoint else f"https://{endpoint}",
               aws_access_key_id=os.environ["STORAGE_ACCESS_KEY_ID"].strip(),
               aws_secret_access_key=os.environ["STORAGE_SECRET_ACCESS_KEY"].strip(),
               region_name=os.environ["STORAGE_REGION"].strip(),

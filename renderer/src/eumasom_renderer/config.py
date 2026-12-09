@@ -38,6 +38,12 @@ def _env(name: str) -> str:
     return os.environ.get(name, "").strip()
 
 
+def _endpoint(name: str) -> str:
+    """Storage dashboards show the endpoint with or without its scheme; accept both."""
+    value = _env(name).rstrip("/")
+    return value if "://" in value else f"https://{value}"
+
+
 def _https(name: str) -> str:
     value = _env(name).rstrip("/")
     if not value.startswith("https://"):
@@ -51,7 +57,7 @@ def load_config() -> Config:
         raise RuntimeError(f"Missing settings: {', '.join(missing)}")
 
     return Config(
-        storage_endpoint=_https("STORAGE_ENDPOINT"),
+        storage_endpoint=_endpoint("STORAGE_ENDPOINT"),
         storage_region=_env("STORAGE_REGION"),
         bucket=_env("STORAGE_BUCKET"),
         access_key_id=_env("STORAGE_ACCESS_KEY_ID"),
