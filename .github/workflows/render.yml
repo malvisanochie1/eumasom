@@ -47,12 +47,12 @@ jobs:
           import os, boto3
           client = boto3.client(
               "s3",
-              endpoint_url=os.environ["STORAGE_ENDPOINT"],
-              aws_access_key_id=os.environ["STORAGE_ACCESS_KEY_ID"],
-              aws_secret_access_key=os.environ["STORAGE_SECRET_ACCESS_KEY"],
-              region_name=os.environ["STORAGE_REGION"],
+              endpoint_url=os.environ["STORAGE_ENDPOINT"].strip(),
+              aws_access_key_id=os.environ["STORAGE_ACCESS_KEY_ID"].strip(),
+              aws_secret_access_key=os.environ["STORAGE_SECRET_ACCESS_KEY"].strip(),
+              region_name=os.environ["STORAGE_REGION"].strip(),
           )
-          bucket = os.environ["STORAGE_BUCKET"]
+          bucket = os.environ["STORAGE_BUCKET"].strip()
           count = sum(
               client.list_objects_v2(Bucket=bucket, Prefix=prefix, MaxKeys=1).get("KeyCount", 0)
               for prefix in ("queue/", "unpublish/")

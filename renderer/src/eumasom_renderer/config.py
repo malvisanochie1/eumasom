@@ -33,28 +33,33 @@ class Config:
     time_budget_seconds: int
 
 
+def _env(name: str) -> str:
+    """Values pasted into GitHub often carry a stray space or line break; drop it."""
+    return os.environ.get(name, "").strip()
+
+
 def _https(name: str) -> str:
-    value = os.environ[name].rstrip("/")
+    value = _env(name).rstrip("/")
     if not value.startswith("https://"):
         raise RuntimeError(f"{name} must start with https://")
     return value
 
 
 def load_config() -> Config:
-    missing = [name for name in REQUIRED if not os.environ.get(name)]
+    missing = [name for name in REQUIRED if not _env(name)]
     if missing:
         raise RuntimeError(f"Missing settings: {', '.join(missing)}")
 
     return Config(
         storage_endpoint=_https("STORAGE_ENDPOINT"),
-        storage_region=os.environ["STORAGE_REGION"],
-        bucket=os.environ["STORAGE_BUCKET"],
-        access_key_id=os.environ["STORAGE_ACCESS_KEY_ID"],
-        secret_access_key=os.environ["STORAGE_SECRET_ACCESS_KEY"],
+        storage_region=_env("STORAGE_REGION"),
+        bucket=_env("STORAGE_BUCKET"),
+        access_key_id=_env("STORAGE_ACCESS_KEY_ID"),
+        secret_access_key=_env("STORAGE_SECRET_ACCESS_KEY"),
         samples_url=_https("SAMPLES_URL"),
         media_base_url=_https("MEDIA_BASE_URL"),
-        firebase_site=os.environ["FIREBASE_SITE"],
-        firebase_service_account=os.environ["FIREBASE_SERVICE_ACCOUNT"],
+        firebase_site=_env("FIREBASE_SITE"),
+        firebase_service_account=_env("FIREBASE_SERVICE_ACCOUNT"),
         site_cli=Path(os.environ.get("SITE_CLI", "../site/dist/cli.mjs")).resolve(),
         max_jobs=int(os.environ.get("RENDER_MAX_JOBS", "25")),
         time_budget_seconds=int(os.environ.get("RENDER_TIME_BUDGET_SECONDS", "3000")),
