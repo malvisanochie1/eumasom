@@ -1,0 +1,115 @@
+name: Render previews
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+env:
+  R2_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  DEMO_BASE_URL: https://eumasom.${{ vars.WORKERS_SUBDOMAIN }}.workers.dev
+
+jobs:
+  check:
+    name: Check the queue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      waiting: ${{ steps.queue.outputs.waiting }}
+    steps:
+      - name: Count waiting jobs
+        id: queue
+        run: |
+          if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_ACCOUNT_ID" ]; then
+            echo "Storage keys are not set yet."
+            echo "waiting=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pip install --quiet boto3
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, boto3
+          client = boto3.client(
+              "s3",
+              endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+              aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+              aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+              region_name="auto",
+          )
+          result = client.list_objects_v2(Bucket="eumasom-media", Prefix="queue/", MaxKeys=1)
+          print(f"waiting={result.get('KeyCount', 0)}")
+          PY
+
+  render:
+    name: Render
+    needs: check
+    if: needs.check.outputs.waiting != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    defaults:
+      run:
+        working-directory: renderer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: renderer/pyproject.toml
+
+      - name: Install
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet .
+
+      - name: Restore model and fonts
+        uses: actions/cache@v4
+        with:
+          path: |
+            renderer/models
+            renderer/fonts
+          key: render-assets-v1
+
+      - name: Fetch and verify model and fonts
+        run: |
+          mkdir -p models fonts
+          if [ ! -f models/realesr-general-x4v3.pth ]; then
+            curl -sSfL -o models/realesr-general-x4v3.pth \
+              https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth
+          fi
+          echo "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292  models/realesr-general-x4v3.pth" | sha256sum -c -
+          if [ ! -f fonts/Fraunces.ttf ]; then
+            curl -sSfL -o fonts/Fraunces.ttf \
+              "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf"
+            curl -sSfL -o fonts/Inter.ttf \
+              "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf"
+          fi
+
+      - name: Render queued previews
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          RENDER_MODEL_PATH: models/realesr-general-x4v3.pth
+          RENDER_FONT_DIR: fonts
+        run: eumasom-render
+
+  keep-schedule-alive:
+    name: Keep the schedule active
+    # GitHub pauses schedules in public repositories after 60 quiet days; re-enabling resets that.
+    if: github.event.schedule == '*/20 * * * *' && github.run_number % 500 == 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/render.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
