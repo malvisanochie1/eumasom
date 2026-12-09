@@ -1,4 +1,4 @@
-"""Thin wrapper over Cloudflare R2's S3-compatible API."""
+"""Thin wrapper over any S3-compatible bucket (Backblaze B2 in production)."""
 
 import json
 from typing import Any
@@ -14,11 +14,15 @@ class Storage:
         self._bucket = config.bucket
         self._client = boto3.client(
             "s3",
-            endpoint_url=config.endpoint_url,
+            endpoint_url=config.storage_endpoint,
             aws_access_key_id=config.access_key_id,
             aws_secret_access_key=config.secret_access_key,
-            region_name="auto",
-            config=BotoConfig(retries={"max_attempts": 4, "mode": "standard"}),
+            region_name=config.storage_region,
+            config=BotoConfig(
+                retries={"max_attempts": 4, "mode": "standard"},
+                s3={"addressing_style": "path"},
+                signature_version="s3v4",
+            ),
         )
 
     def list_keys(self, prefix: str) -> list[tuple[str, float]]:
@@ -35,6 +39,12 @@ class Storage:
 
     def get_json(self, key: str) -> Any:
         return json.loads(self.get_bytes(key))
+
+    def get_json_or(self, key: str, default: Any) -> Any:
+        try:
+            return self.get_json(key)
+        except self._client.exceptions.NoSuchKey:
+            return default
 
     def put_bytes(self, key: str, body: bytes, content_type: str) -> None:
         self._client.put_object(

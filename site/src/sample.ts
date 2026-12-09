@@ -1,0 +1,59 @@
+import { z } from 'zod';
+
+/**
+ * The finished sample, as the renderer stores it. Mirrors the schema the private pipeline writes,
+ * and is checked again here so a malformed file can never become a page.
+ */
+const hexColour = z.string().regex(/^#[0-9a-f]{6}$/i);
+const shortText = (max: number) => z.string().trim().min(1).max(max);
+const mediaKey = z.string().regex(/^media\/[a-z0-9-]+\/[a-z0-9-]+\.(webp|jpg|mp4)$/);
+
+export const sampleSchema = z.object({
+  version: z.literal(1),
+  slug: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .max(64),
+  niche: z.enum(['shortlet', 'event_centre']),
+  template: z.enum(['haven', 'venue']),
+  business: z.object({
+    name: shortText(80),
+    city: shortText(60),
+    state: shortText(40),
+    rating: z.number().min(0).max(5).nullable(),
+    reviewCount: z.number().int().min(0),
+    instagramHandle: z
+      .string()
+      .regex(/^[a-z0-9._]{1,30}$/)
+      .nullable(),
+  }),
+  copy: z.object({
+    tagline: shortText(90),
+    about: shortText(420),
+    highlights: z.array(shortText(48)).min(3).max(4),
+  }),
+  offerings: z
+    .array(
+      z.object({
+        name: shortText(60),
+        detail: z.string().trim().max(90),
+        price: z.number().int().min(0).max(50_000_000).nullable(),
+      }),
+    )
+    .min(2)
+    .max(4),
+  amenities: z.array(shortText(32)).min(4).max(8),
+  pricesAreExamples: z.boolean(),
+  priceUnit: z.enum(['night', 'event']),
+  palette: z.object({ accent: hexColour, accentInk: hexColour, surface: hexColour }),
+  photos: z.object({ hero: mediaKey, gallery: z.array(mediaKey).max(8) }),
+});
+
+export type DemoPayload = z.infer<typeof sampleSchema>;
+
+const nairaFormatter = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
+
+/** Formats whole naira: 150000 → "₦150,000". */
+export function formatNaira(amount: number): string {
+  return `₦${nairaFormatter.format(Math.round(amount))}`;
+}

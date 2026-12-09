@@ -28,11 +28,12 @@ vertical film of that site in action. It runs entirely on GitHub Actions, on a s
 
 ## How it works
 
-1. A job lands in the `queue/` folder of the storage bucket.
-2. The photos are checked, ranked by sharpness and exposure, enhanced and published.
-3. A colour palette is built from the best photos and the sample is published.
-4. Playwright captures the sample and its booking flow; Pillow and FFmpeg compose the film.
-5. A finished-or-failed note is written to `done/`, and the original downloads are deleted.
+1. A job lands in the `queue/` folder of the private storage bucket.
+2. The photos are checked, ranked by sharpness and exposure, enhanced and stored.
+3. A colour palette is built from the best photos and the sample page is built as static HTML.
+4. Playwright captures the page and its booking flow; Pillow and FFmpeg compose the film.
+5. All new pages are published to Firebase Hosting in one release, with a link-preview image each.
+6. A finished-or-failed note is written to `done/`, and the original downloads are deleted.
 
 ## Tech stack
 
@@ -42,7 +43,8 @@ vertical film of that site in action. It runs entirely on GitHub Actions, on a s
 | Photos | OpenCV, Real-ESRGAN (general x4 v3, via Spandrel on CPU) |
 | Capture | Playwright with Chrome |
 | Film | Pillow and FFmpeg (libx264) |
-| Storage | Cloudflare R2 through its S3 API (boto3) |
+| Pages | TypeScript templates bundled with esbuild, published to Firebase Hosting |
+| Storage | Backblaze B2 through its S3 API (boto3), private bucket |
 | Validation | Pydantic |
 | Runs on | GitHub Actions (scheduled every 20 minutes) |
 
@@ -50,12 +52,14 @@ vertical film of that site in action. It runs entirely on GitHub Actions, on a s
 
 ```text
 eumasom/
+├── site/                  sample page templates and the page builder (TypeScript)
 ├── renderer/
 │   ├── src/eumasom_renderer/
 │   │   ├── photos/        enhancement and colour palette
-│   │   ├── film/          site capture and film composition
+│   │   ├── film/          page capture and film composition
+│   │   ├── publish/       page building and Firebase Hosting releases
 │   │   ├── jobs.py        job validation
-│   │   ├── storage.py     R2 access
+│   │   ├── storage.py     bucket access
 │   │   └── main.py        the queue runner
 │   └── tests/
 ├── docs/screenshots/
@@ -64,9 +68,10 @@ eumasom/
 
 ## Getting started
 
-**Prerequisites:** Python 3.12, FFmpeg and Google Chrome.
+**Prerequisites:** Python 3.12, Node 22 with pnpm, FFmpeg and Google Chrome.
 
 ```bash
+pnpm --dir site install && pnpm --dir site build
 cd renderer
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev]"
@@ -83,7 +88,7 @@ eumasom-render
 
 ## Build and release
 
-There is nothing to build. The **Render previews** workflow checks the queue every 20 minutes and only
+The **Render and publish samples** workflow builds the page builder, then checks the queue every 20 minutes and only
 starts the heavy job when work is waiting. The upscaler weights are downloaded once, verified against
 a pinned SHA-256 and cached.
 
@@ -91,11 +96,15 @@ a pinned SHA-256 and cached.
 
 | Name | Description | Example |
 | --- | --- | --- |
-| `R2_ACCOUNT_ID` | Cloudflare account ID | `0123…` |
-| `R2_ACCESS_KEY_ID` | Storage token, limited to one bucket | |
-| `R2_SECRET_ACCESS_KEY` | Storage token secret | |
-| `R2_BUCKET` | Bucket name | `eumasom-media` |
-| `DEMO_BASE_URL` | Address of the sample sites (HTTPS) | `https://eumasom.your-subdomain.workers.dev` |
+| `STORAGE_ENDPOINT` | S3 endpoint of the bucket | `https://s3.eu-central-003.backblazeb2.com` |
+| `STORAGE_REGION` | Bucket region | `eu-central-003` |
+| `STORAGE_BUCKET` | Bucket name | `eumasom-media` |
+| `STORAGE_ACCESS_KEY_ID` | Application key ID, limited to one bucket | |
+| `STORAGE_SECRET_ACCESS_KEY` | Application key | |
+| `SAMPLES_URL` | Address of the published samples (HTTPS) | `https://your-site.web.app` |
+| `MEDIA_BASE_URL` | Address that serves gallery photos and films | `https://<project>.supabase.co/functions/v1/ops/media` |
+| `FIREBASE_SITE` | Firebase Hosting site ID | `your-site` |
+| `FIREBASE_SERVICE_ACCOUNT` | Service account JSON with the Firebase Hosting Admin role | |
 | `RENDER_MAX_JOBS` | Jobs per run | `25` |
 | `RENDER_TIME_BUDGET_SECONDS` | Stop taking new jobs after this long | `3000` |
 

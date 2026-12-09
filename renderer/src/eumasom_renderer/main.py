@@ -1,15 +1,18 @@
-"""Processes queued render jobs: enhance photos, publish the sample, capture it and film it.
+"""Processes queued jobs: enhance photos, build each business's finished page, film it, publish.
 
 Logs only ever hold counts and job numbers, because this repository and its logs are public.
 """
 
 import os
+import shutil
 import sys
 import tempfile
 import time
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+import cv2
 from pydantic import ValidationError
 
 from .config import Config, load_config
@@ -18,10 +21,13 @@ from .film.compose import render_film
 from .jobs import RenderJob
 from .photos.enhance import PhotoRejectedError, decode, encode_webp, enhance, quality_score
 from .photos.palette import build_palette
+from .publish.firebase import FirebasePublisher, Release
+from .publish.pages import build_page, build_static, files_under, serve
 from .storage import Storage
 
 HERO_WIDTH = 1600
 GALLERY_WIDTH = 1200
+COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
 
 
@@ -29,7 +35,41 @@ def log(message: str) -> None:
     print(message, flush=True)  # noqa: T201
 
 
-def process_photos(storage: Storage, job: RenderJob) -> tuple[dict, dict[str, str]]:
+@dataclass
+class Finished:
+    """A job whose page is ready, waiting for the release that makes it live."""
+
+    slug: str
+    page_dir: Path
+
+
+@dataclass
+class RunState:
+    finished: list[Finished] = field(default_factory=list)
+    failed: list[tuple[str, str]] = field(default_factory=list)
+
+
+def cover_image(hero) -> bytes:  # noqa: ANN001 (an OpenCV image)
+    """A 1200×630 crop of the hero, the shape link previews expect."""
+    height, width = hero.shape[:2]
+    target_ratio = COVER_SIZE[0] / COVER_SIZE[1]
+    if width / height > target_ratio:
+        new_width = int(height * target_ratio)
+        left = (width - new_width) // 2
+        cropped = hero[:, left : left + new_width]
+    else:
+        new_height = int(width / target_ratio)
+        top = (height - new_height) // 2
+        cropped = hero[top : top + new_height, :]
+    resized = cv2.resize(cropped, COVER_SIZE, interpolation=cv2.INTER_AREA)
+    ok, buffer = cv2.imencode(".jpg", resized, [cv2.IMWRITE_JPEG_QUALITY, 84])
+    if not ok:
+        raise RuntimeError("Could not encode cover")
+    return buffer.tobytes()
+
+
+def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[dict, dict, bytes]:
+    """Enhances the photos, stores the gallery privately and keeps local copies for the page."""
     images = []
     for key in job.draft.sourcePhotos:
         try:
@@ -41,54 +81,62 @@ def process_photos(storage: Storage, job: RenderJob) -> tuple[dict, dict[str, st
 
     ranked = sorted(images, key=quality_score, reverse=True)
     slug = job.slug
-    hero_key = f"media/{slug}/hero.webp"
-    storage.put_bytes(hero_key, encode_webp(enhance(ranked[0], HERO_WIDTH), 82), "image/webp")
+    media_dir.mkdir(parents=True, exist_ok=True)
+
+    hero = enhance(ranked[0], HERO_WIDTH)
+    hero_bytes = encode_webp(hero, 82)
+    (media_dir / "hero.webp").write_bytes(hero_bytes)
+    storage.put_bytes(f"media/{slug}/hero.webp", hero_bytes, "image/webp")
 
     gallery = []
     for index, image in enumerate(ranked[1:7], start=1):
-        key = f"media/{slug}/photo-{index}.webp"
-        storage.put_bytes(key, encode_webp(enhance(image, GALLERY_WIDTH)), "image/webp")
-        gallery.append(key)
+        data = encode_webp(enhance(image, GALLERY_WIDTH))
+        (media_dir / f"photo-{index}.webp").write_bytes(data)
+        storage.put_bytes(f"media/{slug}/photo-{index}.webp", data, "image/webp")
+        gallery.append(f"media/{slug}/photo-{index}.webp")
 
-    return {"hero": hero_key, "gallery": gallery}, build_palette(ranked[:4])
-
-
-def wait_until_live(url: str, attempts: int = 10) -> None:
-    """Polls the sample until it serves; the URL is always the configured https origin."""
-    import urllib.request
-
-    for _ in range(attempts):
-        try:
-            with urllib.request.urlopen(url, timeout=15) as response:  # noqa: S310
-                if response.status == 200:
-                    return
-        except OSError:
-            pass
-        time.sleep(3)
-    raise RuntimeError("Sample site did not come online")
+    photos = {"hero": f"media/{slug}/hero.webp", "gallery": gallery}
+    return photos, build_palette(ranked[:4]), cover_image(hero)
 
 
-def process_job(storage: Storage, config: Config, job: RenderJob, font_dir: Path) -> None:
-    photos, palette = process_photos(storage, job)
-    demo = {**job.draft.model_dump(mode="json"), "photos": photos, "palette": palette, "film": None}
-    storage.put_json(f"demos/{job.slug}.json", demo)
+def process_job(
+    storage: Storage, config: Config, job: RenderJob, font_dir: Path, workdir: Path
+) -> Finished:
+    slug = job.slug
+    local_site = workdir / "local"
+    build_static(config.site_cli, local_site)
+    photos, palette, cover = prepare_photos(storage, job, local_site / "media" / slug)
+    sample = {**job.draft.model_dump(mode="json"), "photos": photos, "palette": palette}
+    storage.put_json(f"demos/{slug}.json", sample)
 
-    url = f"{config.demo_base_url}/d/{job.slug}?capture=1&v={int(time.time())}"
-    wait_until_live(url)
-    screens = capture(url, os.environ.get("CHROME_PATH") or None)
+    # Screenshots come from a local copy, so nothing needs to be live yet.
+    local_page = local_site / "d" / slug
+    build_page(
+        config.site_cli, sample, local_page, f"{config.samples_url}/d/{slug}/", "/media", True
+    )
+    shutil.copy(local_site / "media" / slug / "hero.webp", local_page / "hero.webp")
+    with serve(local_site) as address:
+        screens = capture(f"{address}/d/{slug}/", os.environ.get("CHROME_PATH") or None)
 
-    with tempfile.TemporaryDirectory() as workdir:
-        video, poster = render_film(
-            screens, job.draft.business.name, palette, font_dir, Path(workdir)
-        )
-        storage.put_bytes(f"media/{job.slug}/film.mp4", video.read_bytes(), "video/mp4")
-        storage.put_bytes(f"media/{job.slug}/poster.jpg", poster.read_bytes(), "image/jpeg")
+    video, poster = render_film(screens, job.draft.business.name, palette, font_dir, workdir)
+    storage.put_bytes(f"media/{slug}/film.mp4", video.read_bytes(), "video/mp4")
+    storage.put_bytes(f"media/{slug}/poster.jpg", poster.read_bytes(), "image/jpeg")
 
-    demo["film"] = {"video": f"media/{job.slug}/film.mp4", "poster": f"media/{job.slug}/poster.jpg"}
-    storage.put_json(f"demos/{job.slug}.json", demo)
+    # The public page: finished HTML, its colours, the hero and the link-preview cover.
+    page_dir = workdir / "public"
+    build_page(
+        config.site_cli,
+        sample,
+        page_dir,
+        f"{config.samples_url}/d/{slug}/",
+        config.media_base_url,
+    )
+    shutil.copy(local_site / "media" / slug / "hero.webp", page_dir / "hero.webp")
+    (page_dir / "cover.jpg").write_bytes(cover)
+    return Finished(slug=slug, page_dir=page_dir)
 
 
-def finish(storage: Storage, slug: str, error: str | None) -> None:
+def write_manifest(storage: Storage, slug: str, error: str | None) -> None:
     storage.put_json(
         f"done/{slug}.json",
         {
@@ -103,43 +151,77 @@ def finish(storage: Storage, slug: str, error: str | None) -> None:
     storage.delete_prefix(f"raw/{slug}/")
 
 
-def run() -> None:
-    config = load_config()
-    storage = Storage(config)
-    font_dir = Path(os.environ.get("RENDER_FONT_DIR", "fonts"))
+def run_jobs(storage: Storage, config: Config, root: Path, font_dir: Path) -> RunState:
+    state = RunState()
     started = time.monotonic()
     queued = storage.list_keys("queue/")
-    done = failed = 0
-
     log(f"Jobs waiting: {len(queued)}")
+
     for number, (key, _) in enumerate(queued[: config.max_jobs], start=1):
         if time.monotonic() - started > config.time_budget_seconds:
             log("Time budget reached; the rest wait for the next run.")
             break
         slug = key.removeprefix("queue/").removesuffix(".json")
+        workdir = root / f"job-{number}"
+        workdir.mkdir()
         try:
             job = RenderJob.model_validate(storage.get_json(key))
             if job.slug != slug:
                 raise ValueError("job does not match its key")
-            process_job(storage, config, job, font_dir)
-            finish(storage, slug, None)
-            done += 1
-            log(f"Job {number}: done")
-        except (PhotoRejectedError, ValidationError, ValueError) as error:
-            finish(
-                storage,
-                slug,
-                type(error).__name__ if isinstance(error, ValidationError) else str(error)[:200],
-            )
-            failed += 1
+            state.finished.append(process_job(storage, config, job, font_dir, workdir))
+            log(f"Job {number}: built")
+        except ValidationError as error:
+            state.failed.append((slug, type(error).__name__))
+            log(f"Job {number}: rejected")
+        except (PhotoRejectedError, ValueError) as error:
+            state.failed.append((slug, str(error)[:200]))
             log(f"Job {number}: rejected")
         except Exception as error:  # noqa: BLE001 (one bad job must not stop the queue)
-            finish(storage, slug, f"render failed: {type(error).__name__}")
-            failed += 1
+            state.failed.append((slug, f"render failed: {type(error).__name__}"))
             log(f"Job {number}: failed ({type(error).__name__})")
+    return state
 
-    log(f"Finished: {done} done, {failed} failed")
-    if failed and not done:
+
+def run() -> None:
+    config = load_config()
+    storage = Storage(config)
+    font_dir = Path(os.environ.get("RENDER_FONT_DIR", "fonts"))
+    removals = [key for key, _ in storage.list_keys("unpublish/")]
+
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        state = run_jobs(storage, config, root, font_dir)
+
+        first_release = not storage.list_keys("site/manifest.json")
+        if state.finished or removals or first_release:
+            static_dir = root / "static"
+            build_static(config.site_cli, static_dir)
+            release = Release(files=files_under(static_dir, ""))
+            for item in state.finished:
+                release.files.update(files_under(item.page_dir, f"/d/{item.slug}"))
+            release.removed_slugs = {
+                key.removeprefix("unpublish/").removesuffix(".json") for key in removals
+            }
+            publisher = FirebasePublisher(
+                storage,
+                config.firebase_site,
+                config.firebase_service_account,
+                config.media_base_url,
+                config.storage_endpoint,
+            )
+            uploaded = publisher.publish(release)
+            log(f"Published: {len(state.finished)} new, {len(removals)} removed, {uploaded} files")
+            for key in removals:
+                storage.delete(key)
+
+        # Only now are the pages live, so the dashboard may offer them.
+        for item in state.finished:
+            write_manifest(storage, item.slug, None)
+        for slug, error in state.failed:
+            write_manifest(storage, slug, error)
+
+    log(f"Finished: {len(state.finished)} done, {len(state.failed)} failed")
+    if state.failed and not state.finished:
         sys.exit(1)
 
 

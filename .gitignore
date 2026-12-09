@@ -21,3 +21,7 @@ renderer/fonts/
 Thumbs.db
 .vscode/
 .idea/
+
+# Page builder
+site/node_modules/
+site/dist/

@@ -1,4 +1,4 @@
-name: Render previews
+name: Render and publish samples
 
 on:
   schedule:
@@ -15,10 +15,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  R2_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-  DEMO_BASE_URL: https://eumasom.${{ vars.WORKERS_SUBDOMAIN }}.workers.dev
+  STORAGE_ENDPOINT: ${{ vars.STORAGE_ENDPOINT }}
+  STORAGE_REGION: ${{ vars.STORAGE_REGION }}
+  STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET }}
+  STORAGE_ACCESS_KEY_ID: ${{ secrets.STORAGE_ACCESS_KEY_ID }}
+  STORAGE_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET_ACCESS_KEY }}
 
 jobs:
   check:
@@ -31,7 +32,7 @@ jobs:
       - name: Count waiting jobs
         id: queue
         run: |
-          if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_ACCOUNT_ID" ]; then
+          if [ -z "$STORAGE_ACCESS_KEY_ID" ] || [ -z "$STORAGE_ENDPOINT" ]; then
             echo "Storage keys are not set yet."
             echo "waiting=0" >> "$GITHUB_OUTPUT"
             exit 0
@@ -41,13 +42,20 @@ jobs:
           import os, boto3
           client = boto3.client(
               "s3",
-              endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
-              aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-              aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
-              region_name="auto",
+              endpoint_url=os.environ["STORAGE_ENDPOINT"],
+              aws_access_key_id=os.environ["STORAGE_ACCESS_KEY_ID"],
+              aws_secret_access_key=os.environ["STORAGE_SECRET_ACCESS_KEY"],
+              region_name=os.environ["STORAGE_REGION"],
           )
-          result = client.list_objects_v2(Bucket="eumasom-media", Prefix="queue/", MaxKeys=1)
-          print(f"waiting={result.get('KeyCount', 0)}")
+          bucket = os.environ["STORAGE_BUCKET"]
+          count = sum(
+              client.list_objects_v2(Bucket=bucket, Prefix=prefix, MaxKeys=1).get("KeyCount", 0)
+              for prefix in ("queue/", "unpublish/")
+          )
+          # The first run publishes the studio page even before any lead is queued.
+          if not client.list_objects_v2(Bucket=bucket, Prefix="site/manifest.json", MaxKeys=1).get("KeyCount", 0):
+              count += 1
+          print(f"waiting={count}")
           PY
 
   render:
@@ -67,6 +75,22 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: renderer/pyproject.toml
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+
+      - name: Build the page builder
+        working-directory: site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
 
       - name: Install
         run: |
@@ -97,8 +121,13 @@ jobs:
               "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf"
           fi
 
-      - name: Render queued previews
+      - name: Render and publish
         env:
+          SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
+          MEDIA_BASE_URL: ${{ vars.SUPABASE_URL }}/functions/v1/ops/media
+          FIREBASE_SITE: ${{ vars.FIREBASE_SAMPLES_SITE }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SITE_CLI: ../site/dist/cli.mjs
           CHROME_PATH: /usr/bin/google-chrome
           RENDER_MODEL_PATH: models/realesr-general-x4v3.pth
           RENDER_FONT_DIR: fonts

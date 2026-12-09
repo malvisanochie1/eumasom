@@ -1,0 +1,25 @@
+{
+  "name": "eumasom-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds the finished sample pages and static files published to Firebase Hosting.",
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/cli.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write src public",
+    "format:check": "prettier --check src public"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.27.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.10"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

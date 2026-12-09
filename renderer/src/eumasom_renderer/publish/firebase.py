@@ -1,0 +1,171 @@
+"""Publishes the sample site to Firebase Hosting through its REST API.
+
+Firebase replaces the whole site on every release, so a manifest of every published file
+(path to content hash) is kept in storage. Each release lists all paths, and Firebase only asks
+for files whose content it hasn't seen. Gzipped copies are kept in storage too, so a file can be
+uploaded again if Firebase ever asks for it.
+"""
+
+import gzip
+import hashlib
+import json
+from dataclasses import dataclass, field
+from urllib.parse import urlparse
+
+from google.auth.transport.requests import AuthorizedSession
+from google.oauth2 import service_account
+
+from ..storage import Storage
+
+API = "https://firebasehosting.googleapis.com/v1beta1"
+SCOPES = ["https://www.googleapis.com/auth/firebase.hosting"]
+MANIFEST_KEY = "site/manifest.json"
+POPULATE_BATCH = 1000
+TIMEOUT = 60
+
+
+def gzip_bytes(data: bytes) -> bytes:
+    """Deterministic gzip (no timestamp), so identical content always gets the same hash."""
+    return gzip.compress(data, compresslevel=9, mtime=0)
+
+
+def content_hash(gzipped: bytes) -> str:
+    return hashlib.sha256(gzipped).hexdigest()
+
+
+def stored_copy_key(digest: str) -> str:
+    return f"site/files/{digest}.gz"
+
+
+@dataclass
+class Release:
+    """What changes in this release: files to add or replace, and samples to take down."""
+
+    files: dict[str, bytes] = field(default_factory=dict)
+    removed_slugs: set[str] = field(default_factory=set)
+
+
+def _origin(url: str) -> str:
+    parsed = urlparse(url)
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
+def hosting_config(media_base_url: str, storage_endpoint: str) -> dict:
+    """Security headers for every page; media may only come from our own services."""
+    media_sources = f"'self' {_origin(media_base_url)} {_origin(storage_endpoint)}"
+    policy = "; ".join(
+        [
+            "default-src 'none'",
+            "script-src 'self'",
+            "style-src 'self' https://fonts.googleapis.com",
+            "font-src https://fonts.gstatic.com",
+            f"img-src {media_sources} data:",
+            f"media-src {media_sources}",
+            "connect-src 'self'",
+            "base-uri 'none'",
+            "form-action 'none'",
+            "frame-ancestors 'none'",
+        ]
+    )
+    security = [
+        {"key": "Content-Security-Policy", "value": policy},
+        {"key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains"},
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "X-Frame-Options", "value": "DENY"},
+        {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+        {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=(), payment=()",
+        },
+    ]
+    return {
+        "trailingSlashBehavior": "ADD",
+        "headers": [
+            {"glob": "**", "headers": security},
+            {
+                "glob": "/d/**",
+                "headers": [
+                    {"key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive"},
+                    {"key": "Cache-Control", "value": "public, max-age=300"},
+                ],
+            },
+            {
+                "glob": "/assets/**",
+                "headers": [{"key": "Cache-Control", "value": "public, max-age=86400"}],
+            },
+        ],
+    }
+
+
+class FirebasePublisher:
+    def __init__(
+        self,
+        storage: Storage,
+        site: str,
+        service_account_json: str,
+        media_base_url: str,
+        storage_endpoint: str,
+    ) -> None:
+        credentials = service_account.Credentials.from_service_account_info(
+            json.loads(service_account_json), scopes=SCOPES
+        )
+        self._session = AuthorizedSession(credentials)
+        self._storage = storage
+        self._site = site
+        self._config = hosting_config(media_base_url, storage_endpoint)
+
+    def publish(self, release: Release) -> int:
+        """Creates and releases a new version. Returns how many files had to be uploaded."""
+        manifest: dict[str, str] = self._storage.get_json_or(MANIFEST_KEY, {})
+        for slug in release.removed_slugs:
+            prefix = f"/d/{slug}/"
+            manifest = {
+                path: digest for path, digest in manifest.items() if not path.startswith(prefix)
+            }
+
+        fresh: dict[str, bytes] = {}
+        for path, data in release.files.items():
+            gzipped = gzip_bytes(data)
+            digest = content_hash(gzipped)
+            if manifest.get(path) != digest:
+                fresh[digest] = gzipped
+                self._storage.put_bytes(stored_copy_key(digest), gzipped, "application/gzip")
+            manifest[path] = digest
+
+        version = self._call("POST", f"{API}/sites/{self._site}/versions", {"config": self._config})
+        name = version["name"]
+
+        uploaded = 0
+        paths = sorted(manifest.items())
+        for start in range(0, len(paths), POPULATE_BATCH):
+            batch = dict(paths[start : start + POPULATE_BATCH])
+            result = self._call("POST", f"{API}/{name}:populateFiles", {"files": batch})
+            for digest in result.get("uploadRequiredHashes", []):
+                body = fresh.get(digest) or self._storage.get_bytes(stored_copy_key(digest))
+                response = self._session.post(
+                    f"{result['uploadUrl']}/{digest}",
+                    data=body,
+                    headers={"Content-Type": "application/octet-stream"},
+                    timeout=TIMEOUT,
+                )
+                response.raise_for_status()
+                uploaded += 1
+
+        self._call("PATCH", f"{API}/{name}?update_mask=status", {"status": "FINALIZED"})
+        self._call("POST", f"{API}/sites/{self._site}/releases?versionName={name}", {})
+        self._storage.put_json(MANIFEST_KEY, manifest)
+        self._forget_unused(manifest)
+        return uploaded
+
+    def _forget_unused(self, manifest: dict[str, str]) -> None:
+        in_use = set(manifest.values())
+        for key, _ in self._storage.list_keys("site/files/"):
+            digest = key.removeprefix("site/files/").removesuffix(".gz")
+            if digest not in in_use:
+                self._storage.delete(key)
+
+    def _call(self, method: str, url: str, body: dict) -> dict:
+        response = self._session.request(method, url, json=body, timeout=TIMEOUT)
+        if not response.ok:
+            raise RuntimeError(f"Firebase Hosting responded with {response.status_code}")
+        return response.json() if response.content else {}
