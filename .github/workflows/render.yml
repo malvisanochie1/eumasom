@@ -3,6 +3,8 @@ name: Render previews
 on:
   schedule:
     - cron: '*/20 * * * *'
+    # Weekly: re-enable the schedule, because GitHub pauses it after 60 quiet days.
+    - cron: '17 3 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -68,6 +70,7 @@ jobs:
 
       - name: Install
         run: |
+          pip install --quiet --upgrade pip "setuptools>=84.1"
           pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
           pip install --quiet .
 
@@ -103,8 +106,7 @@ jobs:
 
   keep-schedule-alive:
     name: Keep the schedule active
-    # GitHub pauses schedules in public repositories after 60 quiet days; re-enabling resets that.
-    if: github.event.schedule == '*/20 * * * *' && github.run_number % 500 == 0
+    if: github.event.schedule == '17 3 * * 1'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
