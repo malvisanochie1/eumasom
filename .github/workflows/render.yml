@@ -31,9 +31,14 @@ jobs:
     steps:
       - name: Count waiting jobs
         id: queue
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          FIREBASE_SITE: ${{ vars.FIREBASE_SAMPLES_SITE }}
+          HAS_FIREBASE_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
         run: |
-          if [ -z "$STORAGE_ACCESS_KEY_ID" ] || [ -z "$STORAGE_ENDPOINT" ]; then
-            echo "Storage keys are not set yet."
+          if [ -z "$STORAGE_ACCESS_KEY_ID" ] || [ -z "$STORAGE_ENDPOINT" ] || [ -z "$SUPABASE_URL" ] \
+            || [ -z "$FIREBASE_SITE" ] || [ "$HAS_FIREBASE_KEY" != "true" ]; then
+            echo "Storage, Supabase or Firebase settings are not added yet."
             echo "waiting=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
