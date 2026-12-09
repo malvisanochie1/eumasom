@@ -67,31 +67,29 @@ def hosting_config(media_base_url: str, storage_endpoint: str) -> dict:
             "frame-ancestors 'none'",
         ]
     )
-    security = [
-        {"key": "Content-Security-Policy", "value": policy},
-        {"key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains"},
-        {"key": "X-Content-Type-Options", "value": "nosniff"},
-        {"key": "X-Frame-Options", "value": "DENY"},
-        {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
-        {
-            "key": "Permissions-Policy",
-            "value": "camera=(), microphone=(), geolocation=(), payment=()",
-        },
-    ]
+    # The REST API takes headers as a name-to-value map (firebase.json uses a list instead).
+    security = {
+        "Content-Security-Policy": policy,
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    }
     return {
         "trailingSlashBehavior": "ADD",
         "headers": [
             {"glob": "**", "headers": security},
             {
                 "glob": "/d/**",
-                "headers": [
-                    {"key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive"},
-                    {"key": "Cache-Control", "value": "public, max-age=300"},
-                ],
+                "headers": {
+                    "X-Robots-Tag": "noindex, nofollow, noarchive",
+                    "Cache-Control": "public, max-age=300",
+                },
             },
             {
                 "glob": "/assets/**",
-                "headers": [{"key": "Cache-Control", "value": "public, max-age=86400"}],
+                "headers": {"Cache-Control": "public, max-age=86400"},
             },
         ],
     }
@@ -167,5 +165,9 @@ class FirebasePublisher:
     def _call(self, method: str, url: str, body: dict) -> dict:
         response = self._session.request(method, url, json=body, timeout=TIMEOUT)
         if not response.ok:
-            raise RuntimeError(f"Firebase Hosting responded with {response.status_code}")
+            try:
+                reason = str(response.json().get("error", {}).get("message", ""))[:300]
+            except ValueError:
+                reason = ""
+            raise RuntimeError(f"Firebase Hosting responded with {response.status_code}: {reason}")
         return response.json() if response.content else {}

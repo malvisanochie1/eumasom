@@ -127,8 +127,17 @@ def test_security_headers_only_allow_our_media_hosts() -> None:
         "https://ref.supabase.co/functions/v1/ops/media",
         "https://s3.eu-central-003.backblazeb2.com",
     )
-    policy = config["headers"][0]["headers"][0]["value"]
+    policy = config["headers"][0]["headers"]["Content-Security-Policy"]
     assert (
         "img-src 'self' https://ref.supabase.co https://s3.eu-central-003.backblazeb2.com" in policy
     )
     assert "frame-ancestors 'none'" in policy
+
+
+def test_headers_use_the_api_map_shape() -> None:
+    config = hosting_config(
+        "https://abcd.supabase.co/functions/v1/ops/media", "https://s3.example.com"
+    )
+    for rule in config["headers"]:
+        assert set(rule) == {"glob", "headers"}
+        assert all(isinstance(value, str) for value in rule["headers"].values())
