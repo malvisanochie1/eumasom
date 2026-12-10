@@ -176,6 +176,11 @@ def run_jobs(storage: Storage, config: Config, root: Path, font_dir: Path) -> Ru
         except (PhotoRejectedError, ValueError) as error:
             state.failed.append((slug, str(error)[:200]))
             log(f"Job {number}: rejected")
+        except RuntimeError as error:
+            # Our own failure messages carry no personal data, so they are safe to log.
+            reason = str(error)[:160]
+            state.failed.append((slug, f"render failed: {reason}"))
+            log(f"Job {number}: failed ({reason})")
         except Exception as error:  # noqa: BLE001 (one bad job must not stop the queue)
             state.failed.append((slug, f"render failed: {type(error).__name__}"))
             log(f"Job {number}: failed ({type(error).__name__})")
