@@ -22,9 +22,10 @@ class Draft(BaseModel, extra="allow"):
     version: Literal[1]
     slug: str
     niche: Literal["shortlet", "event_centre"]
-    template: Literal["haven", "venue"]
+    template: Literal["haven", "venue", "gala", "coast", "folio"]
     business: Business
     sourcePhotos: list[str] = Field(min_length=1, max_length=8)  # noqa: N815
+    photoKinds: list[str] | None = None  # noqa: N815
 
     @field_validator("slug")
     @classmethod

@@ -29,6 +29,8 @@ HERO_WIDTH = 1600
 GALLERY_WIDTH = 1200
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
+# Photos that make a good first impression, best first; the rest still go in the gallery.
+HERO_KINDS = ("living", "exterior", "pool", "view", "hall", "bedroom", "dining", "decor")
 
 
 def log(message: str) -> None:
@@ -70,16 +72,31 @@ def cover_image(hero) -> bytes:  # noqa: ANN001 (an OpenCV image)
 
 def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[dict, dict, bytes]:
     """Enhances the photos, stores the gallery privately and keeps local copies for the page."""
-    images = []
-    for key in job.draft.sourcePhotos:
+    kinds = job.draft.photoKinds or []
+    images: list[tuple[object, str | None]] = []
+    for index, key in enumerate(job.draft.sourcePhotos):
         try:
-            images.append(decode(storage.get_bytes(key)))
+            images.append(
+                (decode(storage.get_bytes(key)), kinds[index] if index < len(kinds) else None)
+            )
         except PhotoRejectedError:
             continue
     if len(images) < MIN_PHOTOS:
         raise PhotoRejectedError("not enough usable photos")
 
-    ranked = sorted(images, key=quality_score, reverse=True)
+    def hero_rank(entry: tuple[object, str | None]) -> tuple[int, float]:
+        kind = entry[1]
+        preference = len(HERO_KINDS) - HERO_KINDS.index(kind) if kind in HERO_KINDS else 0
+        return (preference if kinds else 0, quality_score(entry[0]))
+
+    # The hero is the best photo of the most inviting kind; the gallery follows by quality.
+    hero_entry = max(images, key=hero_rank)
+    rest = sorted(
+        (entry for entry in images if entry is not hero_entry),
+        key=lambda entry: quality_score(entry[0]),
+        reverse=True,
+    )
+    ranked = [hero_entry[0], *(entry[0] for entry in rest)]
     slug = job.slug
     media_dir.mkdir(parents=True, exist_ok=True)
 
@@ -95,7 +112,9 @@ def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[d
         storage.put_bytes(f"media/{slug}/photo-{index}.webp", data, "image/webp")
         gallery.append(f"media/{slug}/photo-{index}.webp")
 
-    photos = {"hero": f"media/{slug}/hero.webp", "gallery": gallery}
+    photos: dict = {"hero": f"media/{slug}/hero.webp", "gallery": gallery}
+    if kinds:
+        photos["kinds"] = [entry[1] for entry in rest[: len(gallery)]]
     return photos, build_palette(ranked[:4]), cover_image(hero)
 
 
@@ -192,12 +211,14 @@ def run_jobs(storage: Storage, config: Config, root: Path, font_dir: Path) -> Ru
     return state
 
 
-def rebuild_pages(storage: Storage, config: Config, root: Path, skip: set[str]) -> dict[str, str]:
-    """Rebuilds every published sample page with the current templates, keeping its photos."""
+def rebuild_pages(
+    storage: Storage, config: Config, root: Path, skip: set[str], only: set[str] | None = None
+) -> dict[str, str]:
+    """Rebuilds published sample pages with the current templates, keeping their photos."""
     files: dict[str, str] = {}
     for key, _ in storage.list_keys("demos/"):
         slug = key.removeprefix("demos/").removesuffix(".json")
-        if slug in skip:
+        if slug in skip or (only is not None and slug not in only):
             continue
         try:
             sample = storage.get_json(key)
@@ -221,6 +242,8 @@ def run() -> None:
     storage = Storage(config)
     font_dir = Path(os.environ.get("RENDER_FONT_DIR", "fonts"))
     removals = [key for key, _ in storage.list_keys("unpublish/")]
+    # A design picked for one business in the dashboard: only its page is rebuilt.
+    requests = [key for key, _ in storage.list_keys("rebuild/")]
 
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -228,14 +251,20 @@ def run() -> None:
 
         first_release = not storage.list_keys("site/manifest.json")
         rebuild = os.environ.get("REBUILD_PAGES", "").strip().lower() == "true"
-        if state.finished or removals or first_release or rebuild:
+        if state.finished or removals or first_release or rebuild or requests:
             static_dir = root / "static"
             build_static(config.site_cli, static_dir)
             release = Release(files=files_under(static_dir, ""))
-            if rebuild:
+            removed = {key.removeprefix("unpublish/").removesuffix(".json") for key in removals}
+            remade = {item.slug for item in state.finished}
+            if rebuild or requests:
                 # Only the page and its colours change; the hero, cover and media stay as they are.
-                removed = {key.removeprefix("unpublish/").removesuffix(".json") for key in removals}
-                release.files.update(rebuild_pages(storage, config, root, removed))
+                only = (
+                    None
+                    if rebuild
+                    else {key.removeprefix("rebuild/").removesuffix(".json") for key in requests}
+                )
+                release.files.update(rebuild_pages(storage, config, root, removed | remade, only))
             for item in state.finished:
                 release.files.update(files_under(item.page_dir, f"/d/{item.slug}"))
             release.removed_slugs = {
@@ -250,7 +279,7 @@ def run() -> None:
             )
             uploaded = publisher.publish(release)
             log(f"Published: {len(state.finished)} new, {len(removals)} removed, {uploaded} files")
-            for key in removals:
+            for key in removals + requests:
                 storage.delete(key)
 
         # Only now are the pages live, so the dashboard may offer them.

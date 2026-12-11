@@ -75,7 +75,7 @@ describe('sample pages', () => {
   });
 
   it('writes the brand colours to their own stylesheet', () => {
-    expect(renderSample(sample, options)['theme.css']).toContain('--accent:#2f5d50');
+    expect(renderSample(sample, options)['theme.css']).toContain('--bg:#');
   });
 
   it('rejects files that do not match the schema', () => {
@@ -92,5 +92,14 @@ describe('sample pages', () => {
 describe('static pages', () => {
   it('keeps samples out of search engines', () => {
     expect(renderStaticPages()['robots.txt']).toContain('Disallow: /d/');
+  });
+});
+
+describe('themes', () => {
+  it('uses the picked theme, or the best match for the photos', async () => {
+    const { bestTheme, themeFor } = await import('./themes');
+    expect(themeFor('wine', '#2f5d50').id).toBe('wine');
+    expect(bestTheme('#2f5d50').id).toBe('forest');
+    expect(bestTheme('#777777').id).toBe('onyx');
   });
 });

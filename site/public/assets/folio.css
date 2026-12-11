@@ -1,11 +1,14 @@
-/* Folio: editorial. White paper, deep indigo ink, the business's own colour; Unbounded with Hanken Grotesk. */
-[data-template='folio'] {
-  --bg: #ffffff;
-  --ink: #10162f;
-  --muted: #5d6275;
-  --line: rgb(16 22 47 / 0.14);
-  --card: #ffffff;
-  --stone: #eceae4;
+/* Folio: editorial. Ink-blue night, warm paper text and a coral accent; Unbounded with Hanken Grotesk. */
+html[data-template='folio'] {
+  --bg: #0f1324;
+  --ink: #f2efe8;
+  --muted: #a7aabb;
+  --line: rgb(242 239 232 / 0.12);
+  --card: #161b31;
+  --stone: #1c2340;
+  --accent: #ff8a65;
+  --accent-ink: #1a0f0a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 48px -24px rgb(0 0 0 / 0.7);
   --font-display: 'Unbounded', system-ui, sans-serif;
   --font-body: 'Hanken Grotesk', system-ui, sans-serif;
 }
@@ -29,7 +32,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px var(--gutter);
-  background: rgb(255 255 255 / 0.92);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
   backdrop-filter: blur(10px);
 }
 .folio-brand {
@@ -201,13 +204,13 @@
 }
 
 .folio-final {
-  background: var(--ink);
-  color: #fff;
+  background: var(--stone);
+  color: var(--ink);
   text-align: center;
   padding: clamp(72px, 12vw, 140px) var(--gutter);
 }
 .folio-final h2 {
-  color: #fff;
+  color: var(--ink);
   font-size: clamp(2rem, 6vw, 4.4rem);
 }
 

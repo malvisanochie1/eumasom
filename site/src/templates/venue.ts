@@ -11,7 +11,7 @@ import {
   ownerView,
   sampleBar,
 } from './parts';
-import { photoFor, type DemoView } from './view';
+import type { DemoView } from './view';
 
 /** "Venue": the template for event centres and halls. */
 export function venuePage(view: DemoView): SafeHtml {
@@ -62,7 +62,7 @@ export function venuePage(view: DemoView): SafeHtml {
               (offering, index) =>
                 html`<article class="offering reveal">
                   <div class="offering-media">
-                    <img src="${photoFor(view, index + 1)}" alt="" loading="${view.loading}" />
+                    <img src="${view.offeringUrls[index]}" alt="" loading="${view.loading}" />
                   </div>
                   <div class="offering-body">
                     <h3>${offering.name}</h3>

@@ -22,7 +22,7 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 function dateCard(view: DemoView): SafeHtml {
   const month = monthCells(seedFrom(view.demo.slug));
-  return html`<aside class="gala-dates" aria-label="Open dates this month">
+  return html`<aside class="gala-dates float-card" aria-label="Open dates this month">
     <div class="gala-dates-head">
       <strong>${month.label}</strong>
       <span><i class="dot held"></i>Held <i class="dot open"></i>Open</span>
@@ -89,7 +89,7 @@ export function galaPage(view: DemoView): SafeHtml {
         ${demo.offerings.map(
           (offering, index) =>
             html`<article class="gala-space">
-              <img src="${photoFor(view, index + 1)}" alt="" loading="${view.loading}" />
+              <img src="${view.offeringUrls[index]}" alt="" loading="${view.loading}" />
               <div class="gala-space-body">
                 <h3>${offering.name}</h3>
                 <p>${offering.detail}</p>

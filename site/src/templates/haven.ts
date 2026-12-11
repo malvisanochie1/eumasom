@@ -1,7 +1,7 @@
 import { html, type SafeHtml } from '../lib/html';
 import { icons } from './icons';
 import { bookingDialog, footer, header, heroMeta, highlights, ownerView, sampleBar } from './parts';
-import { photoFor, type DemoView } from './view';
+import type { DemoView } from './view';
 
 /** "Haven": the stays template for shortlet and serviced apartments. */
 export function havenPage(view: DemoView): SafeHtml {
@@ -53,7 +53,7 @@ export function havenPage(view: DemoView): SafeHtml {
               (offering, index) =>
                 html`<article class="offering reveal">
                   <div class="offering-media">
-                    <img src="${photoFor(view, index + 1)}" alt="" loading="${view.loading}" />
+                    <img src="${view.offeringUrls[index]}" alt="" loading="${view.loading}" />
                   </div>
                   <div class="offering-body">
                     <h3>${offering.name}</h3>

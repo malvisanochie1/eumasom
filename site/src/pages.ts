@@ -1,3 +1,4 @@
+import { themeCss, themeFor } from './themes';
 import type { SafeHtml } from './lib/html';
 import type { DemoPayload } from './sample';
 import { coastPage } from './templates/coast';
@@ -36,6 +37,7 @@ export interface SampleFiles {
 /** A complete page for one business, finished before it is published. */
 export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFiles {
   const view = buildView(demo, options);
+  const theme = themeFor(demo.theme, demo.palette.accent);
   const template = templateFor(demo);
   const body = PAGES[template](view);
   const page = layout({
@@ -45,14 +47,13 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
     previewImage: `${options.pageUrl.replace(/\/$/, '')}/cover.jpg`,
     canonicalUrl: options.pageUrl,
     themeStylesheet: 'theme.css',
-    themeColor: demo.palette.accent,
+    themeColor: theme.bg,
     capture: options.capture,
     body,
   });
-  const { accent, accentInk, surface } = demo.palette;
   return {
     'index.html': page.value,
-    'theme.css': `:root{--accent:${accent};--accent-ink:${accentInk};--surface:${surface}}\n`,
+    'theme.css': themeCss(theme),
   };
 }
 

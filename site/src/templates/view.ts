@@ -15,6 +15,8 @@ export interface DemoView {
   loading: 'lazy' | 'eager';
   heroUrl: string;
   galleryUrls: string[];
+  /** A photo for each offering card, matched to what the offering is where possible. */
+  offeringUrls: string[];
   initials: string;
   priceLabel: (price: number | null) => string;
   unitLabel: string;
@@ -36,13 +38,18 @@ export function buildView(demo: DemoPayload, options: ViewOptions): DemoView {
   ).toUpperCase();
   const mediaBase = options.mediaBase.replace(/\/$/, '');
 
+  const galleryUrls = demo.photos.gallery.map(
+    (key) => `${mediaBase}/${demo.slug}/${fileName(key)}`,
+  );
+
   return {
     demo,
     capture: options.capture,
     loading: options.capture ? 'eager' : 'lazy',
     // The hero is published next to the page so it shows instantly and in link previews.
     heroUrl: fileName(demo.photos.hero),
-    galleryUrls: demo.photos.gallery.map((key) => `${mediaBase}/${demo.slug}/${fileName(key)}`),
+    galleryUrls,
+    offeringUrls: matchOfferingPhotos(demo, galleryUrls, fileName(demo.photos.hero)),
     initials,
     priceLabel: (price) => (price === null ? 'On request' : formatNaira(price)),
     unitLabel: demo.priceUnit === 'night' ? 'per night' : 'per event',
@@ -54,4 +61,43 @@ export function buildView(demo: DemoPayload, options: ViewOptions): DemoView {
 export function photoFor(view: DemoView, index: number): string {
   const pool = view.galleryUrls.length > 0 ? view.galleryUrls : [view.heroUrl];
   return pool[index % pool.length] ?? view.heroUrl;
+}
+
+const ROOM_WORDS = /bed|room|studio|suite|apartment|flat|penthouse|duplex|terrace|maisonette/i;
+const EVENT_WORDS = /hall|event|wedding|banquet|party|ceremony|conference|garden|package|venue/i;
+
+/** Which photo kinds suit an offering, best first. */
+function preferredKinds(name: string, niche: DemoPayload['niche']): string[] {
+  if (ROOM_WORDS.test(name)) return ['bedroom', 'living', 'decor', 'dining', 'kitchen', 'view'];
+  if (EVENT_WORDS.test(name) || niche === 'event_centre') {
+    return ['hall', 'decor', 'dining', 'exterior', 'pool', 'view'];
+  }
+  return ['living', 'bedroom', 'decor', 'view', 'pool', 'exterior'];
+}
+
+/**
+ * Gives each offering a photo of the right kind: a bedroom for "Two-bedroom apartment", a hall
+ * for "Wedding package". Each photo is used once where there are enough; older samples without
+ * photo kinds simply cycle through the gallery.
+ */
+function matchOfferingPhotos(demo: DemoPayload, gallery: string[], hero: string): string[] {
+  const pool = gallery.length > 0 ? gallery : [hero];
+  const kinds = demo.photos.kinds;
+  if (!kinds || kinds.length !== gallery.length) {
+    return demo.offerings.map((_, index) => pool[(index + 1) % pool.length] ?? hero);
+  }
+  const used = new Set<number>();
+  return demo.offerings.map((offering) => {
+    const wanted = preferredKinds(offering.name, demo.niche);
+    const candidates = gallery
+      .map((_, index) => index)
+      .filter((index) => wanted.includes(kinds[index]!))
+      .sort((a, b) => wanted.indexOf(kinds[a]!) - wanted.indexOf(kinds[b]!));
+    const pick =
+      candidates.find((index) => !used.has(index)) ??
+      gallery.findIndex((_, index) => !used.has(index));
+    if (pick === undefined || pick < 0) return candidates.length ? pool[candidates[0]!]! : hero;
+    used.add(pick);
+    return pool[pick]!;
+  });
 }

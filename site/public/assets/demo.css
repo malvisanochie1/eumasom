@@ -750,13 +750,22 @@ ul.plain {
 /* Booking dialog --------------------------------------------------------- */
 
 .booking-dialog {
+  --d-bg: #fff;
+  --d-ink: #17150f;
+  --d-muted: #6c675d;
+  --d-faint: #8d877b;
+  --d-off: #c8c3b9;
+  --d-soft: #f7f5f0;
+  --d-softer: #f2efe8;
+  --d-strong: #ebe7df;
+  --d-line: rgb(23 21 15 / 0.08);
   width: min(100% - 24px, 560px);
   max-height: min(92svh, 860px);
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
-  background: #fff;
-  color: #17150f;
+  background: var(--d-bg);
+  color: var(--d-ink);
   box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.55);
   overflow: hidden;
 }
@@ -792,7 +801,7 @@ ul.plain {
   justify-content: space-between;
   gap: 16px;
   padding: 20px 24px;
-  border-bottom: 1px solid rgb(23 21 15 / 0.08);
+  border-bottom: 1px solid var(--d-line);
 }
 
 .dialog-head h2 {
@@ -815,7 +824,7 @@ ul.plain {
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: #f2efe8;
+  background: var(--d-softer);
   cursor: pointer;
 }
 
@@ -829,7 +838,7 @@ ul.plain {
   flex: 1;
   height: 3px;
   border-radius: 3px;
-  background: #ebe7df;
+  background: var(--d-strong);
   transition: background 500ms var(--ease-out);
 }
 
@@ -856,7 +865,7 @@ ul.plain {
 .step .hint {
   margin: 0 0 18px;
   font-size: 0.88rem;
-  color: #6c675d;
+  color: var(--d-muted);
 }
 
 .option-list {
@@ -874,8 +883,8 @@ ul.plain {
   padding: 14px 16px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #f7f5f0;
-  box-shadow: inset 0 0 0 1px rgb(23 21 15 / 0.08);
+  background: var(--d-soft);
+  box-shadow: inset 0 0 0 1px var(--d-line);
   text-align: left;
   cursor: pointer;
   transition: box-shadow 300ms var(--ease-out);
@@ -883,11 +892,11 @@ ul.plain {
 
 .option small {
   display: block;
-  color: #6c675d;
+  color: var(--d-muted);
 }
 
 .option[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
@@ -912,7 +921,7 @@ ul.plain {
 
 .weekdays span {
   font-size: 0.72rem;
-  color: #8d877b;
+  color: var(--d-faint);
 }
 
 .day {
@@ -926,11 +935,11 @@ ul.plain {
 }
 
 .day:hover:not([disabled]) {
-  background: #f2efe8;
+  background: var(--d-softer);
 }
 
 .day[disabled] {
-  color: #c8c3b9;
+  color: var(--d-off);
   text-decoration: line-through;
   cursor: not-allowed;
 }
@@ -940,7 +949,7 @@ ul.plain {
 }
 
 .day.in-range {
-  background: color-mix(in srgb, var(--accent) 14%, #fff);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card));
   border-radius: 0;
 }
 
@@ -968,8 +977,8 @@ ul.plain {
   padding: 0 14px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: #f7f5f0;
-  box-shadow: inset 0 0 0 1px rgb(23 21 15 / 0.1);
+  background: var(--d-soft);
+  box-shadow: inset 0 0 0 1px var(--d-line);
 }
 
 .summary {
@@ -978,7 +987,7 @@ ul.plain {
   padding: 16px;
   margin-top: 16px;
   border-radius: var(--radius-sm);
-  background: #f7f5f0;
+  background: var(--d-soft);
   font-size: 0.9rem;
 }
 
@@ -990,14 +999,14 @@ ul.plain {
 
 .summary .total {
   padding-top: 8px;
-  border-top: 1px solid rgb(23 21 15 / 0.1);
+  border-top: 1px solid var(--d-line);
   font-weight: 600;
 }
 
 .notice {
   margin: 14px 0 0;
   font-size: 0.8rem;
-  color: #6c675d;
+  color: var(--d-muted);
 }
 
 .confirmed {
@@ -1035,7 +1044,7 @@ ul.plain {
 .reference {
   padding: 6px 12px;
   border-radius: 999px;
-  background: #f2efe8;
+  background: var(--d-softer);
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1047,17 +1056,17 @@ ul.plain {
   justify-content: space-between;
   gap: 12px;
   padding: 16px 24px 20px;
-  border-top: 1px solid rgb(23 21 15 / 0.08);
+  border-top: 1px solid var(--d-line);
 }
 
 .dialog-foot .running {
   font-size: 0.85rem;
-  color: #6c675d;
+  color: var(--d-muted);
 }
 
 .dialog-foot .running strong {
   display: block;
-  color: #17150f;
+  color: var(--d-ink);
   font-size: 1rem;
 }
 
@@ -1424,4 +1433,183 @@ ul.plain {
 [data-template='coast'] .section,
 [data-template='folio'] .section {
   padding-block: clamp(40px, 5.5vw, 72px);
+}
+
+/* Dark templates: the booking dialog follows the page instead of a white sheet. */
+html[data-template='coast'] .booking-dialog,
+html[data-template='gala'] .booking-dialog,
+html[data-template='folio'] .booking-dialog {
+  --d-bg: var(--card);
+  --d-ink: var(--ink);
+  --d-muted: var(--muted);
+  --d-faint: var(--muted);
+  --d-off: rgb(255 255 255 / 0.25);
+  --d-soft: rgb(255 255 255 / 0.05);
+  --d-softer: rgb(255 255 255 / 0.08);
+  --d-strong: rgb(255 255 255 / 0.14);
+  --d-line: var(--line);
+  box-shadow:
+    0 40px 100px -30px rgb(0 0 0 / 0.75),
+    0 0 0 1px var(--line);
+}
+
+/* Photo carousel: arrows beside the heading, drag with the mouse, swipe on phones. */
+.carousel-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(20px, 2.6vw, 32px);
+}
+.carousel-head h2 {
+  margin: 0 !important;
+}
+.carousel-controls {
+  display: flex;
+  gap: 10px;
+}
+.carousel-controls button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    opacity 0.25s,
+    transform 0.25s var(--ease-out);
+}
+.carousel-controls button svg {
+  width: 20px;
+  height: 20px;
+}
+.carousel-controls button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: scale(1.06);
+}
+.carousel-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.carousel-controls button:focus-visible,
+[data-carousel-track]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+[data-carousel-track].is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+[data-carousel-track] img {
+  pointer-events: none;
+}
+
+/* Motion: one calm entrance for the hero, then sections rise in as they reach the screen. */
+@keyframes hero-image-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes card-zoom-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes card-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+.js-motion .coast-hero-media img,
+.js-motion .folio-hero-image {
+  animation: hero-image-in 1.4s var(--ease-out) both;
+}
+.js-motion .coast-hero-copy > *,
+.js-motion .gala-hero-copy > *,
+.js-motion .folio-hero > h1,
+.js-motion .folio-hero-row > * {
+  animation: hero-copy-in 1s var(--ease-out) both;
+}
+.js-motion .coast-hero-copy > :nth-child(2),
+.js-motion .gala-hero-copy > :nth-child(2),
+.js-motion .folio-hero-row > :nth-child(1) {
+  animation-delay: 0.12s;
+}
+.js-motion .coast-hero-copy > :nth-child(3),
+.js-motion .gala-hero-copy > :nth-child(3),
+.js-motion .folio-hero-row > :nth-child(2) {
+  animation-delay: 0.24s;
+}
+.js-motion .coast-hero-copy > :nth-child(4),
+.js-motion .gala-hero-copy > :nth-child(4) {
+  animation-delay: 0.36s;
+}
+/* The hero card grows into place, then keeps a slow, gentle float. */
+.js-motion .float-card {
+  transform-origin: 30% 70%;
+  animation:
+    card-zoom-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both,
+    card-float 3.6s ease-in-out 1.65s infinite alternate;
+}
+
+.js-motion .rise {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out);
+  transition-delay: var(--rise-delay, 0s);
+}
+.js-motion .rise.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Photos ease in slightly when a card is hovered. */
+.coast-card img,
+.folio-offer img,
+.gala-space img {
+  transition: transform 0.8s var(--ease-out);
+}
+.coast-card,
+.folio-offer,
+.gala-space {
+  overflow: hidden;
+}
+.coast-card:hover img,
+.gala-space:hover img {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-motion .rise {
+    opacity: 1;
+    transform: none;
+  }
 }

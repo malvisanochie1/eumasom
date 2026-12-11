@@ -45,8 +45,15 @@ export const sampleSchema = z.object({
   amenities: z.array(shortText(32)).min(4).max(8),
   pricesAreExamples: z.boolean(),
   priceUnit: z.enum(['night', 'event']),
+  /** A colour theme picked in the dashboard; without it the best match for the photos is used. */
+  theme: z.string().max(20).optional(),
   palette: z.object({ accent: hexColour, accentInk: hexColour, surface: hexColour }),
-  photos: z.object({ hero: mediaKey, gallery: z.array(mediaKey).max(8) }),
+  photos: z.object({
+    hero: mediaKey,
+    gallery: z.array(mediaKey).max(8),
+    /** What each gallery photo shows, from the photo check. Missing on older samples. */
+    kinds: z.array(z.string().max(20)).max(8).optional(),
+  }),
 });
 
 export type DemoPayload = z.infer<typeof sampleSchema>;

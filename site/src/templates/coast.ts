@@ -13,12 +13,12 @@ import {
   visitSection,
   whyDirect,
 } from './shared';
-import { photoFor, type DemoView } from './view';
+import type { DemoView } from './view';
 
 function stayCard(view: DemoView): SafeHtml {
   const first = view.demo.offerings.find((offering) => offering.price !== null);
   return html`<aside
-    class="coast-stay"
+    class="coast-stay float-card"
     aria-label="Plan your stay"
     data-stay
     data-price="${first?.price ?? ''}"
@@ -94,7 +94,7 @@ export function coastPage(view: DemoView): SafeHtml {
           ${demo.offerings.map(
             (offering, index) =>
               html`<article class="coast-card">
-                <img src="${photoFor(view, index + 1)}" alt="" loading="${view.loading}" />
+                <img src="${view.offeringUrls[index]}" alt="" loading="${view.loading}" />
                 <div class="coast-card-body">
                   <h3>${offering.name}</h3>
                   <p>${offering.detail}</p>
@@ -128,9 +128,24 @@ export function coastPage(view: DemoView): SafeHtml {
       </section>
 
       <section class="coast-gallery" id="gallery" aria-labelledby="gallery-title">
-        <h2 id="gallery-title">Take a look around</h2>
-        <div class="coast-strip">
-          ${view.galleryUrls.map((url) => html`<img src="${url}" alt="" loading="${view.loading}" />`)}
+        <div class="carousel" data-carousel>
+          <div class="carousel-head">
+            <h2 id="gallery-title">Take a look around</h2>
+            <div class="carousel-controls">
+              <button type="button" data-carousel-prev aria-label="Previous photos">
+                ${icons.chevronLeft}
+              </button>
+              <button type="button" data-carousel-next aria-label="Next photos">
+                ${icons.chevronRight}
+              </button>
+            </div>
+          </div>
+          <div class="coast-strip" data-carousel-track tabindex="0" aria-label="Photos">
+            ${view.galleryUrls.map(
+              (url) =>
+                html`<img src="${url}" alt="" loading="${view.loading}" draggable="false" />`,
+            )}
+          </div>
         </div>
       </section>
 

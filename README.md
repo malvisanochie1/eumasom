@@ -24,7 +24,7 @@ vertical film of that site in action. It runs entirely on GitHub Actions, on a s
 
 | | |
 | --- | --- |
-| <img src="docs/screenshots/sample-site.webp" width="460" alt="A sample site" /> | **Honest photo enhancement.** Gentle white balance, local contrast, a soft lift for dim rooms and light sharpening. Small photos are upscaled with Real-ESRGAN. Nothing is invented. <br /><br /> **Brand colours from the photos.** The most characterful colour is picked and darkened until white text on it meets WCAG AA contrast. <br /><br /> **Preview films.** The live sample site is captured at phone size and assembled into a calm 24-second film: title, a scroll through the site, the booking flow, and an end card. Under 3 MB, H.264. |
+| <img src="docs/screenshots/sample-site.webp" width="460" alt="A sample site" /> | **Honest photo enhancement.** Gentle white balance, local contrast, a soft lift for dim rooms and light sharpening. Small photos are upscaled with Real-ESRGAN. Nothing is invented. <br /><br /> **Colours that suit the business.** The main colour of its photos picks the closest of eight dark themes; a theme chosen in the dashboard takes its place. <br /><br /> **Photos that fit.** Each photo arrives labelled (bedroom, living room, hall, pool). The hero is the best photo of the most inviting kind, and each offering card shows a matching room. <br /><br /> **Preview films.** The live sample site is captured at phone size and assembled into a calm 24-second film: title, a scroll through the site, the booking flow, and an end card. Under 3 MB, H.264. |
 
 ## How it works
 
@@ -32,7 +32,7 @@ vertical film of that site in action. It runs entirely on GitHub Actions, on a s
 2. The photos are checked, ranked by sharpness and exposure, enhanced and stored.
 3. A colour palette is built from the best photos and the sample page is built as static HTML.
 4. Playwright captures the page and its booking flow; Pillow and FFmpeg compose the film.
-5. All new pages are published to Firebase Hosting in one release, with a link-preview image each.
+5. All new pages are published to Firebase Hosting in one release, with a link-preview image each. A design change requested from the dashboard (`rebuild/`) rebuilds only that page, and a change to the templates rebuilds every page.
 6. A finished-or-failed note is written to `done/`, and the original downloads are deleted.
 
 ## Tech stack

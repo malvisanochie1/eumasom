@@ -1,21 +1,22 @@
-/* Coast: shortlets. Bright white and sea blue, warm sun for prices; Young Serif with Plus Jakarta Sans. */
-[data-template='coast'] {
-  --bg: #ffffff;
-  --ink: #0e3b43;
-  --muted: #56696c;
-  --line: rgb(14 59 67 / 0.12);
-  --card: #ffffff;
-  --mist: #eaf2f1;
-  --sea: #1f6f78;
+/* Coast: shortlets. Deep sea at night, warm sun for prices and buttons; Young Serif with Plus Jakarta Sans. */
+html[data-template='coast'] {
+  --bg: #0a1a1e;
+  --ink: #eef5f3;
+  --muted: #9db4b2;
+  --line: rgb(238 245 243 / 0.1);
+  --card: #10252a;
+  --mist: #153239;
+  --sea: #6cc7c6;
   --sun: #f4b942;
-  --accent: #0e3b43;
-  --accent-ink: #ffffff;
+  --accent: #f4b942;
+  --accent-ink: #10201f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 24px 48px -24px rgb(0 0 0 / 0.7);
   --font-display: 'Young Serif', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 [data-template='coast'] .button {
-  background: var(--ink);
-  color: #fff;
+  background: var(--sun);
+  color: var(--accent-ink);
   border-radius: 14px;
 }
 [data-template='coast'] h2 {
@@ -34,7 +35,7 @@
   align-items: center;
   gap: 24px;
   padding: 14px var(--gutter);
-  background: rgb(255 255 255 / 0.9);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid transparent;
   transition: border-color 0.3s;
@@ -110,19 +111,21 @@
 }
 .coast-hero-media img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
+  max-height: min(76svh, 640px);
   object-fit: cover;
   border-radius: 28px;
 }
 .coast-stay {
   position: absolute;
-  inset: auto auto 24px -40px;
+  inset: auto auto 14% -40px;
   width: 290px;
-  background: #fff;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(14px);
   border-radius: 20px;
   padding: 20px;
   box-shadow:
-    0 30px 60px -30px rgb(14 59 67 / 0.45),
+    0 30px 60px -24px rgb(0 0 0 / 0.65),
     0 0 0 1px var(--line);
 }
 .coast-stay-title {
@@ -218,7 +221,7 @@
 .coast-card {
   flex: 1 1 300px;
   max-width: 380px;
-  background: #fff;
+  background: var(--card);
   border-radius: 22px;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--line);
@@ -287,7 +290,12 @@
   gap: 14px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 8px;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.coast-strip::-webkit-scrollbar {
+  display: none;
 }
 .coast-strip img {
   flex: none;
@@ -304,8 +312,9 @@
   margin: 0 auto clamp(40px, 6vw, 80px);
   padding: clamp(32px, 5vw, 56px);
   border-radius: 28px;
-  background: var(--ink);
-  color: #fff;
+  background: linear-gradient(135deg, var(--mist), var(--card));
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -314,11 +323,11 @@
 }
 .coast-location h2 {
   margin: 0 0 6px;
-  color: #fff;
+  color: var(--ink);
 }
 .coast-location p {
   margin: 0;
-  color: rgb(255 255 255 / 0.75);
+  color: var(--muted);
 }
 [data-template='coast'] .coast-location .button {
   background: var(--sun);

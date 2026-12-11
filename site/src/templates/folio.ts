@@ -14,7 +14,7 @@ import {
   visitSection,
   whyDirect,
 } from './shared';
-import { photoFor, type DemoView } from './view';
+import type { DemoView } from './view';
 
 /** "Folio": an editorial layout for either kind of business. The name is the hero. */
 export function folioPage(view: DemoView): SafeHtml {
@@ -61,7 +61,7 @@ export function folioPage(view: DemoView): SafeHtml {
           ${demo.offerings.map(
             (offering, index) =>
               html`<li class="folio-offer">
-                <img src="${photoFor(view, index + 1)}" alt="" loading="${view.loading}" />
+                <img src="${view.offeringUrls[index]}" alt="" loading="${view.loading}" />
                 <div>
                   <h3>${offering.name}</h3>
                   <p>${offering.detail}</p>

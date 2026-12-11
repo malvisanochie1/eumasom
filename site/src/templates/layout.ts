@@ -34,7 +34,7 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   folio: 'folio.css',
 };
 
-export const ASSET_VERSION = '2';
+export const ASSET_VERSION = '3';
 
 export function layout(options: LayoutOptions): SafeHtml {
   const templateAttr = options.template === 'studio' ? 'haven' : options.template;

@@ -36,6 +36,149 @@
     reveals.forEach((element) => element.classList.add('is-visible'));
   }
 
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = !isCapture && !calm && 'IntersectionObserver' in window;
+
+  // Motion: sections, cards and lists rise in as they reach the screen, one after another.
+  if (motion) {
+    root.classList.add('js-motion');
+    const groups = [
+      'main > section:not(:first-child) > h2',
+      'main > section:not(:first-child) > p',
+      '.carousel-head',
+      '.coast-cards > *',
+      '.coast-highlights > *',
+      '.coast-amenities li',
+      '.gala-spaces article',
+      '.gala-highlights > *',
+      '.gala-mosaic > *',
+      '.folio-offers li',
+      '.folio-about > *',
+      '.folio-gallery > *',
+      '.sec-facts > *',
+      '.steps-list > *',
+      '.sec-why > *',
+      'main > section:not(:first-child) > ul > li',
+      'main > section:not(:first-child) > div > *',
+      '.coast-location > *',
+    ];
+    const seen = new Set();
+    const rise = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-visible');
+          rise.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+    );
+    for (const selector of groups) {
+      document.querySelectorAll(selector).forEach((element) => {
+        if (seen.has(element) || element.closest('.coast-hero, .gala-hero, .folio-hero, dialog'))
+          return;
+        // Siblings in one row follow each other by a fraction of a second.
+        const index = [...element.parentElement.children].indexOf(element);
+        element.style.setProperty('--rise-delay', `${Math.min(index, 6) * 0.09}s`);
+        element.classList.add('rise');
+        seen.add(element);
+        rise.observe(element);
+      });
+    }
+  }
+
+  // Numbers in the facts band count up when they come into view: "4.9", "3", "24/7".
+  const counters = document.querySelectorAll('.sec-facts strong');
+  if (motion) {
+    const count = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          count.unobserve(entry.target);
+          const element = entry.target;
+          const text = element.textContent.trim();
+          const match = text.match(/^(\d+(?:\.(\d+))?)(.*)$/);
+          if (!match) continue;
+          const target = Number(match[1]);
+          const decimals = match[2] ? match[2].length : 0;
+          const rest = match[3];
+          const started = performance.now();
+          const duration = 1600;
+          const step = (now) => {
+            const progress = Math.min(1, (now - started) / duration);
+            const eased = 1 - Math.pow(1 - progress, 4);
+            element.textContent = `${(target * eased).toFixed(decimals)}${rest}`;
+            if (progress < 1) requestAnimationFrame(step);
+          };
+          element.textContent = `${(0).toFixed(decimals)}${rest}`;
+          requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    counters.forEach((element) => count.observe(element));
+  }
+
+  // Photo carousels: arrow buttons, mouse dragging, and swiping on phones.
+  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+    const track = carousel.querySelector('[data-carousel-track]');
+    const previous = carousel.querySelector('[data-carousel-prev]');
+    const next = carousel.querySelector('[data-carousel-next]');
+    if (!track) return;
+    const stepSize = () => {
+      const first = track.firstElementChild;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return first ? first.getBoundingClientRect().width + gap : track.clientWidth;
+    };
+    const updateButtons = () => {
+      const end = track.scrollWidth - track.clientWidth - 2;
+      if (previous) previous.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft >= end;
+    };
+    const go = (direction) => {
+      track.scrollBy({ left: direction * stepSize(), behavior: calm ? 'auto' : 'smooth' });
+    };
+    previous?.addEventListener('click', () => go(-1));
+    next?.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+    track.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') go(1);
+      if (event.key === 'ArrowLeft') go(-1);
+    });
+    updateButtons();
+
+    // Mouse dragging; touch screens already swipe natively.
+    let startX = 0;
+    let startScroll = 0;
+    let dragging = false;
+    track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      dragging = true;
+      startX = event.clientX;
+      startScroll = track.scrollLeft;
+      track.classList.add('is-dragging');
+      track.setPointerCapture(event.pointerId);
+    });
+    track.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      track.scrollLeft = startScroll - (event.clientX - startX);
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('is-dragging');
+      // Settle on the nearest photo.
+      const size = stepSize();
+      track.scrollTo({
+        left: Math.round(track.scrollLeft / size) * size,
+        behavior: calm ? 'auto' : 'smooth',
+      });
+    };
+    track.addEventListener('pointerup', release);
+    track.addEventListener('pointercancel', release);
+  });
+
   // Stay calculator on the coast template: nights times the nightly price.
   const stay = document.querySelector('[data-stay]');
   if (stay) {
