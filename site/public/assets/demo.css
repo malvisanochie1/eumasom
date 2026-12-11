@@ -1142,3 +1142,259 @@ ul.plain {
 .not-found .display {
   font-size: clamp(2.2rem, 6vw, 3.6rem);
 }
+
+/* Shared by the gala, coast and folio templates. */
+.steps-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.steps-list strong {
+  display: block;
+  font-size: 1.15rem;
+  margin: 14px 0 6px;
+}
+.steps-list p {
+  margin: 0;
+  color: var(--muted);
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.mobile-book {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .mobile-book {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.35) 40%);
+  }
+  .mobile-book .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .site-footer {
+    padding-bottom: 96px;
+  }
+  [data-capture] .mobile-book {
+    display: none;
+  }
+}
+
+/* Sections shared by the gala, coast and folio templates; each template supplies the colours. */
+.sec-facts,
+.sec-perfect,
+.sec-why,
+.sec-reviews,
+.sec-faq,
+.sec-visit {
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  margin: 0 auto;
+  padding-block: clamp(40px, 5.5vw, 72px);
+}
+.sec-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+  padding-block: clamp(28px, 4vw, 44px);
+  border-bottom: 1px solid var(--line);
+}
+.sec-facts div {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  padding: 8px 16px;
+}
+.sec-facts div + div {
+  border-inline-start: 1px solid var(--line);
+}
+.sec-facts strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.sec-facts span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.sec-perfect ul,
+.sec-why ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: clamp(16px, 2.4vw, 28px);
+}
+.sec-perfect li {
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sec-perfect strong,
+.sec-why strong {
+  display: block;
+  font-size: 1.08rem;
+  margin-bottom: 6px;
+}
+.sec-perfect p,
+.sec-why p {
+  margin: 0;
+  color: var(--muted);
+}
+.sec-why li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.sec-why li > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.sec-reviews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+.sec-reviews h2 {
+  margin-bottom: 10px !important;
+}
+.sec-reviews p {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+.sec-reviews-score {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.sec-reviews-score strong {
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 8vw, 5.6rem);
+  font-weight: 500;
+  line-height: 1;
+}
+.sec-stars {
+  display: flex;
+  gap: 4px;
+  color: var(--accent);
+}
+.sec-stars svg {
+  width: 20px;
+  height: 20px;
+}
+.sec-faq {
+  max-width: 820px;
+}
+.sec-faq details {
+  border-bottom: 1px solid var(--line);
+}
+.sec-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 20px 36px 20px 0;
+  font-weight: 600;
+  font-size: 1.05rem;
+  position: relative;
+}
+.sec-faq summary::-webkit-details-marker {
+  display: none;
+}
+.sec-faq summary::after {
+  content: '+';
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 16px;
+  font-size: 1.4rem;
+  color: var(--accent);
+  transition: transform 0.3s var(--ease-out);
+}
+.sec-faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.sec-faq summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.sec-faq details p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.sec-visit > div {
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sec-visit h2 {
+  margin-bottom: 10px !important;
+}
+.sec-visit-place {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+.sec-visit-place svg,
+.sec-visit-actions svg {
+  width: 18px;
+  height: 18px;
+}
+.sec-visit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sec-visit-actions .button {
+  text-decoration: none;
+}
+@media (max-width: 640px) {
+  .sec-facts div + div {
+    border-inline-start: 0;
+  }
+  .sec-facts div {
+    flex-basis: 45%;
+  }
+}
+
+/* The owner dashboard teaser takes each template's own deep colour. */
+[data-template='gala'] .owner {
+  background: #2a1830;
+}
+[data-template='coast'] .owner {
+  background: #0e3b43;
+}
+[data-template='folio'] .owner {
+  background: #10162f;
+}
+[data-template='gala'] .section,
+[data-template='coast'] .section,
+[data-template='folio'] .section {
+  padding-block: clamp(40px, 5.5vw, 72px);
+}

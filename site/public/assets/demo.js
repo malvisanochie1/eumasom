@@ -36,6 +36,27 @@
     reveals.forEach((element) => element.classList.add('is-visible'));
   }
 
+  // Stay calculator on the coast template: nights times the nightly price.
+  const stay = document.querySelector('[data-stay]');
+  if (stay) {
+    const price = Number(stay.getAttribute('data-price')) || 0;
+    const output = stay.querySelector('[data-nights-value]');
+    const total = stay.querySelector('[data-stay-total]');
+    const naira = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
+    let nights = 3;
+    const render = () => {
+      output.textContent = String(nights);
+      if (total) total.textContent = `₦${naira.format(price * nights)}`;
+    };
+    stay.querySelectorAll('[data-nights]').forEach((button) => {
+      button.addEventListener('click', () => {
+        nights = Math.min(30, Math.max(1, nights + Number(button.getAttribute('data-nights'))));
+        render();
+      });
+    });
+    render();
+  }
+
   const dialog = document.querySelector('[data-booking]');
   const dataElement = document.getElementById('demo-data');
   if (!dialog || !dataElement) return;

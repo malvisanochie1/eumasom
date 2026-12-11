@@ -1,10 +1,32 @@
 import type { SafeHtml } from './lib/html';
 import type { DemoPayload } from './sample';
-import { havenPage } from './templates/haven';
+import { coastPage } from './templates/coast';
+import { folioPage } from './templates/folio';
+import { galaPage } from './templates/gala';
 import { layout } from './templates/layout';
 import { notFoundPage, studioPage } from './templates/studio';
-import { venuePage } from './templates/venue';
-import { buildView, type ViewOptions } from './templates/view';
+import { seedFrom } from './templates/shared';
+import { buildView, type DemoView, type ViewOptions } from './templates/view';
+
+type PageTemplate = 'gala' | 'coast' | 'folio';
+
+/**
+ * Each business gets one of two designs that suit it, chosen from its slug so it never changes:
+ * event centres get Gala or Folio, shortlets get Coast or Folio. Older samples map the same way.
+ */
+export function templateFor(demo: DemoPayload): PageTemplate {
+  if (demo.template === 'gala' || demo.template === 'coast' || demo.template === 'folio') {
+    return demo.template;
+  }
+  if (seedFrom(demo.slug) % 3 === 0) return 'folio';
+  return demo.niche === 'event_centre' ? 'gala' : 'coast';
+}
+
+const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
+  gala: galaPage,
+  coast: coastPage,
+  folio: folioPage,
+};
 
 export interface SampleFiles {
   'index.html': string;
@@ -14,11 +36,12 @@ export interface SampleFiles {
 /** A complete page for one business, finished before it is published. */
 export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFiles {
   const view = buildView(demo, options);
-  const body: SafeHtml = demo.template === 'venue' ? venuePage(view) : havenPage(view);
+  const template = templateFor(demo);
+  const body = PAGES[template](view);
   const page = layout({
     title: `${demo.business.name} · ${demo.business.city}`,
     description: demo.copy.tagline,
-    template: demo.template,
+    template,
     previewImage: `${options.pageUrl.replace(/\/$/, '')}/cover.jpg`,
     canonicalUrl: options.pageUrl,
     themeStylesheet: 'theme.css',

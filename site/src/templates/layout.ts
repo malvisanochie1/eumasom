@@ -3,7 +3,7 @@ import { html, type SafeHtml } from '../lib/html';
 export interface LayoutOptions {
   title: string;
   description: string;
-  template: 'haven' | 'venue' | 'studio';
+  template: 'haven' | 'venue' | 'studio' | 'gala' | 'coast' | 'folio';
   /** Absolute URL of the link-preview image. */
   previewImage?: string;
   canonicalUrl?: string;
@@ -20,9 +20,21 @@ const FONTS: Record<LayoutOptions['template'], string> = {
     'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Fraunces:opsz,wght@9..144,400&family=Manrope:wght@400;500;600&display=swap',
   studio:
     'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap',
+  gala: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;500;600&display=swap',
+  coast:
+    'https://fonts.googleapis.com/css2?family=Young+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
+  folio:
+    'https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Hanken+Grotesk:wght@400;500;700&display=swap',
 };
 
-export const ASSET_VERSION = '1';
+/** The new templates each add their own stylesheet on top of the shared one. */
+const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
+  gala: 'gala.css',
+  coast: 'coast.css',
+  folio: 'folio.css',
+};
+
+export const ASSET_VERSION = '2';
 
 export function layout(options: LayoutOptions): SafeHtml {
   const templateAttr = options.template === 'studio' ? 'haven' : options.template;
@@ -54,6 +66,14 @@ export function layout(options: LayoutOptions): SafeHtml {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet" href="${FONTS[options.template]}" />
         <link rel="stylesheet" href="/assets/demo.css?v=${ASSET_VERSION}" />
+        ${
+          TEMPLATE_CSS[options.template]
+            ? html`<link
+                rel="stylesheet"
+                href="/assets/${TEMPLATE_CSS[options.template]!}?v=${ASSET_VERSION}"
+              />`
+            : ''
+        }
         ${options.themeStylesheet ? html`<link rel="stylesheet" href="${options.themeStylesheet}" />` : ''}
         <script src="/assets/demo.js?v=${ASSET_VERSION}" defer></script>
       </head>

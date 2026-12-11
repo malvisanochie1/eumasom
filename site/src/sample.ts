@@ -15,7 +15,7 @@ export const sampleSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .max(64),
   niche: z.enum(['shortlet', 'event_centre']),
-  template: z.enum(['haven', 'venue']),
+  template: z.enum(['haven', 'venue', 'gala', 'coast', 'folio']),
   business: z.object({
     name: shortText(80),
     city: shortText(60),
