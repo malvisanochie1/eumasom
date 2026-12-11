@@ -99,7 +99,7 @@ export function mobileBookBar(label: string): SafeHtml {
   </div>`;
 }
 
-const mapsLink = (view: DemoView) =>
+export const mapsLink = (view: DemoView) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${view.demo.business.name} ${view.demo.business.city} ${stateName(view.demo.business.state)}`,
   )}`;

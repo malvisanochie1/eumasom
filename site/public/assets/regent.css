@@ -1,0 +1,547 @@
+/* Regent: grand-hotel calm. Gloock for titles, Jost for reading; a split hero and a moving strip. */
+html[data-template='regent'] {
+  --font-display: 'Gloock', 'Times New Roman', serif;
+  --font-body: 'Jost', system-ui, sans-serif;
+  --wide: min(1240px, 100% - 2 * var(--gutter));
+}
+[data-template='regent'] body {
+  background: var(--bg);
+}
+[data-template='regent'] h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.6vw, 3.5rem);
+  line-height: 1.04;
+  margin: 0;
+}
+[data-template='regent'] main > section:not(.regent-hero) {
+  width: var(--wide);
+  margin-inline: auto;
+}
+.regent-kicker {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.regent-section-head {
+  margin-bottom: clamp(26px, 3.4vw, 44px);
+}
+
+/* Header: links, centred name, booking */
+.regent-header {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 16px max(var(--gutter), calc((100% - 1240px) / 2));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.regent-header nav {
+  display: flex;
+  gap: 26px;
+}
+.regent-header nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: color 0.25s;
+}
+.regent-header nav a:hover {
+  color: var(--ink);
+}
+.regent-logo {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  color: var(--ink);
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50vw;
+}
+.regent-book {
+  justify-self: end;
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 500 0.85rem/1 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.25s;
+}
+.regent-book:hover {
+  filter: brightness(1.08);
+}
+
+/* Reservations rail on large screens */
+.regent-rail {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .regent-rail {
+    position: fixed;
+    left: 18px;
+    top: 50%;
+    z-index: 20;
+    display: block;
+    transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-rl;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .regent-rail:hover {
+    color: var(--accent);
+  }
+}
+
+/* Hero: a solid panel with the booking fields, beside a slow photo slider */
+.regent-hero {
+  display: grid;
+  min-height: min(88svh, 820px);
+}
+@media (min-width: 960px) {
+  .regent-hero {
+    grid-template-columns: minmax(420px, 0.82fr) 1.18fr;
+  }
+}
+.regent-hero-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(36px, 5vw, 72px) max(var(--gutter), clamp(24px, 5vw, 72px));
+  background: var(--mist);
+}
+.regent-stars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.92rem;
+}
+.regent-stars svg {
+  width: 16px;
+  height: 16px;
+}
+.regent-hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+  line-height: 1;
+  color: var(--ink);
+}
+.regent-hero-panel > p:not(.regent-stars) {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.regent-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 8px;
+  border-block: 1px solid var(--line);
+}
+.regent-fields button {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.regent-fields button + button {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+.regent-fields span {
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.regent-fields strong {
+  font-weight: 500;
+}
+.regent-cta {
+  align-self: start;
+  padding: 16px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 500 0.9rem/1 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 0.3s var(--ease-out),
+    filter 0.3s;
+}
+.regent-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.regent-slider {
+  position: relative;
+  min-height: 52svh;
+  overflow: hidden;
+}
+.regent-slider img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 1.2s ease,
+    transform 6s linear;
+}
+.regent-slider img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+.regent-slider-controls {
+  position: absolute;
+  right: clamp(14px, 2vw, 28px);
+  bottom: clamp(14px, 2vw, 28px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.38);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 0.85rem;
+}
+.regent-slider-controls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.regent-slider-controls button:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+.regent-slider-controls svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Ticker: plain facts drifting past */
+.regent-ticker {
+  overflow: hidden;
+  padding: 14px 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.regent-ticker-track {
+  display: flex;
+  gap: 28px;
+  width: max-content;
+  animation: regent-ticker 38s linear infinite;
+}
+.regent-ticker span {
+  font-size: 0.86rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.regent-ticker i {
+  font-style: normal;
+  opacity: 0.6;
+}
+@keyframes regent-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .regent-ticker-track {
+    animation: none;
+  }
+}
+
+/* Welcome: words beside two staggered photos */
+.regent-welcome {
+  display: grid;
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  padding-block: clamp(72px, 10vw, 140px);
+}
+@media (min-width: 900px) {
+  .regent-welcome {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.regent-welcome-copy p:not(.regent-kicker) {
+  max-width: 50ch;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 18px 0 0;
+}
+.regent-collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 1.6vw, 18px);
+}
+.regent-collage img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.regent-collage img:last-child {
+  margin-top: clamp(40px, 7vw, 90px);
+}
+
+/* Rooms: photo cards with a small Book tag */
+.regent-rooms {
+  padding-bottom: clamp(64px, 9vw, 120px);
+}
+.regent-room-grid {
+  display: grid;
+  gap: clamp(16px, 2vw, 26px);
+}
+@media (min-width: 720px) {
+  .regent-room-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .regent-room-grid.count-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.regent-room-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--card);
+  cursor: pointer;
+}
+.regent-room-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--ease-out);
+}
+.regent-room-photo:hover img {
+  transform: scale(1.05);
+}
+.regent-room-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgb(0 0 0 / 0.6));
+}
+.regent-tag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  padding: 6px 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.regent-room-name {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  z-index: 1;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  text-align: left;
+}
+.regent-room-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 2px 0;
+}
+.regent-room-foot p {
+  margin: 0;
+  color: var(--muted);
+}
+.regent-room-foot strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  white-space: nowrap;
+}
+.regent-room-foot small {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The art of: promise tiles alternating with photos, like a chequerboard */
+.regent-art {
+  padding-bottom: clamp(64px, 9vw, 120px);
+}
+.regent-art h2 {
+  margin-bottom: clamp(26px, 3.4vw, 44px);
+}
+.regent-tiles {
+  display: grid;
+}
+.regent-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.regent-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  min-height: clamp(220px, 26vw, 340px);
+  padding: clamp(20px, 2.6vw, 34px);
+  background: var(--card);
+}
+.regent-pair:nth-child(odd) .regent-tile {
+  background: var(--mist);
+}
+.regent-tile h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  line-height: 1.1;
+}
+.regent-tile p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+.regent-tile-photo {
+  overflow: hidden;
+  min-height: clamp(220px, 26vw, 340px);
+}
+.regent-tile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-out);
+}
+.regent-tile-photo:hover img {
+  transform: scale(1.05);
+}
+/* Pairs swap sides so tiles and photos form a chequerboard. */
+.regent-pair.flip-phone .regent-tile {
+  order: 1;
+}
+@media (min-width: 900px) {
+  .regent-tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .regent-pair.flip-phone .regent-tile {
+    order: 0;
+  }
+  .regent-pair.flip-wide .regent-tile {
+    order: 1;
+  }
+}
+
+/* Gallery mosaic */
+.regent-gallery {
+  padding-bottom: clamp(64px, 9vw, 120px);
+}
+.regent-mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: clamp(150px, 26vw, 260px);
+  gap: clamp(8px, 1.2vw, 14px);
+}
+.regent-mosaic figure {
+  margin: 0;
+  overflow: hidden;
+}
+.regent-mosaic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out);
+}
+.regent-mosaic figure:hover img {
+  transform: scale(1.04);
+}
+.regent-mosaic figure:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+@media (min-width: 900px) {
+  .regent-mosaic {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .regent-mosaic.count-3 figure:nth-child(n + 2) {
+    grid-column: span 2;
+  }
+  .regent-mosaic.count-1 figure:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.regent-steps {
+  padding-bottom: clamp(64px, 9vw, 120px);
+}
+
+@media (max-width: 860px) {
+  .regent-header {
+    grid-template-columns: 1fr auto;
+  }
+  .regent-header nav {
+    display: none;
+  }
+  .regent-logo {
+    text-align: left;
+  }
+  .regent-book {
+    padding: 10px 16px;
+    font-size: 0.75rem;
+  }
+  .regent-slider {
+    order: -1;
+    min-height: 46svh;
+  }
+}

@@ -46,13 +46,23 @@
       'main > section:not(:first-child) > h2',
       'main > section:not(:first-child) > p',
       '.carousel-head',
-      '.coast-cards > *',
+      '.atlas-room',
+      '.atlas-feature-list li',
+      '.atlas-mosaic > *',
+      '.atlas-guests li',
+      '.atlas-area-copy',
+      '.regent-room',
+      '.regent-pair',
+      '.regent-collage img',
+      '.regent-welcome-copy > *',
+      '.regent-mosaic > *',
+      '.nest-row',
+      '.nest-guest-grid > *',
+      '.nest-head',
       '.offerings > *',
       '.gallery > *',
       '.amenities li',
       '.section-head',
-      '.coast-highlights > *',
-      '.coast-amenities li',
       '.gala-spaces article',
       '.gala-highlights > *',
       '.gala-mosaic > *',
@@ -64,7 +74,6 @@
       '.sec-why > *',
       'main > section:not(:first-child) > ul > li',
       'main > section:not(:first-child) > div > *',
-      '.coast-location > *',
     ];
     const seen = new Set();
     const rise = new IntersectionObserver(
@@ -79,7 +88,10 @@
     );
     for (const selector of groups) {
       document.querySelectorAll(selector).forEach((element) => {
-        if (seen.has(element) || element.closest('.coast-hero, .gala-hero, .folio-hero, dialog'))
+        if (
+          seen.has(element) ||
+          element.closest('.gala-hero, .folio-hero, .atlas-hero, .regent-hero, .nest-hero, dialog')
+        )
           return;
         // Siblings in one row follow each other by a fraction of a second.
         const index = [...element.parentElement.children].indexOf(element);
@@ -92,7 +104,7 @@
   }
 
   // The phone booking bar slides up once the hero's own booking button is off screen.
-  const bar = document.querySelector('.mobile-book');
+  const bar = document.querySelector('.mobile-book, .atlas-appbar');
   const heroButton = document.querySelector('[data-testid="hero-book"]');
   if (bar && heroButton && 'IntersectionObserver' in window) {
     root.classList.add('js-bar');
@@ -268,25 +280,109 @@
     });
   }
 
-  // Stay calculator on the coast template: nights times the nightly price.
-  const stay = document.querySelector('[data-stay]');
-  if (stay) {
-    const price = Number(stay.getAttribute('data-price')) || 0;
-    const output = stay.querySelector('[data-nights-value]');
-    const total = stay.querySelector('[data-stay-total]');
-    const naira = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
-    let nights = 3;
-    const render = () => {
-      output.textContent = String(nights);
-      if (total) total.textContent = `₦${naira.format(price * nights)}`;
+  // Atlas: the statement's words light up one by one as it scrolls up the screen.
+  document.querySelectorAll('[data-scrub]').forEach((block) => {
+    const words = block.textContent.trim().split(/\s+/);
+    block.textContent = '';
+    words.forEach((word, index) => {
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.textContent = word;
+      block.append(span, index < words.length - 1 ? ' ' : '');
+    });
+    const spans = block.querySelectorAll('.word');
+    if (!motion) {
+      spans.forEach((span) => span.classList.add('is-lit'));
+      return;
+    }
+    let ticking = false;
+    const light = () => {
+      ticking = false;
+      const box = block.getBoundingClientRect();
+      const start = window.innerHeight * 0.85;
+      const end = window.innerHeight * 0.35;
+      const progress = Math.min(
+        1,
+        Math.max(0, (start - box.top) / (start - end + box.height * 0.6)),
+      );
+      const lit = Math.round(progress * spans.length);
+      spans.forEach((span, index) => span.classList.toggle('is-lit', index < lit));
     };
-    stay.querySelectorAll('[data-nights]').forEach((button) => {
-      button.addEventListener('click', () => {
-        nights = Math.min(30, Math.max(1, nights + Number(button.getAttribute('data-nights'))));
-        render();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(light);
+        }
+      },
+      { passive: true },
+    );
+    light();
+  });
+
+  // Regent: the hero photos cross-fade slowly; arrows move between them.
+  document.querySelectorAll('[data-slider]').forEach((slider) => {
+    const slides = slider.querySelectorAll('img');
+    const count = slider.querySelector('[data-slide-count]');
+    if (slides.length < 2) return;
+    let current = 0;
+    let timer = null;
+    const show = (index) => {
+      slides[current].classList.remove('is-active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('is-active');
+      if (count) count.textContent = `${current + 1} / ${slides.length}`;
+    };
+    const restart = () => {
+      if (!motion) return;
+      clearInterval(timer);
+      timer = setInterval(() => show(current + 1), 5500);
+    };
+    slider.querySelector('[data-slide-prev]')?.addEventListener('click', () => {
+      show(current - 1);
+      restart();
+    });
+    slider.querySelector('[data-slide-next]')?.addEventListener('click', () => {
+      show(current + 1);
+      restart();
+    });
+    restart();
+  });
+
+  // Nest: tabs switch between apartments; arrow keys move along the tabs.
+  document.querySelectorAll('[data-tabs]').forEach((group) => {
+    const tabs = [...group.querySelectorAll('[role="tab"]')];
+    const select = (tab) => {
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+      });
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        const next =
+          tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
       });
     });
-    render();
+  });
+
+  // Nest: once the hero's booking bar scrolls away, a copy stays pinned under the header.
+  const heroBar = document.querySelector('[data-nest-bar]');
+  const pinned = document.querySelector('[data-nest-sticky]');
+  if (heroBar && pinned && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      pinned.classList.toggle('is-shown', show);
+      pinned.setAttribute('aria-hidden', String(!show));
+      pinned.querySelectorAll('button').forEach((button) => (button.tabIndex = show ? 0 : -1));
+    }).observe(heroBar);
   }
 
   const dialog = document.querySelector('[data-booking]');

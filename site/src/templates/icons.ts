@@ -18,6 +18,8 @@ export const icons = {
   close: icon('<path d="M6 6l12 12M18 6 6 18"/>'),
   check: icon('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   arrow: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  camera: icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  chat: icon('<path d="M5 5h14v10H9l-4 4z"/>'),
   chevronLeft: icon('<path d="m15 5-7 7 7 7"/>'),
   chevronRight: icon('<path d="m9 5 7 7-7 7"/>'),
   instagram: icon(

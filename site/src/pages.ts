@@ -2,35 +2,34 @@ import { themeCss, themeFor } from './themes';
 import type { SafeHtml } from './lib/html';
 import type { DemoPayload } from './sample';
 import { classicPage } from './templates/classic';
-import { coastPage } from './templates/coast';
+import { atlasPage } from './templates/atlas';
 import { folioPage } from './templates/folio';
+import { nestPage } from './templates/nest';
+import { regentPage } from './templates/regent';
 import { galaPage } from './templates/gala';
 import { layout } from './templates/layout';
 import { notFoundPage, studioPage } from './templates/studio';
 import { buildView, type DemoView, type ViewOptions } from './templates/view';
 
-type PageTemplate = 'classic' | 'gala' | 'coast' | 'folio';
+type PageTemplate = 'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest';
+
+const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent', 'nest'];
 
 /**
- * A layout picked in the dashboard wins. Older samples keep the look they were sent with:
- * event centres show Classic, the first design, and shortlets show Coast.
+ * A layout picked in the dashboard wins. Coast has been retired, so its samples show Nest;
+ * older samples otherwise keep their look: event centres show Classic, shortlets show Nest.
  */
 export function templateFor(demo: DemoPayload): PageTemplate {
-  if (
-    demo.template === 'classic' ||
-    demo.template === 'gala' ||
-    demo.template === 'coast' ||
-    demo.template === 'folio'
-  ) {
-    return demo.template;
-  }
-  return demo.niche === 'event_centre' ? 'classic' : 'coast';
+  if (PICKED.includes(demo.template)) return demo.template as PageTemplate;
+  return demo.niche === 'event_centre' ? 'classic' : 'nest';
 }
 
 const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
   classic: classicPage,
+  atlas: atlasPage,
+  regent: regentPage,
+  nest: nestPage,
   gala: galaPage,
-  coast: coastPage,
   folio: folioPage,
 };
 

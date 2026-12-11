@@ -32,7 +32,7 @@ vertical film of that site in action. It runs entirely on GitHub Actions, on a s
 2. The photos are checked, ranked by sharpness and exposure, enhanced and stored.
 3. A colour palette is built from the best photos and the sample page is built as static HTML.
 4. Playwright captures the page and its booking flow; Pillow and FFmpeg compose the film.
-5. All new pages are published to Firebase Hosting in one release, with a link-preview image each. Pages come in four layouts: Classic (the first design), Coast, Gala and Folio. A design change requested from the dashboard (`rebuild/`) rebuilds only that page, and a change to the templates rebuilds every page.
+5. All new pages are published to Firebase Hosting in one release, with a link-preview image each. Pages come in six layouts: Nest, Atlas and Regent (modelled on leading short-stay sites), plus Classic, Gala and Folio. Each carries short write-ups drawn from the business's own posts. A design change requested from the dashboard (`rebuild/`) rebuilds only that page, and a change to the templates rebuilds every page.
 6. A finished-or-failed note is written to `done/`, and the original downloads are deleted.
 
 ## Tech stack

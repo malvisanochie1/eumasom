@@ -15,7 +15,17 @@ export const sampleSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .max(64),
   niche: z.enum(['shortlet', 'event_centre']),
-  template: z.enum(['haven', 'venue', 'classic', 'gala', 'coast', 'folio']),
+  template: z.enum([
+    'haven',
+    'venue',
+    'classic',
+    'gala',
+    'coast',
+    'folio',
+    'atlas',
+    'regent',
+    'nest',
+  ]),
   business: z.object({
     name: shortText(80),
     city: shortText(60),
@@ -31,6 +41,13 @@ export const sampleSchema = z.object({
     tagline: shortText(90),
     about: shortText(420),
     highlights: z.array(shortText(48)).min(3).max(4),
+    /** Written from the business's own posts; older samples fall back to built-in lines. */
+    statement: z.string().trim().max(220).optional(),
+    story: z.string().trim().max(600).optional(),
+    features: z
+      .array(z.object({ title: shortText(40), text: z.string().trim().min(1).max(200) }))
+      .max(4)
+      .optional(),
   }),
   offerings: z
     .array(

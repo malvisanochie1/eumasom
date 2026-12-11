@@ -3,7 +3,8 @@ import { html, type SafeHtml } from '../lib/html';
 export interface LayoutOptions {
   title: string;
   description: string;
-  template: 'haven' | 'venue' | 'studio' | 'classic' | 'gala' | 'coast' | 'folio';
+  template:
+    'haven' | 'venue' | 'studio' | 'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest';
   /** Absolute URL of the link-preview image. */
   previewImage?: string;
   canonicalUrl?: string;
@@ -23,8 +24,11 @@ const FONTS: Record<LayoutOptions['template'], string> = {
   studio:
     'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap',
   gala: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;500;600&display=swap',
-  coast:
-    'https://fonts.googleapis.com/css2?family=Young+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
+  atlas:
+    'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Geist:wght@400;500;600&display=swap',
+  regent:
+    'https://fonts.googleapis.com/css2?family=Gloock&family=Jost:wght@400;500;600&display=swap',
+  nest: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600&display=swap',
   folio:
     'https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Hanken+Grotesk:wght@400;500;700&display=swap',
 };
@@ -32,11 +36,13 @@ const FONTS: Record<LayoutOptions['template'], string> = {
 /** The new templates each add their own stylesheet on top of the shared one. */
 const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   gala: 'gala.css',
-  coast: 'coast.css',
   folio: 'folio.css',
+  atlas: 'atlas.css',
+  regent: 'regent.css',
+  nest: 'nest.css',
 };
 
-export const ASSET_VERSION = '5';
+export const ASSET_VERSION = '6';
 
 export function layout(options: LayoutOptions): SafeHtml {
   // Classic is the original venue design, so it shares those styles.

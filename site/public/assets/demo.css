@@ -1185,7 +1185,7 @@ ul.plain {
   font-size: clamp(2.2rem, 6vw, 3.6rem);
 }
 
-/* Shared by the gala, coast and folio templates. */
+/* Shared by the newer templates. */
 .steps-list {
   list-style: none;
   padding: 0;
@@ -1239,7 +1239,7 @@ ul.plain {
   }
 }
 
-/* Sections shared by the gala, coast and folio templates; each template supplies the colours. */
+/* Sections shared by the newer templates; each template supplies the colours. */
 .sec-facts,
 .sec-perfect,
 .sec-why,
@@ -1426,23 +1426,26 @@ ul.plain {
 }
 
 /* The owner dashboard teaser takes each template's own deep colour. */
-[data-template='gala'] .owner {
-  background: #2a1830;
-}
-[data-template='coast'] .owner {
-  background: #0e3b43;
-}
-[data-template='folio'] .owner {
-  background: #10162f;
+:is(
+    [data-template='gala'],
+    [data-template='folio'],
+    [data-template='atlas'],
+    [data-template='regent'],
+    [data-template='nest']
+  )
+  .owner {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 [data-template='gala'] .section,
-[data-template='coast'] .section,
 [data-template='folio'] .section {
   padding-block: clamp(40px, 5.5vw, 72px);
 }
 
 /* Dark templates: the booking dialog follows the page instead of a white sheet. */
-html[data-template='coast'] .booking-dialog,
+html[data-template='atlas'] .booking-dialog,
+html[data-template='regent'] .booking-dialog,
+html[data-template='nest'] .booking-dialog,
 html[data-template='gala'] .booking-dialog,
 html[data-template='folio'] .booking-dialog {
   --d-bg: var(--card);
@@ -1552,27 +1555,22 @@ html[data-template='folio'] .booking-dialog {
   }
 }
 
-.js-motion .coast-hero-media img,
 .js-motion .folio-hero-image {
   animation: hero-image-in 1.4s var(--ease-out) both;
 }
-.js-motion .coast-hero-copy > *,
 .js-motion .gala-hero-copy > *,
 .js-motion .folio-hero > h1,
 .js-motion .folio-hero-row > * {
   animation: hero-copy-in 1s var(--ease-out) both;
 }
-.js-motion .coast-hero-copy > :nth-child(2),
 .js-motion .gala-hero-copy > :nth-child(2),
 .js-motion .folio-hero-row > :nth-child(1) {
   animation-delay: 0.12s;
 }
-.js-motion .coast-hero-copy > :nth-child(3),
 .js-motion .gala-hero-copy > :nth-child(3),
 .js-motion .folio-hero-row > :nth-child(2) {
   animation-delay: 0.24s;
 }
-.js-motion .coast-hero-copy > :nth-child(4),
 .js-motion .gala-hero-copy > :nth-child(4) {
   animation-delay: 0.36s;
 }
@@ -1598,17 +1596,14 @@ html[data-template='folio'] .booking-dialog {
 }
 
 /* Photos ease in slightly when a card is hovered. */
-.coast-card img,
 .folio-offer img,
 .gala-space img {
   transition: transform 0.8s var(--ease-out);
 }
-.coast-card,
 .folio-offer,
 .gala-space {
   overflow: hidden;
 }
-.coast-card:hover img,
 .gala-space:hover img {
   transform: scale(1.04);
 }
@@ -1800,4 +1795,66 @@ html[data-template='folio'] .booking-dialog {
   .lightbox-next {
     right: calc(50% - 60px);
   }
+}
+
+/* Entrances for the Atlas, Regent and Nest heroes. */
+.js-motion .atlas-name {
+  animation: hero-copy-in 1.1s var(--ease-out) both;
+}
+.js-motion .atlas-frame {
+  animation: atlas-frame-in 1.4s var(--ease-out) 0.15s both;
+}
+@keyframes atlas-frame-in {
+  from {
+    opacity: 0;
+    clip-path: inset(12% 6% 0 6% round 40px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+.js-motion .atlas-frame-copy > *,
+.js-motion .atlas-booking {
+  animation: hero-copy-in 1s var(--ease-out) 0.7s both;
+}
+.js-motion .atlas-booking {
+  animation-delay: 0.9s;
+}
+.js-motion .regent-hero-panel > * {
+  animation: hero-copy-in 1s var(--ease-out) both;
+}
+.js-motion .regent-hero-panel > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.js-motion .regent-hero-panel > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+.js-motion .regent-hero-panel > :nth-child(n + 4) {
+  animation-delay: 0.3s;
+}
+.js-motion .regent-slider {
+  animation: hero-image-in 1.6s var(--ease-out) both;
+}
+.js-motion .nest-hero-photo {
+  animation: hero-image-in 2s var(--ease-out) both;
+}
+.js-motion .nest-hero-copy > * {
+  animation: hero-copy-in 1.1s var(--ease-out) both;
+}
+.js-motion .nest-hero-copy > :nth-child(2) {
+  animation-delay: 0.15s;
+}
+.js-motion .nest-hero-copy > :nth-child(3) {
+  animation-delay: 0.3s;
+}
+.js-motion .nest-hero-copy > :nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+/* Shared sections inside the Atlas, Regent and Nest layouts keep room under their titles. */
+:is([data-template='atlas'], [data-template='regent'], [data-template='nest'])
+  :is(.sec-why, .sec-perfect, .sec-faq)
+  h2 {
+  margin-bottom: clamp(20px, 3vw, 32px);
 }
