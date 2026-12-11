@@ -192,6 +192,30 @@ def run_jobs(storage: Storage, config: Config, root: Path, font_dir: Path) -> Ru
     return state
 
 
+def rebuild_pages(storage: Storage, config: Config, root: Path, skip: set[str]) -> dict[str, str]:
+    """Rebuilds every published sample page with the current templates, keeping its photos."""
+    files: dict[str, str] = {}
+    for key, _ in storage.list_keys("demos/"):
+        slug = key.removeprefix("demos/").removesuffix(".json")
+        if slug in skip:
+            continue
+        try:
+            sample = storage.get_json(key)
+            page_dir = root / "rebuild" / slug
+            build_page(
+                config.site_cli,
+                sample,
+                page_dir,
+                f"{config.samples_url}/d/{slug}/",
+                config.media_base_url,
+            )
+            files.update(files_under(page_dir, f"/d/{slug}"))
+        except Exception as error:  # noqa: BLE001 (one old sample must not stop the rest)
+            log(f"Rebuild skipped one sample ({type(error).__name__})")
+    log(f"Rebuilt {len({path.split('/')[2] for path in files})} sample pages")
+    return files
+
+
 def run() -> None:
     config = load_config()
     storage = Storage(config)
@@ -203,10 +227,15 @@ def run() -> None:
         state = run_jobs(storage, config, root, font_dir)
 
         first_release = not storage.list_keys("site/manifest.json")
-        if state.finished or removals or first_release:
+        rebuild = os.environ.get("REBUILD_PAGES", "").strip().lower() == "true"
+        if state.finished or removals or first_release or rebuild:
             static_dir = root / "static"
             build_static(config.site_cli, static_dir)
             release = Release(files=files_under(static_dir, ""))
+            if rebuild:
+                # Only the page and its colours change; the hero, cover and media stay as they are.
+                removed = {key.removeprefix("unpublish/").removesuffix(".json") for key in removals}
+                release.files.update(rebuild_pages(storage, config, root, removed))
             for item in state.finished:
                 release.files.update(files_under(item.page_dir, f"/d/{item.slug}"))
             release.removed_slugs = {

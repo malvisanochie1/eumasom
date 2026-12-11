@@ -6,6 +6,15 @@ on:
     # Weekly: re-enable the schedule, because GitHub pauses it after 60 quiet days.
     - cron: '17 3 * * 1'
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Rebuild every published sample page with the current templates
+        type: boolean
+        default: false
+  # A change to the templates rebuilds every published sample, so none stay on an old design.
+  push:
+    branches: [main]
+    paths: ['site/src/**', 'site/public/**']
 
 permissions:
   contents: read
@@ -67,7 +76,7 @@ jobs:
   render:
     name: Render
     needs: check
-    if: needs.check.outputs.waiting != '0'
+    if: needs.check.outputs.waiting != '0' || github.event_name == 'push' || inputs.rebuild
     runs-on: ubuntu-latest
     timeout-minutes: 58
     defaults:
@@ -147,6 +156,7 @@ jobs:
           FIREBASE_SITE: ${{ vars.FIREBASE_SAMPLES_SITE }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SITE_CLI: ../site/dist/cli.mjs
+          REBUILD_PAGES: ${{ github.event_name == 'push' || inputs.rebuild }}
           CHROME_PATH: /usr/bin/google-chrome
           RENDER_MODEL_PATH: models/realesr-general-x4v3.pth
           RENDER_FONT_DIR: fonts
