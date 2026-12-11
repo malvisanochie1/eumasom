@@ -98,6 +98,17 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
 
+      - name: Install the video encoder and check the tools
+        run: |
+          if ! command -v ffmpeg > /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+          fi
+          for tool in ffmpeg node google-chrome; do
+            command -v "$tool" > /dev/null || { echo "Missing tool: $tool"; exit 1; }
+          done
+          ffmpeg -hide_banner -version | head -1
+
       - name: Install
         run: |
           pip install --quiet --upgrade pip "setuptools>=84.1"

@@ -181,6 +181,11 @@ def run_jobs(storage: Storage, config: Config, root: Path, font_dir: Path) -> Ru
             reason = str(error)[:160]
             state.failed.append((slug, f"render failed: {reason}"))
             log(f"Job {number}: failed ({reason})")
+        except FileNotFoundError as error:
+            # A missing program or file: its name says what to install, and holds no personal data.
+            missing = Path(str(error.filename or "unknown")).name
+            state.failed.append((slug, f"render failed: missing {missing}"))
+            log(f"Job {number}: failed (missing {missing})")
         except Exception as error:  # noqa: BLE001 (one bad job must not stop the queue)
             state.failed.append((slug, f"render failed: {type(error).__name__}"))
             log(f"Job {number}: failed ({type(error).__name__})")
