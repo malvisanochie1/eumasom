@@ -146,8 +146,13 @@ export function bestTheme(photoAccent: string): Theme {
   return [...THEMES].sort((a, b) => distance(a.hue) - distance(b.hue))[0]!;
 }
 
-export function themeFor(id: string | undefined, photoAccent: string): Theme {
-  return THEMES.find((theme) => theme.id === id) ?? bestTheme(photoAccent);
+/** Classic keeps its original black unless another colour is picked. */
+export function themeFor(id: string | undefined, photoAccent: string, layout?: string): Theme {
+  const picked = THEMES.find((theme) => theme.id === id);
+  if (picked) return picked;
+  return layout === 'classic'
+    ? THEMES.find((theme) => theme.id === 'onyx')!
+    : bestTheme(photoAccent);
 }
 
 /** The theme as page colours, under every name the three layouts use. */

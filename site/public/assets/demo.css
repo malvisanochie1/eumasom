@@ -211,6 +211,12 @@ select {
 
 /* Buttons ---------------------------------------------------------------- */
 
+.button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 .button {
   display: inline-flex;
   flex-shrink: 0;
@@ -1610,6 +1616,67 @@ html[data-template='folio'] .booking-dialog {
 @media (prefers-reduced-motion: reduce) {
   .js-motion .rise {
     opacity: 1;
+    transform: none;
+  }
+}
+
+/* Classic (the original design): tighter spacing on large screens, galleries in full rows. */
+@media (min-width: 900px) {
+  [data-template='venue'] .section {
+    padding-block: clamp(56px, 6vw, 88px);
+  }
+  [data-template='venue'] .section-head {
+    margin-bottom: clamp(28px, 3vw, 40px);
+  }
+  [data-template='venue'] .gallery {
+    grid-auto-rows: 220px;
+  }
+  [data-template='venue'] .gallery.count-5 figure:nth-child(4) {
+    grid-column: auto;
+  }
+}
+[data-template='venue'] .gallery.count-3 figure:nth-child(n + 2) {
+  grid-column: span 1;
+}
+@media (min-width: 900px) {
+  [data-template='venue'] .gallery.count-3 figure:nth-child(n + 2) {
+    grid-column: span 2;
+  }
+}
+[data-template='venue'] .gallery.count-1 {
+  grid-auto-rows: clamp(240px, 40vw, 460px);
+}
+[data-template='venue'] .gallery.count-1 figure {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+[data-template='venue'] .classic-how .steps-list {
+  margin-top: 0;
+}
+[data-template='venue'] .sec-perfect h2,
+[data-template='venue'] .sec-why h2,
+[data-template='venue'] .sec-reviews h2,
+[data-template='venue'] .sec-faq h2,
+[data-template='venue'] .sec-visit h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.05;
+}
+
+@media (max-width: 760px) {
+  .steps-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The phone booking bar waits until the hero's own button has scrolled away. */
+@media (max-width: 860px) {
+  .js-bar .mobile-book {
+    transform: translateY(110%);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .js-bar .mobile-book.is-shown {
     transform: none;
   }
 }

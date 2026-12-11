@@ -3,7 +3,7 @@ import { html, type SafeHtml } from '../lib/html';
 export interface LayoutOptions {
   title: string;
   description: string;
-  template: 'haven' | 'venue' | 'studio' | 'gala' | 'coast' | 'folio';
+  template: 'haven' | 'venue' | 'studio' | 'classic' | 'gala' | 'coast' | 'folio';
   /** Absolute URL of the link-preview image. */
   previewImage?: string;
   canonicalUrl?: string;
@@ -17,6 +17,8 @@ const FONTS: Record<LayoutOptions['template'], string> = {
   haven:
     'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap',
   venue:
+    'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Fraunces:opsz,wght@9..144,400&family=Manrope:wght@400;500;600&display=swap',
+  classic:
     'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Fraunces:opsz,wght@9..144,400&family=Manrope:wght@400;500;600&display=swap',
   studio:
     'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap',
@@ -34,10 +36,16 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   folio: 'folio.css',
 };
 
-export const ASSET_VERSION = '3';
+export const ASSET_VERSION = '4';
 
 export function layout(options: LayoutOptions): SafeHtml {
-  const templateAttr = options.template === 'studio' ? 'haven' : options.template;
+  // Classic is the original venue design, so it shares those styles.
+  const templateAttr =
+    options.template === 'studio'
+      ? 'haven'
+      : options.template === 'classic'
+        ? 'venue'
+        : options.template;
   return html`<!doctype html>
     <html
       lang="en-NG"

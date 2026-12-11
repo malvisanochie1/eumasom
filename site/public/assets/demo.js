@@ -47,6 +47,10 @@
       'main > section:not(:first-child) > p',
       '.carousel-head',
       '.coast-cards > *',
+      '.offerings > *',
+      '.gallery > *',
+      '.amenities li',
+      '.section-head',
       '.coast-highlights > *',
       '.coast-amenities li',
       '.gala-spaces article',
@@ -85,6 +89,16 @@
         rise.observe(element);
       });
     }
+  }
+
+  // The phone booking bar slides up once the hero's own booking button is off screen.
+  const bar = document.querySelector('.mobile-book');
+  const heroButton = document.querySelector('[data-testid="hero-book"]');
+  if (bar && heroButton && 'IntersectionObserver' in window) {
+    root.classList.add('js-bar');
+    new IntersectionObserver(([entry]) => {
+      bar.classList.toggle('is-shown', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }).observe(heroButton);
   }
 
   // Numbers in the facts band count up when they come into view: "4.9", "3", "24/7".
