@@ -29,6 +29,8 @@ HERO_WIDTH = 1600
 GALLERY_WIDTH = 1200
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
+# Gallery photos are served from the page's own folder: /d/<slug>/photo-1.webp.
+PAGE_MEDIA_BASE = "/d"
 # Photos that make a good first impression, best first; the rest still go in the gallery.
 HERO_KINDS = ("living", "exterior", "pool", "view", "hall", "bedroom", "dining", "decor")
 
@@ -141,16 +143,18 @@ def process_job(
     storage.put_bytes(f"media/{slug}/film.mp4", video.read_bytes(), "video/mp4")
     storage.put_bytes(f"media/{slug}/poster.jpg", poster.read_bytes(), "image/jpeg")
 
-    # The public page: finished HTML, its colours, the hero and the link-preview cover.
+    # The public page: finished HTML, its colours, its photos and the link-preview cover.
+    # Photos are published beside the page, so viewing a sample never touches file storage.
     page_dir = workdir / "public"
     build_page(
         config.site_cli,
         sample,
         page_dir,
         f"{config.samples_url}/d/{slug}/",
-        config.media_base_url,
+        PAGE_MEDIA_BASE,
     )
-    shutil.copy(local_site / "media" / slug / "hero.webp", page_dir / "hero.webp")
+    for photo in (local_site / "media" / slug).glob("*.webp"):
+        shutil.copy(photo, page_dir / photo.name)
     (page_dir / "cover.jpg").write_bytes(cover)
     return Finished(slug=slug, page_dir=page_dir)
 
@@ -216,6 +220,7 @@ def rebuild_pages(
 ) -> dict[str, str]:
     """Rebuilds published sample pages with the current templates, keeping their photos."""
     files: dict[str, str] = {}
+    published: dict[str, str] = storage.get_json_or("site/manifest.json", {})
     for key, _ in storage.list_keys("demos/"):
         slug = key.removeprefix("demos/").removesuffix(".json")
         if slug in skip or (only is not None and slug not in only):
@@ -223,12 +228,24 @@ def rebuild_pages(
         try:
             sample = storage.get_json(key)
             page_dir = root / "rebuild" / slug
+            page_dir.mkdir(parents=True, exist_ok=True)
+            media_base = PAGE_MEDIA_BASE
+            # Older pages had their photos in file storage; copy them beside the page once.
+            for photo_key in sample["photos"]["gallery"]:
+                name = photo_key.rsplit("/", 1)[-1]
+                if f"/d/{slug}/{name}" in published:
+                    continue
+                try:
+                    (page_dir / name).write_bytes(storage.get_bytes(photo_key))
+                except Exception:  # noqa: BLE001 (storage limits: keep serving from storage)
+                    media_base = config.media_base_url
+                    break
             build_page(
                 config.site_cli,
                 sample,
                 page_dir,
                 f"{config.samples_url}/d/{slug}/",
-                config.media_base_url,
+                media_base,
             )
             files.update(files_under(page_dir, f"/d/{slug}"))
         except Exception as error:  # noqa: BLE001 (one old sample must not stop the rest)
