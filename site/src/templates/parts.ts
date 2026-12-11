@@ -83,7 +83,7 @@ export function ownerView(view: DemoView): SafeHtml {
               <div class="owner-stat">
                 <span>This month</span><strong>${isVenue ? '₦4.2m' : '₦1.9m'}</strong>
               </div>
-              <div class="owner-stat"><span>Platform fees</span><strong>₦0</strong></div>
+              <div class="owner-stat"><span>Commission</span><strong>₦0</strong></div>
             </div>
             <div class="owner-row">
               <div>
