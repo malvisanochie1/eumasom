@@ -101,8 +101,10 @@ jobs:
       - name: Install
         run: |
           pip install --quiet --upgrade pip "setuptools>=84.1"
-          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install --quiet .
+          # torch and torchvision must come from the same build, or the upscaler fails to load.
+          python -c "import torch, torchvision; torch.ops.torchvision.nms; print('torch', torch.__version__, 'torchvision', torchvision.__version__)"
 
       - name: Restore model and fonts
         uses: actions/cache@v4
