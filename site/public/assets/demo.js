@@ -172,11 +172,15 @@
       startX = event.clientX;
       startScroll = track.scrollLeft;
       track.classList.add('is-dragging');
-      track.setPointerCapture(event.pointerId);
+      track.dataset.dragged = 'false';
+      event.preventDefault();
     });
-    track.addEventListener('pointermove', (event) => {
+    window.addEventListener('pointermove', (event) => {
       if (!dragging) return;
-      track.scrollLeft = startScroll - (event.clientX - startX);
+      const moved = event.clientX - startX;
+      // A real drag, not a tap, so letting go doesn't open the photo.
+      if (Math.abs(moved) > 6) track.dataset.dragged = 'true';
+      track.scrollLeft = startScroll - moved;
     });
     const release = () => {
       if (!dragging) return;
@@ -189,9 +193,80 @@
         behavior: calm ? 'auto' : 'smooth',
       });
     };
-    track.addEventListener('pointerup', release);
-    track.addEventListener('pointercancel', release);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
   });
+
+  // Gallery photos open full screen: arrows, swipe, keyboard, and Escape or the cross to close.
+  const galleries = document.querySelectorAll('[data-lightbox]');
+  if (galleries.length > 0 && 'HTMLDialogElement' in window) {
+    const icon = (path) =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    const box = document.createElement('dialog');
+    box.className = 'lightbox';
+    box.setAttribute('aria-label', 'Photo viewer');
+    box.innerHTML = `
+      <p class="lightbox-count" aria-live="polite"></p>
+      <div class="lightbox-stage" tabindex="-1" autofocus><img alt="" /></div>
+      <button type="button" class="lightbox-close" aria-label="Close">${icon('<path d="M6 6l12 12M18 6 6 18"/>')}</button>
+      <button type="button" class="lightbox-prev" aria-label="Previous photo">${icon('<path d="m15 5-7 7 7 7"/>')}</button>
+      <button type="button" class="lightbox-next" aria-label="Next photo">${icon('<path d="m9 5 7 7-7 7"/>')}</button>`;
+    document.body.append(box);
+    const photo = box.querySelector('.lightbox-stage img');
+    const counter = box.querySelector('.lightbox-count');
+    const stage = box.querySelector('.lightbox-stage');
+    let photos = [];
+    let current = 0;
+
+    const show = (index) => {
+      current = (index + photos.length) % photos.length;
+      photo.src = photos[current];
+      // Restart the soft fade for each photo.
+      photo.style.animation = 'none';
+      void photo.offsetWidth;
+      photo.style.animation = '';
+      counter.textContent = `${current + 1} / ${photos.length}`;
+      const several = photos.length > 1;
+      box.querySelector('.lightbox-prev').hidden = !several;
+      box.querySelector('.lightbox-next').hidden = !several;
+    };
+
+    galleries.forEach((gallery) => {
+      gallery.addEventListener('click', (event) => {
+        const image = event.target.closest('img');
+        if (!image || gallery.dataset.dragged === 'true') return;
+        const images = [...gallery.querySelectorAll('img')];
+        photos = images.map((item) => item.currentSrc || item.src);
+        show(images.indexOf(image));
+        box.showModal();
+      });
+    });
+
+    box.querySelector('.lightbox-close').addEventListener('click', () => box.close());
+    box.querySelector('.lightbox-prev').addEventListener('click', () => show(current - 1));
+    box.querySelector('.lightbox-next').addEventListener('click', () => show(current + 1));
+    // A tap on the dark space around the photo closes it.
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage && !swiped) box.close();
+      swiped = false;
+    });
+    box.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') show(current + 1);
+      if (event.key === 'ArrowLeft') show(current - 1);
+    });
+    let swipeFrom = null;
+    let swiped = false;
+    stage.addEventListener('pointerdown', (event) => {
+      swipeFrom = event.clientX;
+    });
+    stage.addEventListener('pointerup', (event) => {
+      if (swipeFrom === null) return;
+      const moved = event.clientX - swipeFrom;
+      swipeFrom = null;
+      swiped = Math.abs(moved) > 50;
+      if (swiped && photos.length > 1) show(current + (moved < 0 ? 1 : -1));
+    });
+  }
 
   // Stay calculator on the coast template: nights times the nightly price.
   const stay = document.querySelector('[data-stay]');

@@ -152,7 +152,7 @@ export function classicPage(view: DemoView): SafeHtml {
               ${isVenue ? 'Moments people remember.' : 'Every corner, as it really is.'}
             </h2>
           </div>
-          <div class="gallery count-${photos.length}">
+          <div class="gallery count-${photos.length}" data-lightbox>
             ${photos.map(
               (url) => html`<figure><img src="${url}" alt="" loading="${view.loading}" /></figure>`,
             )}

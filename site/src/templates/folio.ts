@@ -81,6 +81,7 @@ export function folioPage(view: DemoView): SafeHtml {
       ${perfectFor(view)}
 
       <section
+        data-lightbox
         class="folio-gallery count-${completeGallery(view.galleryUrls).length}"
         aria-label="Photos"
       >

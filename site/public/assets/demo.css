@@ -1514,7 +1514,7 @@ html[data-template='folio'] .booking-dialog {
   scroll-behavior: auto;
 }
 [data-carousel-track] img {
-  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 /* Motion: one calm entrance for the hero, then sections rise in as they reach the screen. */
@@ -1678,5 +1678,126 @@ html[data-template='folio'] .booking-dialog {
   }
   .js-bar .mobile-book.is-shown {
     transform: none;
+  }
+}
+
+/* Gallery photos open full screen when tapped. */
+[data-lightbox] img {
+  cursor: zoom-in;
+}
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  overflow: hidden;
+}
+.lightbox::backdrop {
+  background: rgb(5 5 7 / 0.92);
+  backdrop-filter: blur(6px);
+}
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+  animation: lightbox-in 0.35s var(--ease-out);
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+.lightbox-stage {
+  outline: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: clamp(56px, 8vh, 80px) clamp(12px, 6vw, 96px);
+  touch-action: pan-y;
+}
+.lightbox-stage img {
+  max-width: 100%;
+  max-height: calc(100dvh - 2 * clamp(56px, 8vh, 80px));
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.8);
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: lightbox-photo 0.45s var(--ease-out);
+}
+@keyframes lightbox-photo {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.lightbox button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    transform 0.25s var(--ease-out);
+}
+.lightbox button:hover {
+  background: rgb(255 255 255 / 0.2);
+  transform: scale(1.06);
+}
+.lightbox button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.lightbox button svg {
+  width: 22px;
+  height: 22px;
+}
+.lightbox-close {
+  top: 16px;
+  right: 16px;
+}
+.lightbox-prev,
+.lightbox-next {
+  top: 50%;
+  translate: 0 -50%;
+}
+.lightbox-prev {
+  left: clamp(8px, 2vw, 28px);
+}
+.lightbox-next {
+  right: clamp(8px, 2vw, 28px);
+}
+.lightbox-count {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.75);
+}
+@media (max-width: 640px) {
+  .lightbox-prev,
+  .lightbox-next {
+    top: auto;
+    bottom: 20px;
+    translate: none;
+  }
+  .lightbox-prev {
+    left: calc(50% - 60px);
+  }
+  .lightbox-next {
+    right: calc(50% - 60px);
   }
 }

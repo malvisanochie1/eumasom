@@ -140,7 +140,13 @@ export function coastPage(view: DemoView): SafeHtml {
               </button>
             </div>
           </div>
-          <div class="coast-strip" data-carousel-track tabindex="0" aria-label="Photos">
+          <div
+            class="coast-strip"
+            data-carousel-track
+            data-lightbox
+            tabindex="0"
+            aria-label="Photos"
+          >
             ${view.galleryUrls.map(
               (url) =>
                 html`<img src="${url}" alt="" loading="${view.loading}" draggable="false" />`,

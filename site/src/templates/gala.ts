@@ -107,7 +107,7 @@ export function galaPage(view: DemoView): SafeHtml {
 
       <section class="gala-gallery" id="gallery" aria-labelledby="gallery-title">
         <h2 id="gallery-title">Inside ${demo.business.name}</h2>
-        <div class="gala-mosaic count-${completeGallery(view.galleryUrls).length}">
+        <div data-lightbox class="gala-mosaic count-${completeGallery(view.galleryUrls).length}">
           ${completeGallery(view.galleryUrls).map(
             (url) => html`<img src="${url}" alt="" loading="${view.loading}" />`,
           )}
