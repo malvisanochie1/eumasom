@@ -45,7 +45,7 @@ jobs:
       - name: Check whether it is already live
         id: seen
         if: steps.head.outputs.sha != ''
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .deployed
           key: deployed-${{ steps.head.outputs.sha }}
@@ -425,7 +425,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - run: mkdir -p .deployed && echo "${{ needs.changes.outputs.sha }}" > .deployed/sha
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         with:
           path: .deployed
           key: deployed-${{ needs.changes.outputs.sha }}
