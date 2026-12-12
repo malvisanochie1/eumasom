@@ -236,6 +236,9 @@ jobs:
           META_WEBHOOK_VERIFY_TOKEN: ${{ secrets.META_WEBHOOK_VERIFY_TOKEN }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # Lets a saved design start the sample publisher at once (Actions access to this repo only).
+          RENDER_DISPATCH_TOKEN: ${{ secrets.RENDER_DISPATCH_TOKEN }}
+          RENDER_REPO: ${{ github.repository }}
           # Only whether the key exists: the ops service shows automatic search as on or off.
           PLACES_ENABLED: ${{ secrets.GOOGLE_PLACES_API_KEY != '' }}
         run: |
@@ -259,7 +262,8 @@ jobs:
           for name in EUMASOM_SECRET_KEY STORAGE_ENDPOINT STORAGE_REGION STORAGE_BUCKET \
             STORAGE_ACCESS_KEY_ID STORAGE_SECRET_ACCESS_KEY SAMPLES_URL DASHBOARD_URL \
             TELEGRAM_BOT_TOKEN GOOGLE_OAUTH_CLIENT_ID GOOGLE_OAUTH_CLIENT_SECRET \
-            META_APP_SECRET META_WEBHOOK_VERIFY_TOKEN META_ACCESS_TOKEN GROQ_API_KEY PLACES_ENABLED; do
+            META_APP_SECRET META_WEBHOOK_VERIFY_TOKEN META_ACCESS_TOKEN GROQ_API_KEY PLACES_ENABLED \
+            RENDER_DISPATCH_TOKEN RENDER_REPO; do
             # Trim stray spaces and line breaks that come with pasted values.
             value="$(printf '%s' "${!name}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
             if [ -n "$value" ]; then

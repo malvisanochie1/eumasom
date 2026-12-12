@@ -37,6 +37,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       waiting: ${{ steps.queue.outputs.waiting }}
+      jobs: ${{ steps.queue.outputs.jobs }}
     steps:
       - name: Count waiting jobs
         id: queue
@@ -49,6 +50,7 @@ jobs:
             || [ -z "$FIREBASE_SITE" ] || [ "$HAS_FIREBASE_KEY" != "true" ]; then
             echo "Storage, Supabase or Firebase settings are not added yet."
             echo "waiting=0" >> "$GITHUB_OUTPUT"
+            echo "jobs=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           pip install --quiet boto3
@@ -63,10 +65,13 @@ jobs:
               region_name=os.environ["STORAGE_REGION"].strip(),
           )
           bucket = os.environ["STORAGE_BUCKET"].strip()
-          count = sum(
-              client.list_objects_v2(Bucket=bucket, Prefix=prefix, MaxKeys=1).get("KeyCount", 0)
+          counts = {
+              prefix: client.list_objects_v2(Bucket=bucket, Prefix=prefix, MaxKeys=1).get("KeyCount", 0)
               for prefix in ("queue/", "unpublish/", "rebuild/")
-          )
+          }
+          count = sum(counts.values())
+          # New samples need the photo upscaler and video tools; page changes alone do not.
+          print(f"jobs={counts['queue/']}")
           # The first run publishes the studio page even before any lead is queued.
           if not client.list_objects_v2(Bucket=bucket, Prefix="site/manifest.json", MaxKeys=1).get("KeyCount", 0):
               count += 1
@@ -108,6 +113,7 @@ jobs:
           pnpm build
 
       - name: Install the video encoder and check the tools
+        if: needs.check.outputs.jobs != '0'
         run: |
           if ! command -v ffmpeg > /dev/null; then
             sudo apt-get update -qq
@@ -118,7 +124,17 @@ jobs:
           done
           ffmpeg -hide_banner -version | head -1
 
+      # Only page changes waiting: skip the upscaler, so a saved design is live in about two minutes.
+      - name: Install (pages only)
+        if: needs.check.outputs.jobs == '0'
+        run: |
+          pip install --quiet --upgrade pip "setuptools>=84.1"
+          pip install --quiet --no-deps .
+          pip install --quiet boto3 filelock google-auth numpy opencv-python-headless pillow \
+            playwright pydantic requests
+
       - name: Install
+        if: needs.check.outputs.jobs != '0'
         run: |
           pip install --quiet --upgrade pip "setuptools>=84.1"
           pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
@@ -127,6 +143,7 @@ jobs:
           python -c "import torch, torchvision; torch.ops.torchvision.nms; print('torch', torch.__version__, 'torchvision', torchvision.__version__)"
 
       - name: Restore model and fonts
+        if: needs.check.outputs.jobs != '0'
         uses: actions/cache@v4
         with:
           path: |
@@ -135,6 +152,7 @@ jobs:
           key: render-assets-v1
 
       - name: Fetch and verify model and fonts
+        if: needs.check.outputs.jobs != '0'
         run: |
           mkdir -p models fonts
           if [ ! -f models/realesr-general-x4v3.pth ]; then
@@ -161,6 +179,8 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
           RENDER_MODEL_PATH: models/realesr-general-x4v3.pth
           RENDER_FONT_DIR: fonts
+          # A pages-only run has no upscaler, so a sample queued meanwhile waits for the next run.
+          RENDER_MAX_JOBS: ${{ needs.check.outputs.jobs == '0' && '0' || '25' }}
         run: eumasom-render
 
   keep-schedule-alive:
