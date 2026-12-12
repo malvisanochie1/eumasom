@@ -1,0 +1,427 @@
+name: Deploy
+
+# Deploys the private eumasom-core repo from here, where public-repo minutes are free.
+# Every half hour it checks eumasom-core's main branch and deploys only when it has moved.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+  SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
+  DASHBOARD_URL: https://${{ vars.FIREBASE_DASHBOARD_SITE }}.web.app
+
+jobs:
+  changes:
+    name: Look for new code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - name: Read the latest commit
+        id: head
+        env:
+          CORE_READ_TOKEN: ${{ secrets.CORE_READ_TOKEN }}
+        run: |
+          if [ -z "$CORE_READ_TOKEN" ]; then
+            echo "CORE_READ_TOKEN is not added yet; nothing to deploy."
+            echo "sha=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sha=$(git ls-remote "https://x-access-token:${CORE_READ_TOKEN}@github.com/malvisanochie1/eumasom-core.git" refs/heads/main | cut -f1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Check whether it is already live
+        id: seen
+        if: steps.head.outputs.sha != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: .deployed
+          key: deployed-${{ steps.head.outputs.sha }}
+          lookup-only: true
+      - name: Decide
+        id: decide
+        run: |
+          if [ -z "${{ steps.head.outputs.sha }}" ]; then echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ steps.seen.outputs.cache-hit }}" != "true" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else echo "Already deployed."; echo "deploy=false" >> "$GITHUB_OUTPUT"; fi
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.deploy == 'true'
+    name: Typecheck, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: malvisanochie1/eumasom-core
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          ref: ${{ needs.changes.outputs.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - name: Build the dashboard
+        working-directory: frontend/dashboard
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+          VITE_SAMPLES_URL: https://samples.example.web.app
+        run: pnpm exec vite build
+      - name: Bundle the ops function
+        run: pnpm --filter @eumasom/ops build
+      - name: Audit dependencies
+        run: pnpm audit --prod --audit-level high
+
+  migrate:
+    needs: [changes, check]
+    name: Apply migrations and grant admin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+    steps:
+      - name: Check the keys are added
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SUPABASE_DB_PASSWORD" ] || [ -z "$PROJECT_REF" ]; then
+            echo "Supabase keys are not added yet; skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: malvisanochie1/eumasom-core
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          ref: ${{ needs.changes.outputs.sha }}
+
+      - if: steps.ready.outputs.ok == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.3.0
+
+      - name: Apply migrations
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: backend/database
+        run: |
+          # GitHub runners have no IPv6, so connect through the project's session pooler (IPv4).
+          # Its address comes from the pooler settings when the token may read them, otherwise
+          # from the project's region (the pooler host is aws-1-<region> or, on older projects, aws-0-<region>).
+          api() {
+            curl -sS "https://api.supabase.com/v1/projects/${PROJECT_REF}$1" -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}"
+          }
+          hosts=$(api /config/database/pooler | jq -r 'if type == "array" then .[] | select(.database_type == "PRIMARY") | .db_host else empty end' 2>/dev/null || true)
+          if [ -z "$hosts" ]; then
+            region=$(api "" | jq -r '.region // empty')
+            if ! printf '%s' "$region" | grep -Eq '^[a-z]{2}-[a-z]+-[0-9]$'; then
+              echo "Could not read the project's region."; exit 1
+            fi
+            hosts="aws-1-${region}.pooler.supabase.com aws-0-${region}.pooler.supabase.com"
+          fi
+          password=$(jq -rn --arg value "$SUPABASE_DB_PASSWORD" '$value | @uri')
+          echo "::add-mask::$password"
+          for host in $hosts; do
+            echo "Connecting through $host"
+            if supabase db push --yes --remote="postgresql://postgres.${PROJECT_REF}:${password}@${host}:5432/postgres"; then
+              exit 0
+            fi
+          done
+          exit 1
+
+      - name: Grant the owner admin access
+        if: steps.ready.outputs.ok == 'true' && env.ADMIN_EMAIL != ''
+        run: |
+          if ! printf '%s' "$ADMIN_EMAIL" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,24}$'; then
+            echo "ADMIN_EMAIL is not a valid address"; exit 1
+          fi
+          email=$(printf '%s' "$ADMIN_EMAIL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
+          query="
+            insert into public.admins (user_id)
+              select id from auth.users where lower(email) = '${email}'
+              on conflict do nothing;
+            select count(*)::int as granted
+              from public.admins a join auth.users u on u.id = a.user_id
+              where lower(u.email) = '${email}';"
+          body=$(jq -n --arg query "$query" '{query: $query}')
+          result=$(curl -sS -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' -d "$body")
+          granted=$(printf '%s' "$result" | jq -r 'if type == "array" then (.[0].granted // 0) else "error" end')
+          if [ "$granted" = "1" ]; then
+            echo "Admin access granted to the owner's account."
+          elif [ "$granted" = "0" ]; then
+            echo "No sign-in account uses ADMIN_EMAIL yet. Add it in Supabase Authentication, then run this again."; exit 1
+          else
+            echo "Could not grant admin access."; exit 1
+          fi
+
+  ops:
+    needs: [changes, migrate]
+    name: Ops service and schedules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the keys are added
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$PROJECT_REF" ] || [ -z "$SUPABASE_URL" ] \
+            || [ -z "${{ vars.FIREBASE_SAMPLES_SITE }}" ] || [ -z "${{ vars.FIREBASE_DASHBOARD_SITE }}" ]; then
+            echo "Supabase or Firebase settings are not added yet; skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: malvisanochie1/eumasom-core
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          ref: ${{ needs.changes.outputs.sha }}
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.ready.outputs.ok == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.3.0
+
+      - name: Build the ops function
+        if: steps.ready.outputs.ok == 'true'
+        run: pnpm --filter @eumasom/ops build
+
+      - name: Send secrets to the ops function
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: backend/database
+        env:
+          EUMASOM_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          STORAGE_ENDPOINT: ${{ vars.STORAGE_ENDPOINT }}
+          STORAGE_REGION: ${{ vars.STORAGE_REGION }}
+          STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET }}
+          STORAGE_ACCESS_KEY_ID: ${{ secrets.STORAGE_ACCESS_KEY_ID }}
+          STORAGE_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET_ACCESS_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+          META_WEBHOOK_VERIFY_TOKEN: ${{ secrets.META_WEBHOOK_VERIFY_TOKEN }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          # Only whether the key exists: the ops service shows automatic search as on or off.
+          PLACES_ENABLED: ${{ secrets.GOOGLE_PLACES_API_KEY != '' }}
+        run: |
+          umask 077
+          secrets_file="$(mktemp)"
+          trap 'rm -f "$secrets_file"' EXIT
+
+          # Keys only the ops function needs are generated once and never leave Supabase.
+          # If the list can't be read, nothing is generated, so a working key is never replaced.
+          existing=""
+          if existing="$(supabase secrets list --remote="$PROJECT_REF" --output-format json 2>/dev/null)"; then :; else existing=""; fi
+          for name in TOKEN_ENCRYPTION_KEY OAUTH_STATE_SECRET; do
+            [ -n "$existing" ] || break
+            if ! printf '%s' "$existing" | jq -e --arg name "$name" '[.. | objects | .name? // empty] | index($name)' > /dev/null; then
+              value="$(openssl rand -base64 32)"
+              echo "::add-mask::$value"
+              printf '%s=%s\n' "$name" "$value" >> "$secrets_file"
+            fi
+          done
+
+          for name in EUMASOM_SECRET_KEY STORAGE_ENDPOINT STORAGE_REGION STORAGE_BUCKET \
+            STORAGE_ACCESS_KEY_ID STORAGE_SECRET_ACCESS_KEY SAMPLES_URL DASHBOARD_URL \
+            TELEGRAM_BOT_TOKEN GOOGLE_OAUTH_CLIENT_ID GOOGLE_OAUTH_CLIENT_SECRET \
+            META_APP_SECRET META_WEBHOOK_VERIFY_TOKEN META_ACCESS_TOKEN GROQ_API_KEY PLACES_ENABLED; do
+            # Trim stray spaces and line breaks that come with pasted values.
+            value="$(printf '%s' "${!name}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            if [ -n "$value" ]; then
+              case "$value" in *$'\n'*) echo "$name has a line break inside it; skipping it."; continue ;; esac
+              printf '%s=%s\n' "$name" "$value" >> "$secrets_file"
+            fi
+          done
+
+          supabase secrets set --yes --remote="$PROJECT_REF" --env-file "$secrets_file" > /dev/null
+          echo "Secrets updated."
+
+      - name: Deploy the ops function
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: backend/database
+        run: supabase functions deploy ops --yes --remote="$PROJECT_REF" --no-verify-jwt --use-api
+
+      - name: Schedule the ops work
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: backend/database
+        run: |
+          run_sql() {
+            result=$(curl -sS -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+              -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' \
+              -d "$(jq -n --arg query "$1" '{query: $query}')")
+            if ! printf '%s' "$result" | jq -e 'type == "array"' > /dev/null; then
+              echo "Database call failed: $(printf '%s' "$result" | jq -r '.message // "unknown error"' | head -c 300)"
+              exit 1
+            fi
+          }
+
+          # A fresh shared secret on every deploy: first the function, then the vault copy cron reads.
+          cron_secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$cron_secret"
+          umask 077
+          secret_file="$(mktemp)"
+          trap 'rm -f "$secret_file"' EXIT
+          printf 'CRON_SECRET=%s\n' "$cron_secret" > "$secret_file"
+          supabase secrets set --yes --remote="$PROJECT_REF" --env-file "$secret_file" > /dev/null
+
+          run_sql "
+            create extension if not exists pg_cron with schema pg_catalog;
+            create extension if not exists pg_net with schema extensions;
+            do \$\$
+            begin
+              if exists (select 1 from vault.secrets where name = 'eumasom_cron_secret') then
+                perform vault.update_secret(
+                  (select id from vault.secrets where name = 'eumasom_cron_secret'), '${cron_secret}');
+              else
+                perform vault.create_secret('${cron_secret}', 'eumasom_cron_secret');
+              end if;
+            end
+            \$\$;"
+
+          ops_url="${SUPABASE_URL%/}/functions/v1/ops"
+          schedule() {
+            run_sql "select cron.schedule('eumasom-$1', '$2', \$job\$
+              select net.http_post(
+                url := '${ops_url}/cron/$1',
+                headers := jsonb_build_object(
+                  'content-type', 'application/json',
+                  'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'eumasom_cron_secret')
+                ),
+                body := '{}'::jsonb,
+                timeout_milliseconds := 120000
+              )
+            \$job\$);"
+          }
+          # Renders and Telegram linking every 5 minutes, Gmail every 10,
+          # follow-ups and clean-up daily at 05:10 UTC (06:10 in Lagos).
+          schedule renders '*/5 * * * *'
+          schedule gmail '*/10 * * * *'
+          schedule daily '10 5 * * *'
+          echo "Schedules set."
+
+      - name: Close sign-ups and set the sign-in address
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          body=$(jq -n --arg site "$DASHBOARD_URL" \
+            '{site_url: $site, uri_allow_list: ($site + "/**"), disable_signup: true}')
+          response=$(curl -sS -w '\n%{http_code}' -X PATCH \
+            "https://api.supabase.com/v1/projects/${PROJECT_REF}/config/auth" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' -d "$body")
+          status=$(printf '%s' "$response" | tail -n1)
+          if [ "$status" = "200" ]; then
+            echo "Sign-ups closed and sign-in address set."
+          else
+            reason=$(printf '%s' "$response" | sed '$d' | jq -r '.message // empty' 2>/dev/null | head -c 300)
+            echo "::warning::Could not update sign-in settings (HTTP $status${reason:+: $reason}). In Supabase, turn off 'Allow new users to sign up' and set Site URL to $DASHBOARD_URL."
+          fi
+
+  dashboard:
+    needs: [changes, check]
+    name: Dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      FIREBASE_DASHBOARD_SITE: ${{ vars.FIREBASE_DASHBOARD_SITE }}
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      VITE_SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
+    steps:
+      - name: Check the keys are added
+        id: ready
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_PROJECT_ID" ] || [ -z "$FIREBASE_DASHBOARD_SITE" ] \
+            || [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ] || [ -z "${{ vars.FIREBASE_SAMPLES_SITE }}" ]; then
+            echo "Firebase or Supabase settings are not added yet; skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: malvisanochie1/eumasom-core
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          ref: ${{ needs.changes.outputs.sha }}
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the dashboard
+        if: steps.ready.outputs.ok == 'true'
+        run: pnpm --filter @eumasom/dashboard build
+
+      - name: Publish to Firebase Hosting
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: frontend/dashboard
+        run: |
+          umask 077
+          credentials="$(mktemp)"
+          trap 'rm -f "$credentials"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials"
+          export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
+          firebase() { npx --yes firebase-tools@15.37.0 "$@" --project "$FIREBASE_PROJECT_ID" --non-interactive; }
+
+          # The console no longer offers "Add another site", so the dashboard site is created here once.
+          if ! firebase hosting:sites:get "$FIREBASE_DASHBOARD_SITE" > /dev/null 2>&1; then
+            echo "Creating the Hosting site $FIREBASE_DASHBOARD_SITE"
+            firebase hosting:sites:create "$FIREBASE_DASHBOARD_SITE"
+          fi
+
+          npx --yes firebase-tools@15.37.0 deploy \
+            --only hosting --config dist/firebase.json --project "$FIREBASE_PROJECT_ID" --non-interactive
+
+  record:
+    name: Remember this deploy
+    needs: [changes, ops, dashboard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: mkdir -p .deployed && echo "${{ needs.changes.outputs.sha }}" > .deployed/sha
+      - uses: actions/cache/save@v4
+        with:
+          path: .deployed
+          key: deployed-${{ needs.changes.outputs.sha }}
