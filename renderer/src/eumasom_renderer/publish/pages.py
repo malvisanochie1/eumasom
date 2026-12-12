@@ -17,8 +17,10 @@ def build_page(
     page_url: str,
     media_base: str,
     capture: bool = False,
+    layouts: bool = False,
 ) -> None:
-    """Writes index.html and theme.css for one business into out_dir."""
+    """Writes index.html and theme.css for one business into out_dir, and with layouts its
+    page in every layout under l/<layout>/ for the dashboard's preview."""
     out_dir.mkdir(parents=True, exist_ok=True)
     sample_file = out_dir / "sample.json"
     sample_file.write_text(json.dumps(sample), encoding="utf-8")
@@ -37,6 +39,8 @@ def build_page(
     ]
     if capture:
         command.append("--capture")
+    if layouts:
+        command.append("--layouts")
     subprocess.run(command, check=True, capture_output=True)  # noqa: S603
     sample_file.unlink()
 

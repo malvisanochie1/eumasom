@@ -11,6 +11,8 @@ export interface LayoutOptions {
   themeStylesheet?: string;
   themeColor?: string;
   capture?: boolean;
+  /** A design preview: its colours can be switched with ?theme= in the address. */
+  preview?: boolean;
   body: SafeHtml;
 }
 
@@ -57,6 +59,7 @@ export function layout(options: LayoutOptions): SafeHtml {
       lang="en-NG"
       data-template="${templateAttr}"
       ${options.capture ? html`data-capture` : ''}
+      ${options.preview ? html`data-preview` : ''}
       class="no-js"
     >
       <head>
@@ -88,7 +91,7 @@ export function layout(options: LayoutOptions): SafeHtml {
               />`
             : ''
         }
-        ${options.themeStylesheet ? html`<link rel="stylesheet" href="${options.themeStylesheet}" />` : ''}
+        ${options.themeStylesheet ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
         <script src="/assets/demo.js?v=${ASSET_VERSION}" defer></script>
       </head>
       <body>

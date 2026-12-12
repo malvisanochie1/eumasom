@@ -1,17 +1,20 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { renderSample, renderStaticPages } from './pages';
+import { renderLayouts, renderSample, renderStaticPages } from './pages';
 import { sampleSchema } from './sample';
 
 const USAGE = `Usage:
-  cli page   --input <sample.json> --out <folder> --page-url <url> --media-base <url> [--capture]
+  cli page   --input <sample.json> --out <folder> --page-url <url> --media-base <url> [--capture] [--layouts]
   cli static --out <folder>`;
 
 function writeAll(folder: string, files: Record<string, string>): void {
-  mkdirSync(folder, { recursive: true });
-  for (const [name, content] of Object.entries(files)) writeFileSync(join(folder, name), content);
+  for (const [name, content] of Object.entries(files)) {
+    const path = join(folder, name);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
 }
 
 function main(argv: string[]): void {
@@ -24,6 +27,7 @@ function main(argv: string[]): void {
       'page-url': { type: 'string' },
       'media-base': { type: 'string' },
       capture: { type: 'boolean', default: false },
+      layouts: { type: 'boolean', default: false },
     },
   });
   if (!values.out) throw new Error(USAGE);
@@ -31,14 +35,13 @@ function main(argv: string[]): void {
   if (command === 'page') {
     if (!values.input || !values['page-url'] || !values['media-base']) throw new Error(USAGE);
     const sample = sampleSchema.parse(JSON.parse(readFileSync(values.input, 'utf8')));
-    writeAll(
-      values.out,
-      renderSample(sample, {
-        pageUrl: values['page-url'],
-        mediaBase: values['media-base'],
-        capture: values.capture,
-      }) as unknown as Record<string, string>,
-    );
+    const options = {
+      pageUrl: values['page-url'],
+      mediaBase: values['media-base'],
+      capture: values.capture,
+    };
+    writeAll(values.out, renderSample(sample, options) as unknown as Record<string, string>);
+    if (values.layouts) writeAll(values.out, renderLayouts(sample, options));
     return;
   }
 

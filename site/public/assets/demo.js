@@ -7,6 +7,13 @@
   root.classList.remove('no-js');
   const isCapture = root.hasAttribute('data-capture');
 
+  // Design previews take their colours from the address: ?theme=midnight.
+  if (root.hasAttribute('data-preview')) {
+    const theme = new URLSearchParams(location.search).get('theme');
+    const sheet = document.querySelector('[data-theme-sheet]');
+    if (theme && /^[a-z]{2,20}$/.test(theme) && sheet) sheet.href = `/designs/themes/${theme}.css`;
+  }
+
   const naira = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
   const formatNaira = (amount) => `₦${naira.format(Math.round(amount))}`;
 

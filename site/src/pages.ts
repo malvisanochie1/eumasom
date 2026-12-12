@@ -1,4 +1,4 @@
-import { themeCss, themeFor } from './themes';
+import { THEMES, themeCss, themeFor } from './themes';
 import type { SafeHtml } from './lib/html';
 import type { DemoPayload } from './sample';
 import { classicPage } from './templates/classic';
@@ -83,6 +83,32 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
   };
 }
 
+/**
+ * The same business in every layout, at l/<layout>/ beside its page, for the dashboard's live
+ * preview. Every address in them is absolute, so a copy also works as a /designs/ showcase.
+ */
+export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<string, string> {
+  const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
+  const view = buildView(demo, { ...options, heroBase: base });
+  const files: Record<string, string> = {};
+  for (const template of PICKED as PageTemplate[]) {
+    const theme = themeFor(demo.theme, demo.palette.accent, template);
+    const page = layout({
+      title: `${demo.business.name} · ${demo.business.city}`,
+      description: demo.copy.tagline,
+      template,
+      previewImage: `${options.pageUrl.replace(/\/$/, '')}/cover.jpg`,
+      canonicalUrl: options.pageUrl,
+      themeStylesheet: `/designs/themes/${theme.id}.css`,
+      themeColor: theme.bg,
+      preview: true,
+      body: PAGES[template](view),
+    });
+    files[`l/${template}/index.html`] = finishPhotos(page.value, view);
+  }
+  return files;
+}
+
 /** The studio's own front page, the "no longer available" page and robots rules. */
 export function renderStaticPages(): Record<string, string> {
   return {
@@ -98,6 +124,10 @@ export function renderStaticPages(): Record<string, string> {
       template: 'studio',
       body: notFoundPage(),
     }).value,
-    'robots.txt': 'User-agent: *\nDisallow: /d/\n',
+    'robots.txt': 'User-agent: *\nDisallow: /d/\nDisallow: /designs/\n',
+    // Every colour theme as its own sheet, so a preview can switch colours instantly.
+    ...Object.fromEntries(
+      THEMES.map((theme) => [`designs/themes/${theme.id}.css`, themeCss(theme)]),
+    ),
   };
 }

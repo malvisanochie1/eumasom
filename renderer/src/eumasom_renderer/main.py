@@ -37,6 +37,11 @@ GALLERY_WIDTH = 1200
 # Phones load these smaller copies, published beside the full photos.
 SMALL_WIDTH = 900
 MAX_GALLERY = 24
+# The layouts a business can pick; each gets a fixed showcase page at /designs/<layout>/.
+LAYOUTS = ("nest", "atlas", "regent", "classic", "gala", "folio")
+SHOWCASE_KEY = "site/showcase.json"
+# Shortlets show at /designs/<layout>/, event centres at /designs/<layout>/venue/.
+SHOWCASE_FOLDERS = {"shortlet": "", "event_centre": "venue/"}
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
 # Gallery photos are served from the page's own folder: /d/<slug>/photo-1.webp.
@@ -167,6 +172,7 @@ def process_job(
         page_dir,
         f"{config.samples_url}/d/{slug}/",
         PAGE_MEDIA_BASE,
+        layouts=True,
     )
     for photo in (local_site / "media" / slug).glob("*.webp"):
         shutil.copy(photo, page_dir / photo.name)
@@ -261,11 +267,67 @@ def rebuild_pages(
                 page_dir,
                 f"{config.samples_url}/d/{slug}/",
                 media_base,
+                layouts=media_base == PAGE_MEDIA_BASE,
             )
             files.update(files_under(page_dir, f"/d/{slug}"))
         except Exception as error:  # noqa: BLE001 (one old sample must not stop the rest)
             log(f"Rebuild skipped one sample ({type(error).__name__})")
     log(f"Rebuilt {len({path.split('/')[2] for path in files})} sample pages")
+    return files
+
+
+def showcase_pages(
+    storage: Storage, config: Config, root: Path, gone: set[str]
+) -> dict[str, bytes]:
+    """Fixed pages that show each layout with a real live sample, one per kind of business.
+
+    The same sample is used until it is taken down, so the links in the dashboard keep showing
+    the same example. Only samples whose photos are published beside the page can be used.
+    """
+    published: dict[str, str] = storage.get_json_or("site/manifest.json", {})
+    live = {
+        path.split("/")[2]
+        for path in published
+        if path.startswith("/d/") and path.endswith("/photo-1.webp")
+    } - gone
+    chosen: dict[str, str] = storage.get_json_or(SHOWCASE_KEY, {})
+    picked: dict[str, dict] = {}
+    for niche in SHOWCASE_FOLDERS:
+        slug = chosen.get(niche)
+        if slug in live:
+            sample = storage.get_json_or(f"demos/{slug}.json", None)
+            if sample:
+                picked[niche] = sample
+    if len(picked) < len(SHOWCASE_FOLDERS):
+        # Choose afresh from up to 30 live samples: the one with the most photos wins.
+        kept = set(picked)
+        for slug in sorted(live)[:30]:
+            sample = storage.get_json_or(f"demos/{slug}.json", None)
+            niche = sample.get("niche") if sample else None
+            if niche not in SHOWCASE_FOLDERS or niche in kept:
+                continue
+            best = picked.get(niche)
+            if best is None or len(sample["photos"]["gallery"]) > len(best["photos"]["gallery"]):
+                picked[niche] = sample
+
+    files: dict[str, bytes] = {}
+    for niche, sample in picked.items():
+        slug = sample["slug"]
+        out = root / "showcase" / niche
+        build_page(
+            config.site_cli,
+            sample,
+            out,
+            f"{config.samples_url}/d/{slug}/",
+            PAGE_MEDIA_BASE,
+            layouts=True,
+        )
+        for layout in LAYOUTS:
+            page = out / "l" / layout / "index.html"
+            files[f"/designs/{layout}/{SHOWCASE_FOLDERS[niche]}index.html"] = page.read_bytes()
+    choice = {niche: sample["slug"] for niche, sample in picked.items()}
+    if choice != chosen:
+        storage.put_json(SHOWCASE_KEY, choice)
     return files
 
 
@@ -299,6 +361,10 @@ def run() -> None:
                 release.files.update(rebuild_pages(storage, config, root, removed | remade, only))
             for item in state.finished:
                 release.files.update(files_under(item.page_dir, f"/d/{item.slug}"))
+            try:
+                release.files.update(showcase_pages(storage, config, root, removed))
+            except Exception as error:  # noqa: BLE001 (the showcase must never block a release)
+                log(f"Design showcase skipped ({type(error).__name__})")
             release.removed_slugs = {
                 key.removeprefix("unpublish/").removesuffix(".json") for key in removals
             }
@@ -308,6 +374,7 @@ def run() -> None:
                 config.firebase_service_account,
                 config.media_base_url,
                 config.storage_endpoint,
+                config.dashboard_url,
             )
             uploaded = publisher.publish(release)
             log(f"Published: {len(state.finished)} new, {len(removals)} removed, {uploaded} files")

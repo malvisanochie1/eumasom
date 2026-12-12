@@ -7,6 +7,8 @@ export interface ViewOptions {
   mediaBase: string;
   /** Screenshot mode: no animations, every image loaded up front. */
   capture: boolean;
+  /** Where the hero is served from; by default it sits beside the page. */
+  heroBase?: string;
 }
 
 export interface DemoView {
@@ -47,9 +49,17 @@ export function buildView(demo: DemoPayload, options: ViewOptions): DemoView {
     capture: options.capture,
     loading: options.capture ? 'eager' : 'lazy',
     // The hero is published next to the page so it shows instantly and in link previews.
-    heroUrl: fileName(demo.photos.hero),
+    heroUrl: options.heroBase
+      ? `${options.heroBase.replace(/\/$/, '')}/${fileName(demo.photos.hero)}`
+      : fileName(demo.photos.hero),
     galleryUrls,
-    offeringUrls: matchOfferingPhotos(demo, galleryUrls, fileName(demo.photos.hero)),
+    offeringUrls: matchOfferingPhotos(
+      demo,
+      galleryUrls,
+      options.heroBase
+        ? `${options.heroBase.replace(/\/$/, '')}/${fileName(demo.photos.hero)}`
+        : fileName(demo.photos.hero),
+    ),
     initials,
     priceLabel: (price) => (price === null ? 'On request' : formatNaira(price)),
     unitLabel: demo.priceUnit === 'night' ? 'per night' : 'per event',

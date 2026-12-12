@@ -50,23 +50,26 @@ def _origin(url: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
-def hosting_config(media_base_url: str, storage_endpoint: str) -> dict:
-    """Security headers for every page; media may only come from our own services."""
+def hosting_config(media_base_url: str, storage_endpoint: str, dashboard_url: str = "") -> dict:
+    """Security headers for every page; media may only come from our own services.
+
+    Only design previews may be shown inside another page, and only inside the dashboard.
+    """
     media_sources = f"'self' {_origin(media_base_url)} {_origin(storage_endpoint)}"
-    policy = "; ".join(
-        [
-            "default-src 'none'",
-            "script-src 'self'",
-            "style-src 'self' https://fonts.googleapis.com",
-            "font-src https://fonts.gstatic.com",
-            f"img-src {media_sources} data:",
-            f"media-src {media_sources}",
-            "connect-src 'self'",
-            "base-uri 'none'",
-            "form-action 'none'",
-            "frame-ancestors 'none'",
-        ]
-    )
+    rules = [
+        "default-src 'none'",
+        "script-src 'self'",
+        "style-src 'self' https://fonts.googleapis.com",
+        "font-src https://fonts.gstatic.com",
+        f"img-src {media_sources} data:",
+        f"media-src {media_sources}",
+        "connect-src 'self'",
+        "base-uri 'none'",
+        "form-action 'none'",
+    ]
+    framed_by = _origin(dashboard_url) if dashboard_url else "'none'"
+    preview_policy = "; ".join([*rules, f"frame-ancestors {framed_by}"])
+    policy = "; ".join([*rules, "frame-ancestors 'none'"])
     # The REST API takes headers as a name-to-value map (firebase.json uses a list instead).
     security = {
         "Content-Security-Policy": policy,
@@ -86,6 +89,18 @@ def hosting_config(media_base_url: str, storage_endpoint: str) -> dict:
                     "X-Robots-Tag": "noindex, nofollow, noarchive",
                     "Cache-Control": "public, max-age=300",
                 },
+            },
+            {
+                "glob": "/designs/**",
+                "headers": {
+                    "X-Robots-Tag": "noindex, nofollow, noarchive",
+                    "Cache-Control": "public, max-age=300",
+                    "Content-Security-Policy": preview_policy,
+                },
+            },
+            {
+                "glob": "/d/*/l/**",
+                "headers": {"Content-Security-Policy": preview_policy},
             },
             {
                 # Photos change only when a sample is remade, so browsers and the CDN keep them.
@@ -111,6 +126,7 @@ class FirebasePublisher:
         service_account_json: str,
         media_base_url: str,
         storage_endpoint: str,
+        dashboard_url: str = "",
     ) -> None:
         credentials = service_account.Credentials.from_service_account_info(
             json.loads(service_account_json), scopes=SCOPES
@@ -118,7 +134,7 @@ class FirebasePublisher:
         self._session = AuthorizedSession(credentials)
         self._storage = storage
         self._site = site
-        self._config = hosting_config(media_base_url, storage_endpoint)
+        self._config = hosting_config(media_base_url, storage_endpoint, dashboard_url)
 
     def publish(self, release: Release) -> int:
         """Creates and releases a new version. Returns how many files had to be uploaded."""

@@ -134,6 +134,18 @@ def test_security_headers_only_allow_our_media_hosts() -> None:
     assert "frame-ancestors 'none'" in policy
 
 
+def test_only_previews_may_be_framed_and_only_by_the_dashboard() -> None:
+    config = hosting_config(
+        "https://ref.supabase.co/functions/v1/ops/media",
+        "https://s3.example.com",
+        "https://studio.web.app",
+    )
+    by_glob = {rule["glob"]: rule["headers"] for rule in config["headers"]}
+    assert "frame-ancestors 'none'" in by_glob["**"]["Content-Security-Policy"]
+    for glob in ("/designs/**", "/d/*/l/**"):
+        assert "frame-ancestors https://studio.web.app" in by_glob[glob]["Content-Security-Policy"]
+
+
 def test_headers_use_the_api_map_shape() -> None:
     config = hosting_config(
         "https://abcd.supabase.co/functions/v1/ops/media", "https://s3.example.com"

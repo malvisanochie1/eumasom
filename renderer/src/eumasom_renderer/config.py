@@ -28,6 +28,7 @@ class Config:
     media_base_url: str
     firebase_site: str
     firebase_service_account: str
+    dashboard_url: str
     site_cli: Path
     max_jobs: int
     time_budget_seconds: int
@@ -66,6 +67,8 @@ def load_config() -> Config:
         media_base_url=_https("MEDIA_BASE_URL"),
         firebase_site=_env("FIREBASE_SITE"),
         firebase_service_account=_env("FIREBASE_SERVICE_ACCOUNT"),
+        # Optional: lets the dashboard show design previews inside its own page.
+        dashboard_url=_env("DASHBOARD_URL").rstrip("/"),
         site_cli=Path(os.environ.get("SITE_CLI", "../site/dist/cli.mjs")).resolve(),
         max_jobs=int(os.environ.get("RENDER_MAX_JOBS", "25")),
         time_budget_seconds=int(os.environ.get("RENDER_TIME_BUDGET_SECONDS", "3000")),

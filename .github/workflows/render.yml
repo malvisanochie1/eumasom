@@ -153,6 +153,7 @@ jobs:
         env:
           SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
           MEDIA_BASE_URL: ${{ vars.SUPABASE_URL }}/functions/v1/ops/media
+          DASHBOARD_URL: https://${{ vars.FIREBASE_DASHBOARD_SITE }}.web.app
           FIREBASE_SITE: ${{ vars.FIREBASE_SAMPLES_SITE }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SITE_CLI: ../site/dist/cli.mjs
