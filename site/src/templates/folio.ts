@@ -13,6 +13,7 @@ import {
   stateName,
   visitSection,
   whyDirect,
+  seeAllPhotos,
 } from './shared';
 import type { DemoView } from './view';
 
@@ -87,6 +88,9 @@ export function folioPage(view: DemoView): SafeHtml {
       >
         ${completeGallery(view.galleryUrls).map((url) => html`<img src="${url}" alt="" loading="${view.loading}" />`)}
       </section>
+      <div class="folio-see-all">
+        ${seeAllPhotos(view, completeGallery(view.galleryUrls).length)}
+      </div>
 
       <section class="folio-amenities" aria-labelledby="amenities-title">
         <h2 id="amenities-title">What you get</h2>

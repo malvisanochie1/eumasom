@@ -88,6 +88,14 @@ def hosting_config(media_base_url: str, storage_endpoint: str) -> dict:
                 },
             },
             {
+                # Photos change only when a sample is remade, so browsers and the CDN keep them.
+                "glob": "/d/**/*.@(webp|jpg)",
+                "headers": {
+                    "X-Robots-Tag": "noindex, nofollow, noarchive",
+                    "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+                },
+            },
+            {
                 "glob": "/assets/**",
                 "headers": {"Cache-Control": "public, max-age=86400"},
             },

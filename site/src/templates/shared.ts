@@ -23,6 +23,15 @@ export function ratingText(view: DemoView): string | null {
     : null;
 }
 
+/** Opens every photo in the viewer when the grid shows only some of them. */
+export function seeAllPhotos(view: DemoView, shown: number): SafeHtml | string {
+  const total = view.galleryUrls.length;
+  if (total <= shown) return '';
+  return html`<button type="button" class="see-all" data-see-all>
+    See all ${String(total + 1)} photos
+  </button>`;
+}
+
 /**
  * Gallery photos that fill whole rows: one large photo plus four (five in all), one plus two,
  * or a single photo. A leftover photo on its own row is dropped, so the grid always looks full.

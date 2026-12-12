@@ -15,6 +15,7 @@ import {
   stateName,
   visitSection,
   whyDirect,
+  seeAllPhotos,
 } from './shared';
 import { photoFor, type DemoView } from './view';
 
@@ -112,6 +113,7 @@ export function galaPage(view: DemoView): SafeHtml {
             (url) => html`<img src="${url}" alt="" loading="${view.loading}" />`,
           )}
         </div>
+        ${seeAllPhotos(view, completeGallery(view.galleryUrls).length)}
       </section>
 
       ${whyDirect(view)}

@@ -247,9 +247,24 @@
       gallery.addEventListener('click', (event) => {
         const image = event.target.closest('img');
         if (!image || gallery.dataset.dragged === 'true') return;
-        const images = [...gallery.querySelectorAll('img')];
-        photos = images.map((item) => item.currentSrc || item.src);
-        show(images.indexOf(image));
+        // The viewer always shows full-size photos, including ones the grid leaves out.
+        const listed = (gallery.dataset.photos || '').split(' ').filter(Boolean);
+        const images = [...gallery.querySelectorAll('img')].map((item) => item.getAttribute('src'));
+        photos = listed.length > 0 ? listed : images;
+        const start = photos.indexOf(image.getAttribute('src'));
+        show(start < 0 ? 0 : start);
+        box.showModal();
+      });
+    });
+
+    document.querySelectorAll('[data-see-all]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const gallery =
+          button.closest('section')?.querySelector('[data-lightbox]') ||
+          button.parentElement?.previousElementSibling;
+        if (!gallery?.dataset.photos) return;
+        photos = gallery.dataset.photos.split(' ').filter(Boolean);
+        show(0);
         box.showModal();
       });
     });

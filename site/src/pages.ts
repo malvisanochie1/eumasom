@@ -38,6 +38,28 @@ export interface SampleFiles {
   'theme.css': string;
 }
 
+const PHOTO_SRC = /<img src="([^"]*?)((?:hero|photo-\d+)\.webp)"/g;
+
+/**
+ * Phones download the small copy of each photo and wider screens the full one, and every
+ * gallery knows the whole photo set so "See all" can open each picture in the viewer.
+ */
+function finishPhotos(page: string, view: DemoView): string {
+  const everyPhoto = [view.heroUrl, ...view.galleryUrls].join(' ');
+  let finished = page.replaceAll('data-lightbox', `data-lightbox data-photos="${everyPhoto}"`);
+  if (view.demo.photos.small && !view.capture) {
+    finished = finished.replace(PHOTO_SRC, (_match, base: string, file: string) => {
+      const small = file.replace('.webp', '-sm.webp');
+      const full = file.startsWith('hero') ? '1600w' : '1200w';
+      const sizes = file.startsWith('hero') ? '100vw' : '(max-width: 760px) 100vw, 50vw';
+      // The small copy is 900px wide but listed as 1100w, so phones with dense screens take it
+      // too: a phone-sized photo still looks sharp, and it is about half the download.
+      return `<img src="${base}${file}" srcset="${base}${small} 1100w, ${base}${file} ${full}" sizes="${sizes}"`;
+    });
+  }
+  return finished;
+}
+
 /** A complete page for one business, finished before it is published. */
 export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFiles {
   const view = buildView(demo, options);
@@ -56,7 +78,7 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
     body,
   });
   return {
-    'index.html': page.value,
+    'index.html': finishPhotos(page.value, view),
     'theme.css': themeCss(theme),
   };
 }

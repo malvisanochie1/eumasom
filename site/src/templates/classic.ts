@@ -20,6 +20,7 @@ import {
   reviewsPanel,
   visitSection,
   whyDirect,
+  seeAllPhotos,
 } from './shared';
 import type { DemoView } from './view';
 
@@ -157,6 +158,7 @@ export function classicPage(view: DemoView): SafeHtml {
               (url) => html`<figure><img src="${url}" alt="" loading="${view.loading}" /></figure>`,
             )}
           </div>
+          ${seeAllPhotos(view, photos.length)}
         </div>
       </section>
 

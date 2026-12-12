@@ -19,7 +19,14 @@ from .config import Config, load_config
 from .film.capture import capture
 from .film.compose import render_film
 from .jobs import RenderJob
-from .photos.enhance import PhotoRejectedError, decode, encode_webp, enhance, quality_score
+from .photos.enhance import (
+    PhotoRejectedError,
+    decode,
+    encode_webp,
+    enhance,
+    fit_width,
+    quality_score,
+)
 from .photos.palette import build_palette
 from .publish.firebase import FirebasePublisher, Release
 from .publish.pages import build_page, build_static, files_under, serve
@@ -27,6 +34,9 @@ from .storage import Storage
 
 HERO_WIDTH = 1600
 GALLERY_WIDTH = 1200
+# Phones load these smaller copies, published beside the full photos.
+SMALL_WIDTH = 900
+MAX_GALLERY = 24
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
 # Gallery photos are served from the page's own folder: /d/<slug>/photo-1.webp.
@@ -105,16 +115,21 @@ def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[d
     hero = enhance(ranked[0], HERO_WIDTH)
     hero_bytes = encode_webp(hero, 82)
     (media_dir / "hero.webp").write_bytes(hero_bytes)
+    (media_dir / "hero-sm.webp").write_bytes(encode_webp(fit_width(hero, SMALL_WIDTH), 78))
     storage.put_bytes(f"media/{slug}/hero.webp", hero_bytes, "image/webp")
 
     gallery = []
-    for index, image in enumerate(ranked[1:7], start=1):
-        data = encode_webp(enhance(image, GALLERY_WIDTH))
+    for index, image in enumerate(ranked[1 : MAX_GALLERY + 1], start=1):
+        finished = enhance(image, GALLERY_WIDTH)
+        data = encode_webp(finished)
         (media_dir / f"photo-{index}.webp").write_bytes(data)
+        (media_dir / f"photo-{index}-sm.webp").write_bytes(
+            encode_webp(fit_width(finished, SMALL_WIDTH), 78)
+        )
         storage.put_bytes(f"media/{slug}/photo-{index}.webp", data, "image/webp")
         gallery.append(f"media/{slug}/photo-{index}.webp")
 
-    photos: dict = {"hero": f"media/{slug}/hero.webp", "gallery": gallery}
+    photos: dict = {"hero": f"media/{slug}/hero.webp", "gallery": gallery, "small": True}
     if kinds:
         photos["kinds"] = [entry[1] for entry in rest[: len(gallery)]]
     return photos, build_palette(ranked[:4]), cover_image(hero)

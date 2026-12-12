@@ -67,9 +67,11 @@ export const sampleSchema = z.object({
   palette: z.object({ accent: hexColour, accentInk: hexColour, surface: hexColour }),
   photos: z.object({
     hero: mediaKey,
-    gallery: z.array(mediaKey).max(8),
+    gallery: z.array(mediaKey).max(24),
     /** What each gallery photo shows, from the photo check. Missing on older samples. */
-    kinds: z.array(z.string().max(20)).max(8).optional(),
+    kinds: z.array(z.string().max(20)).max(24).optional(),
+    /** Phone-sized copies (hero-sm.webp, photo-N-sm.webp) sit beside the full photos. */
+    small: z.boolean().optional(),
   }),
 });
 

@@ -9,6 +9,7 @@ import {
   ratingText,
   reviewsPanel,
   stateName,
+  seeAllPhotos,
 } from './shared';
 import type { DemoView } from './view';
 import { features, guestTypes, placeName, promise, statement } from './writeups';
@@ -165,6 +166,7 @@ export function atlasPage(view: DemoView): SafeHtml {
         <div class="atlas-mosaic count-${photos.length}" data-lightbox>
           ${photos.map((url) => html`<figure><img src="${url}" alt="" loading="${view.loading}" /></figure>`)}
         </div>
+        ${seeAllPhotos(view, photos.length)}
       </section>
 
       <section class="atlas-guests" aria-labelledby="guests-title">

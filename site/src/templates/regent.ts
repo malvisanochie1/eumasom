@@ -11,6 +11,7 @@ import {
   reviewsPanel,
   visitSection,
   whyDirect,
+  seeAllPhotos,
 } from './shared';
 import type { DemoView } from './view';
 import { features, placeName, promise, statement } from './writeups';
@@ -196,6 +197,7 @@ export function regentPage(view: DemoView): SafeHtml {
         <div class="regent-mosaic count-${photos.length}" data-lightbox>
           ${photos.map((url) => html`<figure><img src="${url}" alt="" loading="${view.loading}" /></figure>`)}
         </div>
+        ${seeAllPhotos(view, photos.length)}
       </section>
 
       ${whyDirect(view)} ${reviewsPanel(view)}
