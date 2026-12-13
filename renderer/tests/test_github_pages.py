@@ -54,6 +54,8 @@ def test_sync_follows_the_firebase_manifest(tmp_path: Path) -> None:
                 {"/d/a/index.html", "/d/a/photo-1.webp"},
             ),
             ({"/d/b/index.html": b"b"}, {"/d/b/index.html", "/d/a/photo-1.webp"}),
+            # A changed page: the push must not need the old copy, which was never downloaded.
+            ({"/d/b/index.html": b"b, changed"}, {"/d/b/index.html", "/d/a/photo-1.webp"}),
         ]
     ):
         work = tmp_path / f"run{run}"
@@ -64,7 +66,9 @@ def test_sync_follows_the_firebase_manifest(tmp_path: Path) -> None:
     tracked = set(_git("--git-dir", str(remote), "ls-tree", "-r", "--name-only", "main").split())
     assert tracked == {".nojekyll", "README.md", "d/a/photo-1.webp", "d/b/index.html"}
     assert _git("--git-dir", str(remote), "show", "main:d/a/photo-1.webp") == "photo"
+    assert _git("--git-dir", str(remote), "show", "main:d/b/index.html") == "b, changed"
     assert _git("--git-dir", str(remote), "log", "--format=%an", "main").split() == [
+        "owner",
         "owner",
         "owner",
         "o",

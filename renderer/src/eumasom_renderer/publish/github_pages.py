@@ -85,7 +85,8 @@ class GitHubPagesMirror:
         )
         if done.returncode != 0:
             # The token travels in a header, never in the address, so git's message is safe to show.
-            raise RuntimeError(f"git {args[0]} failed: {done.stderr[-300:]}")
+            command = next((arg for arg in args if not arg.startswith("-") and "=" not in arg), "")
+            raise RuntimeError(f"git {command} failed: {done.stderr[-300:]}")
         return done.stdout
 
     def sync(self, files: dict[str, bytes], published: set[str], work: Path) -> SyncResult:
@@ -157,7 +158,18 @@ class GitHubPagesMirror:
         if tree != current:
             parents = ["-p", parent] if parent else []
             commit = self._git(folder, "commit-tree", tree, *parents, "-m", "Update samples")
-            self._git(folder, "push", "--quiet", "origin", f"{commit.strip()}:refs/heads/main")
+            # No delta search: it would read the old copy of every changed file, which this clone
+            # never downloaded. Photos don't shrink as deltas anyway, and pages are small.
+            self._git(
+                folder,
+                "-c",
+                "pack.window=0",
+                "push",
+                "--no-thin",
+                "--quiet",
+                "origin",
+                f"{commit.strip()}:refs/heads/main",
+            )
         return SyncResult(written=len(fresh) - fetched, fetched=fetched, removed=len(stale))
 
     @staticmethod
