@@ -635,7 +635,7 @@ ul.plain {
 }
 
 .owner .lede {
-  color: #b9b2a5;
+  color: color-mix(in srgb, var(--band-ink, #f3efe7) 72%, transparent);
   margin-top: 18px;
 }
 
@@ -1375,7 +1375,7 @@ ul.plain {
   color: var(--accent);
   transition: transform 0.3s var(--ease-out);
 }
-.sec-faq details[open] summary::after {
+.sec-faq details[open]:not([data-closing]) summary::after {
   transform: rotate(45deg);
 }
 .sec-faq summary:focus-visible {
@@ -1434,15 +1434,16 @@ ul.plain {
     [data-template='nest']
   )
   .owner {
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--band, var(--card));
+  color: var(--band-ink, #f3efe7);
+  box-shadow: none;
 }
 [data-template='gala'] .section,
 [data-template='folio'] .section {
   padding-block: clamp(40px, 5.5vw, 72px);
 }
 
-/* Dark templates: the booking dialog follows the page instead of a white sheet. */
+/* The booking dialog follows the page's theme, light or dark, instead of a fixed white sheet. */
 html[data-template='atlas'] .booking-dialog,
 html[data-template='regent'] .booking-dialog,
 html[data-template='nest'] .booking-dialog,
@@ -1452,13 +1453,13 @@ html[data-template='folio'] .booking-dialog {
   --d-ink: var(--ink);
   --d-muted: var(--muted);
   --d-faint: var(--muted);
-  --d-off: rgb(255 255 255 / 0.25);
-  --d-soft: rgb(255 255 255 / 0.05);
-  --d-softer: rgb(255 255 255 / 0.08);
-  --d-strong: rgb(255 255 255 / 0.14);
+  --d-off: color-mix(in srgb, var(--ink) 25%, transparent);
+  --d-soft: color-mix(in srgb, var(--ink) 5%, transparent);
+  --d-softer: color-mix(in srgb, var(--ink) 8%, transparent);
+  --d-strong: color-mix(in srgb, var(--ink) 14%, transparent);
   --d-line: var(--line);
   box-shadow:
-    0 40px 100px -30px rgb(0 0 0 / 0.75),
+    0 40px 100px -30px rgb(0 0 0 / 0.45),
     0 0 0 1px var(--line);
 }
 
@@ -1884,4 +1885,35 @@ html[data-template='folio'] .booking-dialog {
   :is(.sec-why, .sec-perfect, .sec-faq)
   h2 {
   margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+/* Scrollbars: slim and in the page's own colours on computers; none on phones and tablets. */
+html,
+html * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 26%, transparent) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 26%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent) 80%, transparent) padding-box;
+}
+@media (hover: none), (max-width: 760px) {
+  html,
+  html * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
 }

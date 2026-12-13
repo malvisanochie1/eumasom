@@ -47,6 +47,49 @@
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const motion = !isCapture && !calm && 'IntersectionObserver' in window;
 
+  // Questions open and close smoothly: the answer slides down and fades in instead of jumping.
+  if (!isCapture && !calm && 'animate' in Element.prototype) {
+    const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    document.querySelectorAll('.sec-faq details').forEach((item) => {
+      const summary = item.querySelector('summary');
+      const answer = item.querySelector('summary ~ *');
+      if (!summary) return;
+      let running = null;
+      let fading = null;
+      summary.addEventListener('click', (event) => {
+        event.preventDefault();
+        const opening = !item.open || item.dataset.closing === 'true';
+        const from = item.offsetHeight;
+        running?.cancel();
+        fading?.cancel();
+        item.open = true;
+        delete item.dataset.closing;
+        const openHeight = item.offsetHeight;
+        const closedHeight =
+          summary.offsetHeight + parseFloat(getComputedStyle(item).borderBottomWidth);
+        const to = opening ? openHeight : closedHeight;
+        item.style.overflow = 'hidden';
+        if (!opening) item.dataset.closing = 'true';
+        running = item.animate(
+          { height: [`${from}px`, `${to}px`] },
+          { duration: opening ? 420 : 320, easing: ease },
+        );
+        fading = answer?.animate(
+          opening
+            ? { opacity: [0, 1], transform: ['translateY(-6px)', 'translateY(0)'] }
+            : { opacity: [1, 0] },
+          { duration: opening ? 420 : 220, easing: ease, fill: 'both' },
+        );
+        running.onfinish = () => {
+          if (!opening) item.open = false;
+          delete item.dataset.closing;
+          item.style.overflow = '';
+          running = null;
+        };
+      });
+    });
+  }
+
   // Motion: sections, cards and lists rise in as they reach the screen, one after another.
   if (motion) {
     root.classList.add('js-motion');

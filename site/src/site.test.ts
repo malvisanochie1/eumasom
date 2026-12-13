@@ -99,7 +99,10 @@ describe('themes', () => {
   it('uses the picked theme, or the best match for the photos', async () => {
     const { bestTheme, themeFor } = await import('./themes');
     expect(themeFor('wine', '#2f5d50').id).toBe('wine');
-    expect(bestTheme('#2f5d50').id).toBe('forest');
-    expect(bestTheme('#777777').id).toBe('onyx');
+    // Defaults are light; dark themes are only ever picked by hand, and Classic keeps its black.
+    expect(bestTheme('#2f5d50').id).toBe('lagoon');
+    expect(bestTheme('#2f6a3a').id).toBe('sage');
+    expect(bestTheme('#777777').id).toBe('ivory');
+    expect(themeFor(undefined, '#2f5d50', 'classic').id).toBe('onyx');
   });
 });

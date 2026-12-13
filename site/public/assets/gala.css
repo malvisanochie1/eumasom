@@ -153,7 +153,7 @@ html[data-template='gala'] {
   font-size: clamp(1.1rem, 1.8vw, 1.35rem);
   max-width: 34ch;
   margin: 0;
-  color: rgb(251 245 234 / 0.88);
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
 }
 
 .gala-dates {
@@ -220,11 +220,11 @@ html[data-template='gala'] {
   color: var(--ink);
 }
 .gala-month .is-past {
-  color: rgb(251 245 234 / 0.28);
+  color: color-mix(in srgb, var(--ink) 28%, transparent);
 }
 .gala-month .is-held {
-  background: rgb(231 164 169 / 0.18);
-  color: #f1c4c7;
+  background: rgb(231 164 169 / 0.22);
+  color: color-mix(in srgb, #d0606b 70%, var(--ink));
   text-decoration: line-through;
 }
 .gala-dates .button {

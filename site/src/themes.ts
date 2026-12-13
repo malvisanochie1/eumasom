@@ -1,9 +1,13 @@
 /**
- * Colour themes for the sample pages. All are dark, never white. The private dashboard keeps the
- * same list (ids, names and the ranking rule) so its suggestion matches what a page shows.
+ * Colour themes for the sample pages. Light themes are the default: the leading short-stay and
+ * hotel sites we studied (Kasa, The Hoxton, Zoku, Numa, Locke, The Wheatbaker and others) all
+ * sit on warm off-whites and let the photos carry the colour. None is stark white. The dark
+ * themes stay available, and Classic keeps its black. The private dashboard keeps the same list
+ * (ids, names and the ranking rule) so its suggestion matches what a page shows.
  */
 interface Theme {
   id: string;
+  tone: 'light' | 'dark';
   hue: number | null;
   bg: string;
   card: string;
@@ -17,8 +21,121 @@ interface Theme {
 }
 
 export const THEMES: readonly Theme[] = [
+  // Ivory and antique gold, after The Wheatbaker: quiet luxury for any photo.
+  {
+    id: 'ivory',
+    tone: 'light',
+    hue: null,
+    bg: '#fbf8f1',
+    card: '#fffdf8',
+    raise: '#f1eadc',
+    ink: '#1f1b16',
+    muted: '#6b6357',
+    accent: '#9c7a35',
+    accentInk: '#ffffff',
+    soft: '#8a7656',
+  },
+  // Paper white and deep navy, after Kasa: calm, trusted, city apartments.
+  {
+    id: 'harbour',
+    tone: 'light',
+    hue: 220,
+    bg: '#f7f6f2',
+    card: '#ffffff',
+    raise: '#eae8e1',
+    ink: '#14213d',
+    muted: '#5c6476',
+    accent: '#1d3461',
+    accentInk: '#ffffff',
+    soft: '#5f86b5',
+  },
+  // Blush cream and coral, after The Hoxton: warm, social, lived-in.
+  {
+    id: 'blush',
+    tone: 'light',
+    hue: 10,
+    bg: '#fbf1ea',
+    card: '#fff8f3',
+    raise: '#f3e1d4',
+    ink: '#2b2a33',
+    muted: '#6e6570',
+    accent: '#d9604a',
+    accentInk: '#ffffff',
+    soft: '#c48a6c',
+  },
+  // Warm sand and tomato red, after Zoku: bright, modern, design-led.
+  {
+    id: 'sand',
+    tone: 'light',
+    hue: 35,
+    bg: '#f6f0e7',
+    card: '#fffcf7',
+    raise: '#e9ddcc',
+    ink: '#1a1a1a',
+    muted: '#6a6258',
+    accent: '#d8452f',
+    accentInk: '#ffffff',
+    soft: '#b0835f',
+  },
+  // Soft sage and forest green, after Locke and Limehome: fresh, green, restful.
+  {
+    id: 'sage',
+    tone: 'light',
+    hue: 140,
+    bg: '#f2f4ee',
+    card: '#fbfcf8',
+    raise: '#e1e6d9',
+    ink: '#1b2a21',
+    muted: '#5b685e',
+    accent: '#2e5a43',
+    accentInk: '#ffffff',
+    soft: '#7c9d87',
+  },
+  // Pale rose and ink black, after Numa: playful, young, bold.
+  {
+    id: 'rose',
+    tone: 'light',
+    hue: 340,
+    bg: '#fbf0f1',
+    card: '#fffafa',
+    raise: '#f4dbe0',
+    ink: '#1e1a1b',
+    muted: '#6d6064',
+    accent: '#1e1a1b',
+    accentInk: '#ffffff',
+    soft: '#d4788f',
+  },
+  // Sea mist and lagoon teal, for waterside Lagos: airy, coastal.
+  {
+    id: 'lagoon',
+    tone: 'light',
+    hue: 180,
+    bg: '#f1f6f5',
+    card: '#fbfdfd',
+    raise: '#dbe8e6',
+    ink: '#11302f',
+    muted: '#56706e',
+    accent: '#0f6e67',
+    accentInk: '#ffffff',
+    soft: '#5aa59d',
+  },
+  // Linen and burnt clay: earthy, handmade, boutique.
+  {
+    id: 'clay',
+    tone: 'light',
+    hue: 22,
+    bg: '#f8f2ec',
+    card: '#fffbf7',
+    raise: '#eddccd',
+    ink: '#2a1f1a',
+    muted: '#6f6159',
+    accent: '#9a5536',
+    accentInk: '#ffffff',
+    soft: '#bf8a69',
+  },
   {
     id: 'midnight',
+    tone: 'dark',
     hue: 220,
     bg: '#0b1422',
     card: '#111d31',
@@ -31,6 +148,7 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'deepsea',
+    tone: 'dark',
     hue: 185,
     bg: '#0a1a1e',
     card: '#10252a',
@@ -43,6 +161,7 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'forest',
+    tone: 'dark',
     hue: 145,
     bg: '#0e1a14',
     card: '#15241c',
@@ -55,6 +174,7 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'plum',
+    tone: 'dark',
     hue: 290,
     bg: '#1d1022',
     card: '#2a1830',
@@ -67,6 +187,7 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'wine',
+    tone: 'dark',
     hue: 345,
     bg: '#1c0d12',
     card: '#28141b',
@@ -79,6 +200,7 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'espresso',
+    tone: 'dark',
     hue: 25,
     bg: '#1a1310',
     card: '#241b16',
@@ -91,6 +213,7 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'ink',
+    tone: 'dark',
     hue: 250,
     bg: '#0f1324',
     card: '#161b31',
@@ -103,6 +226,7 @@ export const THEMES: readonly Theme[] = [
   },
   {
     id: 'onyx',
+    tone: 'dark',
     hue: null,
     bg: '#0d0d0f',
     card: '#17171a',
@@ -135,7 +259,10 @@ function hueAndSaturation(hex: string): { hue: number; saturation: number } {
   return { hue: (hue + 360) % 360, saturation };
 }
 
-/** The theme closest in hue to the business's own photos; greyish photos get Onyx. */
+/**
+ * The light theme closest in hue to the business's own photos; greyish photos get Ivory.
+ * Dark themes are only ever picked by hand.
+ */
 export function bestTheme(photoAccent: string): Theme {
   const { hue, saturation } = hueAndSaturation(photoAccent);
   const distance = (themeHue: number | null) => {
@@ -143,7 +270,9 @@ export function bestTheme(photoAccent: string): Theme {
     const gap = Math.abs(themeHue - hue) % 360;
     return Math.min(gap, 360 - gap);
   };
-  return [...THEMES].sort((a, b) => distance(a.hue) - distance(b.hue))[0]!;
+  return THEMES.filter((theme) => theme.tone === 'light').sort(
+    (a, b) => distance(a.hue) - distance(b.hue),
+  )[0]!;
 }
 
 /** Classic keeps its original black unless another colour is picked. */
@@ -172,6 +301,10 @@ export function themeCss(theme: Theme): string {
     `--champagne:${theme.accent}`,
     `--sea:${theme.soft}`,
     `--soft:${theme.soft}`,
+    // A deep band for contrast sections: the theme's ink on light pages, a raised panel on dark.
+    `--band:${theme.tone === 'light' ? theme.ink : theme.raise}`,
+    `--band-ink:${theme.tone === 'light' ? theme.bg : theme.ink}`,
+    `color-scheme:${theme.tone}`,
   ];
   return `html[data-template]{${vars.join(';')}}\n`;
 }
