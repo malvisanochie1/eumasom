@@ -4,6 +4,7 @@ Logs only ever hold counts and job numbers, because this repository and its logs
 """
 
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -41,6 +42,9 @@ MAX_GALLERY = 24
 # The layouts a business can pick; each gets a fixed showcase page at /designs/<layout>/.
 LAYOUTS = ("nest", "atlas", "regent", "classic", "gala", "folio")
 SHOWCASE_KEY = "site/showcase.json"
+STYLE_KEY = "site/style.json"
+# The rebuild marker that asks for every page, not one business's.
+ALL_PAGES = "_all"
 # Shortlets show at /designs/<layout>/, event centres at /designs/<layout>/venue/.
 SHOWCASE_FOLDERS = {"shortlet": "", "event_centre": "venue/"}
 COVER_SIZE = (1200, 630)
@@ -351,11 +355,21 @@ def copy_to_github_pages(storage: Storage, config: Config, root: Path, release: 
         log(f"GitHub Pages copy skipped ({type(error).__name__}: {error})")
 
 
+def site_colours(storage: Storage) -> str:
+    """dark, light or a #rrggbb background, as saved from the dashboard; dark when unset."""
+    choice = str(storage.get_json_or(STYLE_KEY, {}).get("colours", "dark")).lower()
+    return (
+        choice if choice in ("dark", "light") or re.fullmatch(r"#[0-9a-f]{6}", choice) else "dark"
+    )
+
+
 def run() -> None:
     config = load_config()
     storage = Storage(config)
     font_dir = Path(os.environ.get("RENDER_FONT_DIR", "fonts"))
     removals = [key for key, _ in storage.list_keys("unpublish/")]
+    # Colours for every sample, chosen in the dashboard's settings.
+    os.environ["SITE_COLOURS"] = site_colours(storage)
     # A design picked for one business in the dashboard: only its page is rebuilt.
     requests = [key for key, _ in storage.list_keys("rebuild/")]
 
@@ -373,11 +387,9 @@ def run() -> None:
             remade = {item.slug for item in state.finished}
             if rebuild or requests:
                 # Only the page and its colours change; the hero, cover and media stay as they are.
-                only = (
-                    None
-                    if rebuild
-                    else {key.removeprefix("rebuild/").removesuffix(".json") for key in requests}
-                )
+                asked = {key.removeprefix("rebuild/").removesuffix(".json") for key in requests}
+                # rebuild/_all.json: the site-wide colours changed, so every page is remade.
+                only = None if rebuild or ALL_PAGES in asked else asked
                 release.files.update(rebuild_pages(storage, config, root, removed | remade, only))
             for item in state.finished:
                 release.files.update(files_under(item.page_dir, f"/d/{item.slug}"))

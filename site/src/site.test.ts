@@ -99,10 +99,25 @@ describe('themes', () => {
   it('uses the picked theme, or the best match for the photos', async () => {
     const { bestTheme, themeFor } = await import('./themes');
     expect(themeFor('wine', '#2f5d50').id).toBe('wine');
-    // Defaults are light; dark themes are only ever picked by hand, and Classic keeps its black.
-    expect(bestTheme('#2f5d50').id).toBe('lagoon');
-    expect(bestTheme('#2f6a3a').id).toBe('sage');
-    expect(bestTheme('#777777').id).toBe('ivory');
+    // Dark by default, light when chosen site-wide; Classic keeps its black.
+    expect(bestTheme('#2f5d50').id).toBe('forest');
+    expect(bestTheme('#777777').id).toBe('onyx');
+    expect(themeFor(undefined, '#2f6a3a', 'nest', 'light').id).toBe('sage');
+    expect(themeFor(undefined, '#777777', 'nest', 'light').id).toBe('ivory');
     expect(themeFor(undefined, '#2f5d50', 'classic').id).toBe('onyx');
+  });
+
+  it('builds a readable theme from any background colour', async () => {
+    const { customTheme, themeFor } = await import('./themes');
+    const dark = customTheme('#1b2a4a');
+    expect(dark.tone).toBe('dark');
+    expect(dark.ink).toMatch(/^#[ef]/);
+    const light = customTheme('#f4e9dc');
+    expect(light.tone).toBe('light');
+    expect(light.ink).toMatch(/^#[123]/);
+    // One custom colour for every sample, Classic included; a colour picked for a business wins.
+    expect(themeFor(undefined, '#777777', 'classic', '#1b2a4a').bg).toBe('#1b2a4a');
+    expect(themeFor('#330a1a', '#777777', 'nest', '#1b2a4a').bg).toBe('#330a1a');
+    expect(themeFor('wine', '#777777', 'nest', '#1b2a4a').id).toBe('wine');
   });
 });

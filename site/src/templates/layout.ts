@@ -44,7 +44,7 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   nest: 'nest.css',
 };
 
-export const ASSET_VERSION = '9';
+export const ASSET_VERSION = '10';
 
 export function layout(options: LayoutOptions): SafeHtml {
   // Classic is the original venue design, so it shares those styles.

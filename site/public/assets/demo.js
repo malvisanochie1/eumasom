@@ -13,6 +13,36 @@
     const sheet = document.querySelector('[data-theme-sheet]');
     if (theme && /^[a-z]{2,20}$/.test(theme) && sheet)
       sheet.href = new URL(`${theme}.css`, sheet.href).href;
+
+    // A custom colour, worked out by the dashboard:
+    // ?colours=bg-card-raise-ink-muted-accent-accentInk-soft-tone (hex without #).
+    const custom = (new URLSearchParams(location.search).get('colours') || '').split('-');
+    if (custom.length === 9 && custom.slice(0, 8).every((part) => /^[0-9a-f]{6}$/i.test(part))) {
+      const [bg, card, raise, ink, muted, accent, accentInk, soft] = custom.map(
+        (part) => `#${part}`,
+      );
+      const light = custom[8] === 'light';
+      const colours = {
+        '--bg': bg,
+        '--surface': bg,
+        '--card': card,
+        '--mist': raise,
+        '--stone': raise,
+        '--ink': ink,
+        '--muted': muted,
+        '--line': `color-mix(in srgb, ${ink} 11%, transparent)`,
+        '--accent': accent,
+        '--accent-ink': accentInk,
+        '--sun': accent,
+        '--champagne': accent,
+        '--sea': soft,
+        '--soft': soft,
+        '--band': light ? ink : raise,
+        '--band-ink': light ? bg : ink,
+      };
+      Object.entries(colours).forEach(([name, value]) => root.style.setProperty(name, value));
+      root.style.colorScheme = light ? 'light' : 'dark';
+    }
   }
 
   const naira = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
@@ -46,6 +76,199 @@
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const motion = !isCapture && !calm && 'IntersectionObserver' in window;
+
+  /*
+   * Life on the page: soft drifting light, twinkling starlight and slowly turning ornaments behind
+   * the sections, a light sheen over the hero, flourishes under headings and cards that catch the
+   * light. All of it sits behind the content, runs only while its section is on screen, and stays
+   * still for anyone who asks for less motion.
+   */
+  const main = document.querySelector('main');
+  if (main && !isCapture) {
+    const svg = (markup) => {
+      const holder = document.createElement('span');
+      holder.innerHTML = markup;
+      return holder.firstElementChild;
+    };
+    // Same positions on every visit: a small seeded random number generator per section.
+    const seeded = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+    const ring = () =>
+      svg(`<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="100" cy="100" r="96" stroke-width="0.8" stroke-dasharray="2 7" />
+        <circle cx="100" cy="100" r="78" stroke-width="0.6" />
+        <circle cx="100" cy="100" r="58" stroke-width="0.8" stroke-dasharray="14 10" />
+        ${Array.from({ length: 12 }, (_, tick) => `<line x1="100" y1="16" x2="100" y2="26" stroke-width="1" transform="rotate(${tick * 30} 100 100)" />`).join('')}
+        <path d="M100 74 L106 94 L126 100 L106 106 L100 126 L94 106 L74 100 L94 94 Z" fill="currentColor" stroke="none" />
+      </svg>`);
+
+    const sections = [...main.querySelectorAll(':scope > section')];
+    sections.forEach((section, index) => {
+      const random = seeded(index + 7);
+      const layer = document.createElement('div');
+      layer.className = 'ambient';
+      layer.setAttribute('aria-hidden', 'true');
+      if (index > 0) {
+        const glow = document.createElement('span');
+        glow.className = `ambient-glow ${index % 2 ? 'is-left' : 'is-right'}${index % 3 === 2 ? ' is-soft' : ''}`;
+        glow.style.setProperty('--y', `${Math.round(15 + random() * 55)}%`);
+        layer.append(glow);
+      }
+      const stars = index === 0 ? 7 : 5 + Math.floor(random() * 3);
+      for (let star = 0; star < stars; star += 1) {
+        const spark = document.createElement('span');
+        spark.className = `ambient-star${random() > 0.72 ? ' is-bright' : ''}`;
+        spark.style.left = `${Math.round(4 + random() * 92)}%`;
+        spark.style.top = `${Math.round(6 + random() * 84)}%`;
+        spark.style.setProperty('--size', `${Math.round(6 + random() * 9)}px`);
+        spark.style.setProperty('--delay', `${(random() * 6).toFixed(2)}s`);
+        spark.style.setProperty('--speed', `${(3.5 + random() * 3).toFixed(2)}s`);
+        layer.append(spark);
+      }
+      for (let mote = 0; mote < (index === 0 ? 0 : 4); mote += 1) {
+        const dust = document.createElement('span');
+        dust.className = 'ambient-mote';
+        dust.style.left = `${Math.round(random() * 100)}%`;
+        dust.style.setProperty('--delay', `${(random() * 14).toFixed(2)}s`);
+        dust.style.setProperty('--speed', `${(12 + random() * 10).toFixed(2)}s`);
+        layer.append(dust);
+      }
+      // Ornaments only where there is room for them, so they never crowd a short band.
+      if (index % 3 === 1 && section.offsetHeight > 420) {
+        const ornament = document.createElement('span');
+        ornament.className = `ambient-ring ${index % 2 ? 'is-right' : 'is-left'}`;
+        ornament.append(ring());
+        layer.append(ornament);
+      }
+      section.classList.add('has-ambient');
+      section.prepend(layer);
+      if (index === 0) {
+        const sheen = document.createElement('span');
+        sheen.className = 'hero-sheen';
+        sheen.setAttribute('aria-hidden', 'true');
+        section.append(sheen);
+      }
+
+      // A small flourish under the section's heading, drawn in as it arrives.
+      const heading = index > 0 ? section.querySelector('h2') : null;
+      if (heading && !heading.nextElementSibling?.classList.contains('lux-flourish')) {
+        const flourish = document.createElement('span');
+        flourish.className = 'lux-flourish';
+        flourish.setAttribute('aria-hidden', 'true');
+        if (getComputedStyle(heading).textAlign === 'center') flourish.classList.add('is-centred');
+        flourish.append(document.createElement('i'));
+        heading.after(flourish);
+      }
+    });
+
+    // Whether an image fills its box, so a grade or frame laid over the box covers only the photo.
+    const fills = (box) => {
+      const image = box.querySelector(':scope > img');
+      if (!image) return false;
+      const outer = box.getBoundingClientRect();
+      const inner = image.getBoundingClientRect();
+      return (
+        outer.width * outer.height > 0 &&
+        (inner.width * inner.height) / (outer.width * outer.height) > 0.8
+      );
+    };
+
+    // Photos get a light dark grade, as premium hotel sites do: deeper and richer, never murky.
+    main.querySelectorAll('img').forEach((image) => {
+      const box = image.parentElement;
+      if (!box || box === main || box.closest('dialog, .lightbox') || sections[0]?.contains(box))
+        return;
+      if (box.querySelector(':scope > .photo-grade') || !fills(box)) return;
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      // Labels over the photo stay above the grade.
+      [...box.children].forEach((child) => {
+        if (child === image) return;
+        if (getComputedStyle(child).position === 'static') child.style.position = 'relative';
+        if (getComputedStyle(child).zIndex === 'auto') child.style.zIndex = '2';
+      });
+      const grade = document.createElement('span');
+      grade.className = 'photo-grade';
+      grade.setAttribute('aria-hidden', 'true');
+      image.after(grade);
+    });
+
+    // Cards get depth, a light edge and a shine that sweeps once as they come into view.
+    const cards = main.querySelectorAll(
+      '.regent-room, .regent-tile, .atlas-room, .atlas-features li, .nest-row, .nest-guest-grid > *, .gala-space, .folio-offer, .offering, .sec-perfect li, .sec-why li, .sec-facts li, .sec-reviews blockquote, .sec-reviews figure, .step',
+    );
+    cards.forEach((card) => {
+      card.classList.add('lux-card');
+      const shine = document.createElement('span');
+      shine.className = 'lux-shine';
+      shine.setAttribute('aria-hidden', 'true');
+      card.append(shine);
+      const photo = card.querySelector('img')?.parentElement;
+      if (
+        photo &&
+        photo !== card &&
+        fills(photo) &&
+        getComputedStyle(photo).position !== 'static'
+      ) {
+        const frame = document.createElement('span');
+        frame.className = 'lux-frame';
+        frame.setAttribute('aria-hidden', 'true');
+        photo.append(frame);
+      }
+    });
+
+    // The main booking button glows softly now and then.
+    document.querySelectorAll('header [data-book], .mobile-book [data-book]').forEach((button) => {
+      button.classList.add('lux-pulse');
+    });
+
+    if (!calm && 'IntersectionObserver' in window) {
+      const awake = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((entry) =>
+            entry.target.classList.toggle('is-awake', entry.isIntersecting),
+          ),
+        { rootMargin: '120px 0px' },
+      );
+      sections.forEach((section) => awake.observe(section));
+      const lit = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-lit');
+            lit.unobserve(entry.target);
+          }),
+        { threshold: 0.35 },
+      );
+      cards.forEach((card) => lit.observe(card));
+      main.querySelectorAll('.lux-flourish').forEach((flourish) => lit.observe(flourish));
+
+      // Ornaments turn a little further as the page scrolls.
+      let queued = false;
+      const turn = () => {
+        root.style.setProperty('--scroll', String(Math.round(window.scrollY)));
+        queued = false;
+      };
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(turn);
+        },
+        { passive: true },
+      );
+      turn();
+    } else {
+      sections.forEach((section) => section.classList.add('is-awake'));
+      main
+        .querySelectorAll('.lux-card, .lux-flourish')
+        .forEach((item) => item.classList.add('is-lit'));
+    }
+  }
 
   // Questions open and close smoothly: the answer slides down and fades in instead of jumping.
   if (!isCapture && !calm && 'animate' in Element.prototype) {

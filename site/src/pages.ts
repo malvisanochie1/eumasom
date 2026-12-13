@@ -1,4 +1,4 @@
-import { THEMES, themeCss, themeFor } from './themes';
+import { THEMES, themeCss, themeFor, type SiteColours } from './themes';
 import type { SafeHtml } from './lib/html';
 import type { DemoPayload } from './sample';
 import { classicPage } from './templates/classic';
@@ -64,7 +64,12 @@ function finishPhotos(page: string, view: DemoView): string {
 export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFiles {
   const view = buildView(demo, options);
   const template = templateFor(demo);
-  const theme = themeFor(demo.theme, demo.palette.accent, template);
+  const theme = themeFor(
+    demo.theme,
+    demo.palette.accent,
+    template,
+    demo.defaultColours as SiteColours | undefined,
+  );
   const body = PAGES[template](view);
   const page = layout({
     title: `${demo.business.name} · ${demo.business.city}`,
@@ -92,7 +97,12 @@ export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<s
   const view = buildView(demo, { ...options, heroBase: base });
   const files: Record<string, string> = {};
   for (const template of PICKED as PageTemplate[]) {
-    const theme = themeFor(demo.theme, demo.palette.accent, template);
+    const theme = themeFor(
+      demo.theme,
+      demo.palette.accent,
+      template,
+      demo.defaultColours as SiteColours | undefined,
+    );
     const page = layout({
       title: `${demo.business.name} · ${demo.business.city}`,
       description: demo.copy.tagline,

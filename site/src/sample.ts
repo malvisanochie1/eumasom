@@ -64,6 +64,10 @@ export const sampleSchema = z.object({
   priceUnit: z.enum(['night', 'event']),
   /** A colour theme picked in the dashboard; without it the best match for the photos is used. */
   theme: z.string().max(20).optional(),
+  /** What every sample wears unless one was picked for it: dark, light or one custom colour. */
+  defaultColours: z
+    .union([z.enum(['dark', 'light']), z.string().regex(/^#[0-9a-f]{6}$/i)])
+    .optional(),
   palette: z.object({ accent: hexColour, accentInk: hexColour, surface: hexColour }),
   photos: z.object({
     hero: mediaKey,

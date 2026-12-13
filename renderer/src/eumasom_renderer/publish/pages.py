@@ -4,6 +4,7 @@ import contextlib
 import functools
 import http.server
 import json
+import os
 import subprocess  # noqa: S404 (runs node with fixed arguments)
 import threading
 from collections.abc import Iterator
@@ -23,7 +24,10 @@ def build_page(
     page in every layout under l/<layout>/ for the dashboard's preview."""
     out_dir.mkdir(parents=True, exist_ok=True)
     sample_file = out_dir / "sample.json"
-    sample_file.write_text(json.dumps(sample), encoding="utf-8")
+    # The site-wide colour choice from the dashboard (dark, light or one custom colour), set
+    # once per run; a colour picked for this business still comes first.
+    colours = os.environ.get("SITE_COLOURS", "dark")
+    sample_file.write_text(json.dumps({**sample, "defaultColours": colours}), encoding="utf-8")
     command = [
         "node",
         str(site_cli),

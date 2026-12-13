@@ -1,11 +1,11 @@
 /**
- * Colour themes for the sample pages. Light themes are the default: the leading short-stay and
- * hotel sites we studied (Kasa, The Hoxton, Zoku, Numa, Locke, The Wheatbaker and others) all
- * sit on warm off-whites and let the photos carry the colour. None is stark white. The dark
- * themes stay available, and Classic keeps its black. The private dashboard keeps the same list
+ * Colour themes for the sample pages. Dark themes are the default; the light ones are modelled
+ * on the leading short-stay and hotel sites we studied (Kasa, The Hoxton, Zoku, Numa, Locke,
+ * The Wheatbaker) and sit on warm off-whites, never stark white. Any background colour can also
+ * be used: customTheme() works out the rest. Classic keeps its black. The private dashboard keeps the same list
  * (ids, names and the ranking rule) so its suggestion matches what a page shows.
  */
-interface Theme {
+export interface Theme {
   id: string;
   tone: 'light' | 'dark';
   hue: number | null;
@@ -259,29 +259,122 @@ function hueAndSaturation(hex: string): { hue: number; saturation: number } {
   return { hue: (hue + 360) % 360, saturation };
 }
 
-/**
- * The light theme closest in hue to the business's own photos; greyish photos get Ivory.
- * Dark themes are only ever picked by hand.
- */
-export function bestTheme(photoAccent: string): Theme {
+/** What every sample wears unless a colour was picked for it: dark, light or one custom colour. */
+export type SiteColours = 'dark' | 'light' | `#${string}`;
+
+const HEX = /^#[0-9a-f]{6}$/i;
+export const isHexColour = (value: string | undefined): value is `#${string}` =>
+  !!value && HEX.test(value);
+
+/** The theme of the given tone closest in hue to the business's own photos. */
+export function bestTheme(photoAccent: string, tone: 'light' | 'dark' = 'dark'): Theme {
   const { hue, saturation } = hueAndSaturation(photoAccent);
   const distance = (themeHue: number | null) => {
     if (themeHue === null) return saturation < 0.18 ? -1 : 200;
     const gap = Math.abs(themeHue - hue) % 360;
     return Math.min(gap, 360 - gap);
   };
-  return THEMES.filter((theme) => theme.tone === 'light').sort(
+  return THEMES.filter((theme) => theme.tone === tone).sort(
     (a, b) => distance(a.hue) - distance(b.hue),
   )[0]!;
 }
 
-/** Classic keeps its original black unless another colour is picked. */
-export function themeFor(id: string | undefined, photoAccent: string, layout?: string): Theme {
+function hexToRgb(hex: string): [number, number, number] {
+  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+const toHex = (rgb: number[]) =>
+  `#${rgb
+    .map((value) =>
+      Math.round(Math.min(255, Math.max(0, value)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+
+/** Mixes two colours; amount is the share of the second. */
+function mix(first: string, second: string, amount: number): string {
+  const a = hexToRgb(first);
+  const b = hexToRgb(second);
+  return toHex(a.map((value, index) => value + (b[index]! - value) * amount));
+}
+
+function hsl(hue: number, saturation: number, lightness: number): string {
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  const part = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const base = lightness - chroma / 2;
+  const [r, g, b] =
+    hue < 60
+      ? [chroma, part, 0]
+      : hue < 120
+        ? [part, chroma, 0]
+        : hue < 180
+          ? [0, chroma, part]
+          : hue < 240
+            ? [0, part, chroma]
+            : hue < 300
+              ? [part, 0, chroma]
+              : [chroma, 0, part];
+  return toHex([r + base, g + base, b + base].map((value) => value * 255));
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((value) => {
+    const channel = value / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * A whole theme from one background colour: text, cards and accent are worked out to read well
+ * on it. The dashboard's preview uses the same rule, so what is saved is what was previewed.
+ */
+export function customTheme(background: string): Theme {
+  const bg = background.toLowerCase();
+  const dark = luminance(bg) < 0.22;
+  const { hue, saturation } = hueAndSaturation(bg);
+  const tinted = saturation > 0.08;
+  const ink = dark ? mix('#f6f2ea', bg, 0.06) : mix('#16130f', bg, 0.08);
+  const accent = dark
+    ? hsl(tinted ? (hue + 40) % 360 : 42, 0.62, 0.64)
+    : hsl(tinted ? hue : 30, tinted ? 0.55 : 0.4, 0.34);
+  return {
+    id: 'custom',
+    tone: dark ? 'dark' : 'light',
+    hue: tinted ? hue : null,
+    bg,
+    card: dark ? mix(bg, '#ffffff', 0.06) : mix(bg, '#ffffff', 0.55),
+    raise: dark ? mix(bg, '#ffffff', 0.11) : mix(bg, ink, 0.07),
+    ink,
+    muted: mix(ink, bg, 0.38),
+    accent,
+    accentInk: luminance(accent) > 0.35 ? '#17130d' : '#ffffff',
+    soft: hsl(tinted ? hue : 35, tinted ? 0.35 : 0.2, dark ? 0.62 : 0.5),
+  };
+}
+
+/**
+ * The theme a page wears. A colour picked for this business comes first (a theme or a custom
+ * colour), then the site-wide choice: one custom colour for every sample, or the best dark or
+ * light theme for the photos. Classic keeps its original black unless a colour is picked.
+ */
+export function themeFor(
+  id: string | undefined,
+  photoAccent: string,
+  layout?: string,
+  colours: SiteColours = 'dark',
+): Theme {
   const picked = THEMES.find((theme) => theme.id === id);
   if (picked) return picked;
-  return layout === 'classic'
-    ? THEMES.find((theme) => theme.id === 'onyx')!
-    : bestTheme(photoAccent);
+  if (isHexColour(id)) return customTheme(id);
+  if (isHexColour(colours)) return customTheme(colours);
+  if (layout === 'classic') return THEMES.find((theme) => theme.id === 'onyx')!;
+  return bestTheme(photoAccent, colours === 'light' ? 'light' : 'dark');
 }
 
 /** The theme as page colours, under every name the three layouts use. */
