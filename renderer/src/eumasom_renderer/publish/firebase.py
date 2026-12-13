@@ -20,6 +20,9 @@ from ..storage import Storage
 API = "https://firebasehosting.googleapis.com/v1beta1"
 SCOPES = ["https://www.googleapis.com/auth/firebase.hosting"]
 MANIFEST_KEY = "site/manifest.json"
+# Where sample links are being served today: {"mode": "firebase" | "github", "day": "YYYY-MM-DD",
+# "target": "https://owner.github.io/eumasom-samples"}. Written by the traffic guard.
+TRAFFIC_KEY = "site/traffic.json"
 POPULATE_BATCH = 1000
 TIMEOUT = 60
 
@@ -50,10 +53,15 @@ def _origin(url: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
-def hosting_config(media_base_url: str, storage_endpoint: str, dashboard_url: str = "") -> dict:
+def hosting_config(
+    media_base_url: str, storage_endpoint: str, dashboard_url: str = "", redirect_to: str = ""
+) -> dict:
     """Security headers for every page; media may only come from our own services.
 
-    Only design previews may be shown inside another page, and only inside the dashboard.
+    Only design previews may be shown inside another page, and only inside the dashboard. With
+    redirect_to, every sample and showcase address forwards to the same page on the GitHub
+    Pages copy, so a busy day never uses up the free Firebase allowance: links already sent
+    keep working, and only a tiny redirect is served from here.
     """
     media_sources = f"'self' {_origin(media_base_url)} {_origin(storage_endpoint)}"
     rules = [
@@ -79,8 +87,20 @@ def hosting_config(media_base_url: str, storage_endpoint: str, dashboard_url: st
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
     }
+    redirects = (
+        [
+            {
+                "regex": "^/(?P<area>d|designs)/(?P<rest>.*)$",
+                "location": f"{redirect_to.rstrip('/')}/:area/:rest",
+                "statusCode": 302,
+            }
+        ]
+        if redirect_to
+        else []
+    )
     return {
         "trailingSlashBehavior": "ADD",
+        **({"redirects": redirects} if redirects else {}),
         "headers": [
             {"glob": "**", "headers": security},
             {
@@ -134,7 +154,7 @@ class FirebasePublisher:
         self._session = AuthorizedSession(credentials)
         self._storage = storage
         self._site = site
-        self._config = hosting_config(media_base_url, storage_endpoint, dashboard_url)
+        self._hosting = (media_base_url, storage_endpoint, dashboard_url)
 
     def publish(self, release: Release) -> int:
         """Creates and releases a new version. Returns how many files had to be uploaded."""
@@ -154,7 +174,11 @@ class FirebasePublisher:
                 self._storage.put_bytes(stored_copy_key(digest), gzipped, "application/gzip")
             manifest[path] = digest
 
-        version = self._call("POST", f"{API}/sites/{self._site}/versions", {"config": self._config})
+        # Today's choice of host is read at the last moment, so a publish never undoes a switch.
+        traffic = self._storage.get_json_or(TRAFFIC_KEY, {})
+        redirect_to = traffic.get("target", "") if traffic.get("mode") == "github" else ""
+        config = hosting_config(*self._hosting, redirect_to=redirect_to)
+        version = self._call("POST", f"{API}/sites/{self._site}/versions", {"config": config})
         name = version["name"]
 
         uploaded = 0

@@ -367,6 +367,7 @@ jobs:
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       VITE_SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
+      VITE_SAMPLES_COPY_URL: https://${{ github.repository_owner }}.github.io
     steps:
       - name: Check the keys are added
         id: ready

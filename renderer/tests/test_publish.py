@@ -54,9 +54,11 @@ class FakeSession:
         self.populated: dict[str, str] = {}
         self.uploads: list[str] = []
         self.released = False
+        self.configs: list[dict] = []
 
     def request(self, method, url, json=None, timeout=None):
         if url.endswith("/versions"):
+            self.configs.append(json["config"])
             return FakeResponse({"name": "sites/s/versions/v1"})
         if url.endswith(":populateFiles"):
             self.populated.update(json["files"])
@@ -81,7 +83,7 @@ def make_publisher(storage, session):
     publisher._session = session
     publisher._storage = storage
     publisher._site = "s"
-    publisher._config = {}
+    publisher._hosting = ("https://media.example.com", "https://s3.example.com", "")
     return publisher
 
 
@@ -153,3 +155,43 @@ def test_headers_use_the_api_map_shape() -> None:
     for rule in config["headers"]:
         assert set(rule) == {"glob", "headers"}
         assert all(isinstance(value, str) for value in rule["headers"].values())
+
+
+def test_busy_days_forward_samples_to_the_github_copy() -> None:
+    normal = hosting_config(
+        "https://ref.supabase.co/functions/v1/ops/media", "https://s3.example.com"
+    )
+    assert "redirects" not in normal
+    busy = hosting_config(
+        "https://ref.supabase.co/functions/v1/ops/media",
+        "https://s3.example.com",
+        redirect_to="https://owner.github.io/eumasom-samples/",
+    )
+    (rule,) = busy["redirects"]
+    assert rule["location"] == "https://owner.github.io/eumasom-samples/:area/:rest"
+    assert rule["statusCode"] == 302
+    assert "(?P<area>d|designs)" in rule["regex"]
+
+
+def test_pages_address_follows_the_repository_name() -> None:
+    from eumasom_renderer.traffic import pages_address
+
+    assert pages_address("Owner/eumasom-samples") == "https://owner.github.io/eumasom-samples"
+    assert pages_address("owner/owner.github.io") == "https://owner.github.io"
+
+
+def test_a_switch_to_github_survives_every_later_publish() -> None:
+    storage, session = FakeStorage(), FakeSession()
+    publisher = make_publisher(storage, session)
+    publisher.publish(Release(files={"/d/a/index.html": b"a"}))
+    assert "redirects" not in session.configs[-1]
+
+    storage.put_json(
+        "site/traffic.json",
+        {"mode": "github", "day": "2026-12-13", "target": "https://o.github.io/samples"},
+    )
+    uploaded = publisher.publish(Release(files={}))
+    assert uploaded == 0
+    assert session.configs[-1]["redirects"][0]["location"].startswith(
+        "https://o.github.io/samples/"
+    )

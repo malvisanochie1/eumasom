@@ -1,0 +1,55 @@
+name: Traffic guard
+
+# Every half hour: when Firebase has served 200 MB today, sample links forward to the GitHub
+# Pages copy until the free allowance resets at midnight Pacific time.
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: traffic
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Check today's Firebase usage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: renderer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: renderer/pyproject.toml
+
+      - name: Install
+        run: |
+          pip install --quiet --upgrade pip "setuptools>=84.1"
+          pip install --quiet --no-deps .
+          pip install --quiet boto3 google-auth requests
+
+      - name: Check and switch if needed
+        env:
+          STORAGE_ENDPOINT: ${{ vars.STORAGE_ENDPOINT }}
+          STORAGE_REGION: ${{ vars.STORAGE_REGION }}
+          STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET }}
+          STORAGE_ACCESS_KEY_ID: ${{ secrets.STORAGE_ACCESS_KEY_ID }}
+          STORAGE_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET_ACCESS_KEY }}
+          SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
+          MEDIA_BASE_URL: ${{ vars.SUPABASE_URL }}/functions/v1/ops/media
+          DASHBOARD_URL: https://${{ vars.FIREBASE_DASHBOARD_SITE }}.web.app
+          FIREBASE_SITE: ${{ vars.FIREBASE_SAMPLES_SITE }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SAMPLES_PAGES_REPO: ${{ github.repository_owner }}/eumasom-samples
+          SAMPLES_PAGES_TOKEN: ${{ secrets.SAMPLES_PAGES_TOKEN }}
+          TRAFFIC_SWITCH_MB: '200'
+        run: eumasom-traffic
