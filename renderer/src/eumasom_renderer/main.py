@@ -6,6 +6,7 @@ Logs only ever hold counts and job numbers, because this repository and its logs
 import os
 import re
 import shutil
+import subprocess  # noqa: S404 (runs ffmpeg with fixed arguments)
 import sys
 import tempfile
 import time
@@ -18,7 +19,7 @@ from pydantic import ValidationError
 
 from .config import Config, load_config
 from .film.capture import capture
-from .film.compose import render_film
+from .film.compose import VOICEOVER, render_film
 from .jobs import RenderJob
 from .photos.enhance import (
     PhotoRejectedError,
@@ -43,6 +44,9 @@ MAX_GALLERY = 24
 LAYOUTS = ("nest", "atlas", "regent", "classic", "gala", "folio")
 SHOWCASE_KEY = "site/showcase.json"
 STYLE_KEY = "site/style.json"
+# Films that already carry the narration; older silent films get it a few at a time.
+VOICED_PREFIX = "film-voice/v1/"
+VOICE_PER_RUN = 6
 # The rebuild marker that asks for every page, not one business's.
 ALL_PAGES = "_all"
 # Shortlets show at /designs/<layout>/, event centres at /designs/<layout>/venue/.
@@ -166,6 +170,7 @@ def process_job(
 
     video, poster = render_film(screens, job.draft.business.name, palette, font_dir, workdir)
     storage.put_bytes(f"media/{slug}/film.mp4", video.read_bytes(), "video/mp4")
+    storage.put_json(f"{VOICED_PREFIX}{slug}.json", {"voicedAt": time.time()})
     storage.put_bytes(f"media/{slug}/poster.jpg", poster.read_bytes(), "image/jpeg")
 
     # The public page: finished HTML, its colours, its photos and the link-preview cover.
@@ -363,6 +368,65 @@ def site_colours(storage: Storage) -> str:
     )
 
 
+def voice_old_films(storage: Storage, root: Path) -> None:
+    """Adds the narration to films made before it existed, without filming them again: the
+    picture is copied as it is and only the sound is added."""
+    if not VOICEOVER.exists() or not shutil.which("ffmpeg"):
+        return
+    voiced = {
+        key.removeprefix(VOICED_PREFIX).removesuffix(".json")
+        for key, _ in storage.list_keys(VOICED_PREFIX)
+    }
+    slugs = [
+        key.removeprefix("demos/").removesuffix(".json") for key, _ in storage.list_keys("demos/")
+    ]
+    done = 0
+    for slug in slugs:
+        if done >= VOICE_PER_RUN:
+            break
+        if slug in voiced:
+            continue
+        done += 1
+        try:
+            silent = root / f"{slug}-silent.mp4"
+            voiced_film = root / f"{slug}-voiced.mp4"
+            silent.write_bytes(storage.get_bytes(f"media/{slug}/film.mp4"))
+            subprocess.run(  # noqa: S603
+                [  # noqa: S607
+                    "ffmpeg",
+                    "-y",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    str(silent),
+                    "-i",
+                    str(VOICEOVER),
+                    "-map",
+                    "0:v",
+                    "-map",
+                    "1:a",
+                    "-c:v",
+                    "copy",
+                    "-c:a",
+                    "aac",
+                    "-b:a",
+                    "96k",
+                    "-shortest",
+                    "-movflags",
+                    "+faststart",
+                    str(voiced_film),
+                ],  # fmt: skip
+                check=True,
+            )
+            storage.put_bytes(f"media/{slug}/film.mp4", voiced_film.read_bytes(), "video/mp4")
+        except Exception as error:  # noqa: BLE001 (a missing or broken film must not stop the rest)
+            log(f"Narration skipped for one film ({type(error).__name__})")
+        # Marked either way, so a film that can't be read isn't tried on every run.
+        storage.put_json(f"{VOICED_PREFIX}{slug}.json", {"voicedAt": time.time()})
+    if done:
+        log(f"Narration added to {done} older films")
+
+
 def run() -> None:
     config = load_config()
     storage = Storage(config)
@@ -376,6 +440,7 @@ def run() -> None:
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         state = run_jobs(storage, config, root, font_dir)
+        voice_old_films(storage, root)
 
         first_release = not storage.list_keys("site/manifest.json")
         rebuild = os.environ.get("REBUILD_PAGES", "").strip().lower() == "true"

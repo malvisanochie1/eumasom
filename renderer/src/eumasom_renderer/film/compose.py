@@ -1,4 +1,9 @@
-"""The 24-second preview film: title, a scroll through the site, the booking flow, end card."""
+"""The 24-second preview film: title, a scroll through the site, the booking flow, end card.
+
+Every film carries the same narration (film/voiceover.m4a, Kokoro voice af_heart at 0.92 speed),
+written to fit any shortlet or event centre and timed to the film's scenes:
+0.35 s title, 3.1 site, 6.9 photos, 11.1 dates, 13.9 pay, 16.7 confirmed, 20.6 end card.
+"""
 
 import contextlib
 import subprocess  # noqa: S404 (runs the ffmpeg binary with fixed arguments)
@@ -12,6 +17,7 @@ from .capture import Screens
 WIDTH, HEIGHT, FPS = 720, 1280, 30
 DURATION = 24.0
 MAX_BYTES = 3_000_000
+VOICEOVER = Path(__file__).with_name("voiceover.m4a")
 
 SCREEN_W = 404
 SCREEN_H = round(SCREEN_W * 844 / 390)
@@ -241,12 +247,19 @@ class FilmRenderer:
 
 
 def _encode(renderer: FilmRenderer, output: Path, crf: int) -> None:
+    # The narration goes in when it ships with the package; the film is silent otherwise.
+    voice = (
+        ["-i", str(VOICEOVER), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "96k"]
+        if VOICEOVER.exists()
+        else ["-an"]
+    )
     command = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS), "-i", "-",
+        *voice,
         "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
         "-maxrate", "1100k", "-bufsize", "2200k",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-t", str(DURATION),
         str(output),
     ]  # fmt: skip
     process = subprocess.Popen(command, stdin=subprocess.PIPE)  # noqa: S603
