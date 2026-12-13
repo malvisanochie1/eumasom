@@ -46,7 +46,7 @@ SHOWCASE_KEY = "site/showcase.json"
 STYLE_KEY = "site/style.json"
 # Films that already carry the narration; older silent films get it a few at a time.
 VOICED_PREFIX = "film-voice/v1/"
-VOICE_PER_RUN = 6
+VOICE_PER_RUN = int(os.environ.get("RENDER_VOICE_PER_RUN", "6"))
 # The rebuild marker that asks for every page, not one business's.
 ALL_PAGES = "_all"
 # Shortlets show at /designs/<layout>/, event centres at /designs/<layout>/venue/.

@@ -11,6 +11,10 @@ on:
         description: Rebuild every published sample page with the current templates
         type: boolean
         default: false
+      narrate:
+        description: Add the narration to every older silent film now
+        type: boolean
+        default: false
   # A change to the templates rebuilds every published sample, so none stay on an old design.
   push:
     branches: [main]
@@ -81,7 +85,7 @@ jobs:
   render:
     name: Render
     needs: check
-    if: needs.check.outputs.waiting != '0' || github.event_name == 'push' || inputs.rebuild
+    if: needs.check.outputs.waiting != '0' || github.event_name == 'push' || inputs.rebuild || inputs.narrate
     runs-on: ubuntu-latest
     timeout-minutes: 58
     defaults:
@@ -113,7 +117,7 @@ jobs:
           pnpm build
 
       - name: Install the video encoder and check the tools
-        if: needs.check.outputs.jobs != '0'
+        if: needs.check.outputs.jobs != '0' || inputs.narrate
         run: |
           if ! command -v ffmpeg > /dev/null; then
             sudo apt-get update -qq
@@ -186,6 +190,8 @@ jobs:
           RENDER_FONT_DIR: fonts
           # A pages-only run has no upscaler, so a sample queued meanwhile waits for the next run.
           RENDER_MAX_JOBS: ${{ needs.check.outputs.jobs == '0' && '0' || '25' }}
+          # Narrate every older film in this run instead of a few per run.
+          RENDER_VOICE_PER_RUN: ${{ inputs.narrate && '200' || '6' }}
         run: eumasom-render
 
   keep-schedule-alive:
