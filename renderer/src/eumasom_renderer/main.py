@@ -28,7 +28,8 @@ from .photos.enhance import (
     quality_score,
 )
 from .photos.palette import build_palette
-from .publish.firebase import FirebasePublisher, Release
+from .publish.firebase import MANIFEST_KEY, FirebasePublisher, Release
+from .publish.github_pages import GitHubPagesMirror
 from .publish.pages import build_page, build_static, files_under, serve
 from .storage import Storage
 
@@ -331,6 +332,25 @@ def showcase_pages(
     return files
 
 
+def copy_to_github_pages(storage: Storage, config: Config, root: Path, release: Release) -> None:
+    """Brings the GitHub Pages copy in step with what Firebase now serves. Firebase is the main
+    host, so a failure here is logged and never stops a release."""
+    if not (config.pages_repo and config.pages_token and all(config.pages_author)):
+        return
+    try:
+        mirror = GitHubPagesMirror(
+            config.pages_repo, config.pages_token, config.samples_url, config.pages_author
+        )
+        published = set(storage.get_json_or(MANIFEST_KEY, {}))
+        result = mirror.sync(release.files, published, root)
+        log(
+            f"GitHub Pages: {result.written} written, {result.fetched} filled in, "
+            f"{result.removed} removed"
+        )
+    except Exception as error:  # noqa: BLE001
+        log(f"GitHub Pages copy skipped ({type(error).__name__}: {error})")
+
+
 def run() -> None:
     config = load_config()
     storage = Storage(config)
@@ -378,6 +398,7 @@ def run() -> None:
             )
             uploaded = publisher.publish(release)
             log(f"Published: {len(state.finished)} new, {len(removals)} removed, {uploaded} files")
+            copy_to_github_pages(storage, config, root, release)
             for key in removals + requests:
                 storage.delete(key)
 

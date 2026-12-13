@@ -44,7 +44,7 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   nest: 'nest.css',
 };
 
-export const ASSET_VERSION = '7';
+export const ASSET_VERSION = '8';
 
 export function layout(options: LayoutOptions): SafeHtml {
   // Classic is the original venue design, so it shares those styles.
@@ -65,6 +65,8 @@ export function layout(options: LayoutOptions): SafeHtml {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <!-- Kept out of search engines on every host, including ones that cannot send headers. -->
+        <meta name="robots" content="noindex, nofollow, noarchive" />
         <title>${options.title}</title>
         <meta name="description" content="${options.description}" />
         <meta name="theme-color" content="${options.themeColor ?? '#17150f'}" />
@@ -78,7 +80,13 @@ export function layout(options: LayoutOptions): SafeHtml {
                 <meta name="twitter:card" content="summary_large_image" />`
             : ''
         }
-        <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/assets/favicon.svg?v=${ASSET_VERSION}" type="image/svg+xml" />
+        <link
+          rel="icon"
+          href="/assets/favicon-32.png?v=${ASSET_VERSION}"
+          sizes="32x32"
+          type="image/png"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet" href="${FONTS[options.template]}" />

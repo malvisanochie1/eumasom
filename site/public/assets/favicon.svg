@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#17150f"/><path d="M22 20h20v4.5H27.5v5H40v4.5H27.5v5.5H42V44H22z" fill="#f6f2ea"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD54F"/><stop offset="1" stop-color="#F5A623"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <g fill="#0B1422">
+    <rect x="15" y="10" width="11" height="9" rx="2.5"/>
+    <rect x="38" y="10" width="11" height="9" rx="2.5"/>
+    <path d="M13.5 21h14l3 16h-20z"/>
+    <path d="M36.5 21h14l3 16h-20z"/>
+    <rect x="26" y="24" width="12" height="9" rx="2.5"/>
+    <circle cx="20.5" cy="43" r="12.5"/>
+    <circle cx="43.5" cy="43" r="12.5"/>
+  </g>
+  <g fill="#FFE08A">
+    <circle cx="20.5" cy="43" r="6"/>
+    <circle cx="43.5" cy="43" r="6"/>
+  </g>
+  <g fill="#0B1422">
+    <circle cx="20.5" cy="43" r="3.2"/>
+    <circle cx="43.5" cy="43" r="3.2"/>
+  </g>
+</svg>

@@ -18,7 +18,8 @@ env:
   PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
   SUPABASE_URL: ${{ vars.SUPABASE_URL }}
   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-  SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
+  # The address sent to businesses: Firebase unless SAMPLE_LINKS_URL names the GitHub Pages copy.
+  SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
   DASHBOARD_URL: https://${{ vars.FIREBASE_DASHBOARD_SITE }}.web.app
 
 jobs:

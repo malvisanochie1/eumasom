@@ -11,7 +11,8 @@
   if (root.hasAttribute('data-preview')) {
     const theme = new URLSearchParams(location.search).get('theme');
     const sheet = document.querySelector('[data-theme-sheet]');
-    if (theme && /^[a-z]{2,20}$/.test(theme) && sheet) sheet.href = `/designs/themes/${theme}.css`;
+    if (theme && /^[a-z]{2,20}$/.test(theme) && sheet)
+      sheet.href = new URL(`${theme}.css`, sheet.href).href;
   }
 
   const naira = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });

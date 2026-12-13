@@ -30,7 +30,8 @@ jobs:
       STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET }}
       STORAGE_ACCESS_KEY_ID: ${{ secrets.STORAGE_ACCESS_KEY_ID }}
       STORAGE_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET_ACCESS_KEY }}
-      SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
+      # The address sent to businesses: Firebase unless SAMPLE_LINKS_URL names the GitHub Pages copy.
+      SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
       GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
