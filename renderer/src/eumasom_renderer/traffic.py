@@ -10,7 +10,6 @@ why the switch happens well before the real limit.
 
 import json
 import os
-import sys
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
@@ -91,8 +90,9 @@ def guard() -> None:
     try:
         used = bytes_served_today(config.firebase_service_account)
     except PermissionError as error:
-        log(str(error))
-        sys.exit(1)
+        # Nothing can be switched without the usage figure; Firebase simply keeps serving.
+        log(f"::warning::{error}")
+        return
     log(f"Firebase served {used / 1_000_000:.0f} MB today of the 360 MB allowance.")
 
     if state.get("mode") == "github" and state.get("day") != today:
