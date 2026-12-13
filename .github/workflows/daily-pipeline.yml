@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  # Only to start the sample publisher once new or remade samples are queued.
+  actions: write
 
 concurrency:
   group: daily-pipeline
@@ -71,3 +73,9 @@ jobs:
         run: pnpm install --frozen-lockfile --filter @eumasom/pipeline...
       - if: steps.ready.outputs.ok == 'true'
         run: pnpm --filter @eumasom/pipeline daily
+      # GitHub often skips the publisher's ten-minute schedule when busy, so start it now:
+      # samples queued by this run are filmed and published straight away.
+      - if: steps.ready.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run render.yml --repo "$GITHUB_REPOSITORY" --ref main
