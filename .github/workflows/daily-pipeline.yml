@@ -9,6 +9,11 @@ on:
     - cron: "0 5 * * *"
     - cron: "30 11 * * *"
   workflow_dispatch:
+    inputs:
+      recheck_all:
+        description: Re-check the photos of every older sample in this run
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +39,8 @@ jobs:
       SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
       GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Samples whose photos are re-checked per run; all of them when asked from the Actions page.
+      RECHECK_PER_RUN: ${{ inputs.recheck_all && '100' || '8' }}
       MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
