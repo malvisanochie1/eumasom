@@ -301,20 +301,26 @@ def showcase_pages(
         if path.startswith("/d/") and path.endswith("/photo-1.webp")
     } - gone
     chosen: dict[str, str] = storage.get_json_or(SHOWCASE_KEY, {})
+
+    def passed_photo_check(sample: dict) -> bool:
+        # Only samples whose photos were checked and labelled, so the example never shows a
+        # flyer or a crowd; samples found to have too few real photos are left out.
+        return bool(sample.get("photos", {}).get("kinds")) and sample.get("photoKinds") != []
+
     picked: dict[str, dict] = {}
     for niche in SHOWCASE_FOLDERS:
         slug = chosen.get(niche)
         if slug in live:
             sample = storage.get_json_or(f"demos/{slug}.json", None)
-            if sample:
+            if sample and passed_photo_check(sample):
                 picked[niche] = sample
     if len(picked) < len(SHOWCASE_FOLDERS):
         # Choose afresh from up to 30 live samples: the one with the most photos wins.
         kept = set(picked)
-        for slug in sorted(live)[:30]:
+        for slug in sorted(live)[:40]:
             sample = storage.get_json_or(f"demos/{slug}.json", None)
             niche = sample.get("niche") if sample else None
-            if niche not in SHOWCASE_FOLDERS or niche in kept:
+            if niche not in SHOWCASE_FOLDERS or niche in kept or not passed_photo_check(sample):
                 continue
             best = picked.get(niche)
             if best is None or len(sample["photos"]["gallery"]) > len(best["photos"]["gallery"]):
