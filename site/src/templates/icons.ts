@@ -22,6 +22,16 @@ export const icons = {
   chat: icon('<path d="M5 5h14v10H9l-4 4z"/>'),
   chevronLeft: icon('<path d="m15 5-7 7 7 7"/>'),
   chevronRight: icon('<path d="m9 5 7 7-7 7"/>'),
+  bag: icon('<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
+  plus: icon('<path d="M12 5v14M5 12h14"/>'),
+  card: icon('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>'),
+  truck: icon(
+    '<path d="M3 6h11v10H3zM14 9.5h4l3 3.5v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/>',
+  ),
+  shield: icon(
+    '<path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15 10"/>',
+  ),
+  bolt: icon('<path d="M13 3 5 13.5h6L10.5 21 19 10.5h-6z"/>'),
   instagram: icon(
     '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/>',
   ),

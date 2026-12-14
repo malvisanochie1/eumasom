@@ -53,3 +53,73 @@ def capture(url: str, chrome_path: str | None = None) -> Screens:
 
         browser.close()
     return Screens(page=full, choose=choose, pay=pay, confirmed=confirmed)
+
+
+@dataclass
+class ShopScreens:
+    page: Image.Image
+    chat: Image.Image
+    owner: Image.Image
+    bag: Image.Image
+    pay: Image.Image
+    confirmed: Image.Image
+
+
+def _screen_at_section(page, test_id: str) -> Image.Image:  # noqa: ANN001 (a Playwright page)
+    """Scrolls a section just under the header and takes the phone's screen."""
+    page.evaluate(
+        """(id) => {
+            document.documentElement.style.scrollBehavior = 'auto';
+            const el = document.querySelector(`[data-testid=${id}]`);
+            const section = el.closest('section') || el;
+            window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 64);
+        }""",
+        test_id,
+    )
+    page.wait_for_timeout(500)
+    return _image(page.screenshot())
+
+
+def capture_shop(url: str, chrome_path: str | None = None) -> ShopScreens:
+    """The shop at phone size: the whole page, the assistant chat, the owner's view, then a
+    real walk through the bag, payment and the confirmed order."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            executable_path=chrome_path, args=["--disable-dev-shm-usage"]
+        )
+        context = browser.new_context(
+            viewport=VIEWPORT, device_scale_factor=2, locale="en-NG", timezone_id="Africa/Lagos"
+        )
+        page = context.new_page()
+        response = page.goto(url, wait_until="networkidle", timeout=60_000)
+        if response is None or response.status != 200:
+            raise RuntimeError("Sample shop did not load")
+        page.evaluate("document.fonts.ready")
+
+        # The two sections go first: a full-page shot resizes the window and can leave the
+        # next screenshot half drawn.
+        chat = _screen_at_section(page, "chat-demo")
+        owner = _screen_at_section(page, "owner-view")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(300)
+        full = _image(page.screenshot(full_page=True))
+        full = full.crop((0, 0, full.width, min(full.height, MAX_PAGE_HEIGHT_PX)))
+        page.reload(wait_until="networkidle")
+        page.evaluate("document.fonts.ready")
+        page.click("[data-testid=add-0]")
+        if page.locator("[data-testid=add-1]").count():
+            page.click("[data-testid=add-1]")
+        page.click("[data-testid=cart-open]")
+        page.wait_for_timeout(250)
+        bag = _image(page.screenshot())
+        page.click("[data-testid=checkout-next]")
+        page.click("[data-testid=checkout-next]")
+        page.wait_for_timeout(150)
+        pay = _image(page.screenshot())
+        page.click("[data-testid=checkout-next]")
+        page.wait_for_selector("[data-stage='4']:not([hidden])", timeout=5_000)
+        page.wait_for_timeout(150)
+        confirmed = _image(page.screenshot())
+
+        browser.close()
+    return ShopScreens(page=full, chat=chat, owner=owner, bag=bag, pay=pay, confirmed=confirmed)

@@ -18,9 +18,9 @@ import cv2
 from pydantic import ValidationError
 
 from .config import Config, load_config
-from .film.capture import capture
+from .film.capture import capture, capture_shop
 from .film.compose import VOICEOVER, render_film
-from .jobs import RenderJob
+from .jobs import SHOP_NICHES, RenderJob
 from .photos.enhance import (
     PhotoRejectedError,
     decode,
@@ -100,15 +100,19 @@ def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[d
     """Enhances the photos, stores the gallery privately and keeps local copies for the page."""
     kinds = job.draft.photoKinds or []
     images: list[tuple[object, str | None]] = []
+    kept: list[int] = []
     for index, key in enumerate(job.draft.sourcePhotos):
         try:
             images.append(
                 (decode(storage.get_bytes(key)), kinds[index] if index < len(kinds) else None)
             )
+            kept.append(index)
         except PhotoRejectedError:
             continue
     if len(images) < MIN_PHOTOS:
         raise PhotoRejectedError("not enough usable photos")
+    if job.draft.niche in SHOP_NICHES:
+        return shop_photos(storage, job.slug, images, kept, media_dir)
 
     def hero_rank(entry: tuple[object, str | None]) -> tuple[int, float]:
         kind = entry[1]
@@ -149,6 +153,46 @@ def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[d
     return photos, build_palette(ranked[:4]), cover_image(hero)
 
 
+def shop_photos(
+    storage: Storage,
+    slug: str,
+    images: list[tuple[object, str | None]],
+    kept: list[int],
+    media_dir: Path,
+) -> tuple[dict, dict, bytes]:
+    """A shop's photos stay in posting order, so photo N is product N; the hero is the best
+    photo of the item being worn, which sells it better than the item on its own."""
+    media_dir.mkdir(parents=True, exist_ok=True)
+    worn = [entry for entry in images if entry[1] == "worn"]
+    hero_source = max(worn or images, key=lambda entry: quality_score(entry[0]))[0]
+    hero = enhance(hero_source, HERO_WIDTH)
+    hero_bytes = encode_webp(hero, 82)
+    (media_dir / "hero.webp").write_bytes(hero_bytes)
+    (media_dir / "hero-sm.webp").write_bytes(encode_webp(fit_width(hero, SMALL_WIDTH), 78))
+    storage.put_bytes(f"media/{slug}/hero.webp", hero_bytes, "image/webp")
+
+    gallery = []
+    for index, (image, _kind) in enumerate(images[:MAX_GALLERY], start=1):
+        finished = enhance(image, GALLERY_WIDTH)
+        data = encode_webp(finished)
+        (media_dir / f"photo-{index}.webp").write_bytes(data)
+        (media_dir / f"photo-{index}-sm.webp").write_bytes(
+            encode_webp(fit_width(finished, SMALL_WIDTH), 78)
+        )
+        storage.put_bytes(f"media/{slug}/photo-{index}.webp", data, "image/webp")
+        gallery.append(f"media/{slug}/photo-{index}.webp")
+
+    photos: dict = {
+        "hero": f"media/{slug}/hero.webp",
+        "gallery": gallery,
+        "small": True,
+        "kinds": [kind or "product" for _image, kind in images[: len(gallery)]],
+        # Which of the draft's photos made it, so each product keeps its own picture.
+        "kept": kept[: len(gallery)],
+    }
+    return photos, build_palette([entry[0] for entry in images[:4]]), cover_image(hero)
+
+
 def process_job(
     storage: Storage, config: Config, job: RenderJob, font_dir: Path, workdir: Path
 ) -> Finished:
@@ -157,6 +201,12 @@ def process_job(
     build_static(config.site_cli, local_site)
     photos, palette, cover = prepare_photos(storage, job, local_site / "media" / slug)
     sample = {**job.draft.model_dump(mode="json"), "photos": photos, "palette": palette}
+    kept = photos.pop("kept", None)
+    if kept is not None and sample.get("products"):
+        # A photo that couldn't be read takes its product out with it.
+        sample["products"] = [
+            sample["products"][index] for index in kept if index < len(sample["products"])
+        ]
     storage.put_json(f"demos/{slug}.json", sample)
 
     # Screenshots come from a local copy, so nothing needs to be live yet.
@@ -166,7 +216,8 @@ def process_job(
     )
     shutil.copy(local_site / "media" / slug / "hero.webp", local_page / "hero.webp")
     with serve(local_site) as address:
-        screens = capture(f"{address}/d/{slug}/", os.environ.get("CHROME_PATH") or None)
+        shoot = capture_shop if job.draft.niche in SHOP_NICHES else capture
+        screens = shoot(f"{address}/d/{slug}/", os.environ.get("CHROME_PATH") or None)
 
     video, poster = render_film(screens, job.draft.business.name, palette, font_dir, workdir)
     storage.put_bytes(f"media/{slug}/film.mp4", video.read_bytes(), "video/mp4")

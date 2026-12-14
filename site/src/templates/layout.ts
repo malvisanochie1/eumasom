@@ -4,7 +4,16 @@ export interface LayoutOptions {
   title: string;
   description: string;
   template:
-    'haven' | 'venue' | 'studio' | 'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest';
+    | 'haven'
+    | 'venue'
+    | 'studio'
+    | 'classic'
+    | 'gala'
+    | 'folio'
+    | 'atlas'
+    | 'regent'
+    | 'nest'
+    | 'shop';
   /** Absolute URL of the link-preview image. */
   previewImage?: string;
   canonicalUrl?: string;
@@ -33,6 +42,7 @@ const FONTS: Record<LayoutOptions['template'], string> = {
   nest: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600&display=swap',
   folio:
     'https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Hanken+Grotesk:wght@400;500;700&display=swap',
+  shop: 'https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter+Tight:wght@400;500;600&display=swap',
 };
 
 /** The new templates each add their own stylesheet on top of the shared one. */
@@ -42,9 +52,10 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   atlas: 'atlas.css',
   regent: 'regent.css',
   nest: 'nest.css',
+  shop: 'shop.css',
 };
 
-export const ASSET_VERSION = '10';
+export const ASSET_VERSION = '11';
 
 export function layout(options: LayoutOptions): SafeHtml {
   // Classic is the original venue design, so it shares those styles.
@@ -101,6 +112,7 @@ export function layout(options: LayoutOptions): SafeHtml {
         }
         ${options.themeStylesheet ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
         <script src="/assets/demo.js?v=${ASSET_VERSION}" defer></script>
+        ${options.template === 'shop' ? html`<script src="/assets/shop.js?v=${ASSET_VERSION}" defer></script>` : ''}
       </head>
       <body>
         ${options.body}

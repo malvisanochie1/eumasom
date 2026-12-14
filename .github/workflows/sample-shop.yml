@@ -1,0 +1,80 @@
+name: Sample shop
+
+# Makes one shop's sample from its Instagram handle, outside the daily list, to try the shop
+# design on a real business. Runs the private eumasom-core pipeline here, like the daily run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      handle:
+        description: The shop's Instagram handle (without @)
+        required: true
+        type: string
+      niche:
+        description: What the shop sells
+        type: choice
+        options: [boutique, hair]
+        default: boutique
+
+permissions:
+  contents: read
+  # Only to start the sample publisher once new or remade samples are queued.
+  actions: write
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Read the shop and make its sample
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      STORAGE_ENDPOINT: ${{ vars.STORAGE_ENDPOINT }}
+      STORAGE_REGION: ${{ vars.STORAGE_REGION }}
+      STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET }}
+      STORAGE_ACCESS_KEY_ID: ${{ secrets.STORAGE_ACCESS_KEY_ID }}
+      STORAGE_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET_ACCESS_KEY }}
+      # The address sent to businesses: Firebase unless SAMPLE_LINKS_URL names the GitHub Pages copy.
+      SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SHOP_HANDLE: ${{ inputs.handle }}
+      SHOP_NICHE: ${{ inputs.niche }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+    steps:
+      - name: Check the database is configured
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ] || [ -z "${{ vars.FIREBASE_SAMPLES_SITE }}" ]; then
+            echo "Supabase or Firebase settings are not added yet; nothing to run."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: malvisanochie1/eumasom-core
+          token: ${{ secrets.CORE_READ_TOKEN }}
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile --filter @eumasom/pipeline...
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm --filter @eumasom/pipeline sample-shop
+      # The sample is filmed and published straight away.
+      - if: steps.ready.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run render.yml --repo "$GITHUB_REPOSITORY" --ref main

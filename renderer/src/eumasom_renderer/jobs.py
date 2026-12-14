@@ -21,9 +21,9 @@ class Business(BaseModel):
 class Draft(BaseModel, extra="allow"):
     version: Literal[1]
     slug: str
-    niche: Literal["shortlet", "event_centre"]
+    niche: Literal["boutique", "hair", "shortlet", "event_centre"]
     template: Literal[
-        "haven", "venue", "classic", "gala", "coast", "folio", "atlas", "regent", "nest"
+        "haven", "venue", "classic", "gala", "coast", "folio", "atlas", "regent", "nest", "shop"
     ]
     business: Business
     sourcePhotos: list[str] = Field(min_length=1, max_length=24)  # noqa: N815
@@ -42,6 +42,9 @@ class Draft(BaseModel, extra="allow"):
         if not all(RAW_KEY_PATTERN.match(key) for key in value):
             raise ValueError("invalid photo key")
         return value
+
+
+SHOP_NICHES = ("boutique", "hair")
 
 
 class RenderJob(BaseModel):

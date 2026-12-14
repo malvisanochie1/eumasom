@@ -40,6 +40,8 @@ jobs:
       # The address sent to businesses: Firebase unless SAMPLE_LINKS_URL names the GitHub Pages copy.
       SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
       GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      # Searches public Instagram pages for new shops (free plan, no card).
+      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       # Samples whose photos are re-checked per run; all of them when asked from the Actions page.
       RECHECK_PER_RUN: ${{ inputs.recheck_all && '100' || '8' }}

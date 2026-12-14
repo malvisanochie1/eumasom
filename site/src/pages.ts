@@ -7,11 +7,12 @@ import { folioPage } from './templates/folio';
 import { nestPage } from './templates/nest';
 import { regentPage } from './templates/regent';
 import { galaPage } from './templates/gala';
+import { shopPage } from './templates/shop';
 import { layout } from './templates/layout';
 import { notFoundPage, studioPage } from './templates/studio';
 import { buildView, type DemoView, type ViewOptions } from './templates/view';
 
-type PageTemplate = 'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest';
+type PageTemplate = 'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest' | 'shop';
 
 const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent', 'nest'];
 
@@ -20,6 +21,8 @@ const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent'
  * older samples otherwise keep their look: event centres show Classic, shortlets show Nest.
  */
 export function templateFor(demo: DemoPayload): PageTemplate {
+  // Shops have one design of their own; the booking layouts don't fit what they sell.
+  if (demo.template === 'shop' || demo.niche === 'boutique' || demo.niche === 'hair') return 'shop';
   if (PICKED.includes(demo.template)) return demo.template as PageTemplate;
   return demo.niche === 'event_centre' ? 'classic' : 'nest';
 }
@@ -31,6 +34,7 @@ const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
   nest: nestPage,
   gala: galaPage,
   folio: folioPage,
+  shop: shopPage,
 };
 
 export interface SampleFiles {
@@ -93,6 +97,7 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
  * preview. Every address in them is absolute, so a copy also works as a /designs/ showcase.
  */
 export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<string, string> {
+  if (templateFor(demo) === 'shop') return {};
   const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
   const view = buildView(demo, { ...options, heroBase: base });
   const files: Record<string, string> = {};

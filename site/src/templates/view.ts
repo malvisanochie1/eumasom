@@ -62,7 +62,8 @@ export function buildView(demo: DemoPayload, options: ViewOptions): DemoView {
     ),
     initials,
     priceLabel: (price) => (price === null ? 'On request' : formatNaira(price)),
-    unitLabel: demo.priceUnit === 'night' ? 'per night' : 'per event',
+    unitLabel:
+      demo.priceUnit === 'night' ? 'per night' : demo.priceUnit === 'event' ? 'per event' : '',
     pageUrl: options.pageUrl,
   };
 }

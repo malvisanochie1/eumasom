@@ -89,6 +89,40 @@ describe('sample pages', () => {
   });
 });
 
+describe('shop samples', () => {
+  const shop = sampleSchema.parse({
+    ...sample,
+    slug: 'denim-city-lagos-abcde',
+    niche: 'boutique',
+    template: 'shop',
+    business: { ...sample.business, name: 'Denim <b>City</b>', instagramHandle: 'denimcity' },
+    priceUnit: 'item',
+    products: [
+      { name: 'Wide leg jeans', price: 25000 },
+      { name: 'Denim <i>skirt</i>', price: null },
+    ],
+    photos: {
+      hero: 'media/denim-city-lagos-abcde/hero.webp',
+      gallery: [
+        'media/denim-city-lagos-abcde/photo-1.webp',
+        'media/denim-city-lagos-abcde/photo-2.webp',
+      ],
+    },
+  });
+
+  it('lists each product with its own photo, marking example prices', () => {
+    const page = renderSample(shop, options)['index.html'];
+    expect(page).toContain('data-template="shop"');
+    expect(page).toContain('₦25,000');
+    expect(page).toMatch(/₦[\d,]+\*/);
+    expect(page).toContain('/shop.js?v=');
+    expect(page).not.toContain('<b>City</b>');
+    expect(page).not.toContain('<i>skirt</i>');
+    expect(page).toContain('data-testid="chat-demo"');
+    expect(page).toContain('data-testid="owner-view"');
+  });
+});
+
 describe('static pages', () => {
   it('keeps samples out of search engines', () => {
     expect(renderStaticPages()['robots.txt']).toContain('Disallow: /d/');

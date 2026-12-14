@@ -29,8 +29,8 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.package-data]
-# The narration every preview film carries.
-eumasom_renderer = ["film/voiceover.m4a"]
+# The narration the preview films carry: booking sites and shops.
+eumasom_renderer = ["film/voiceover.m4a", "film/voiceover-shop.m4a"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

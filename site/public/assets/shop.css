@@ -1,0 +1,890 @@
+/* "Shop": a fashion or hair vendor's own store. Colours come from the theme sheet. */
+html[data-template='shop'] {
+  --font-display: 'Syne', 'Inter Tight', system-ui, sans-serif;
+  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --shop-gap: clamp(1rem, 4vw, 2rem);
+  --shop-edge: clamp(1rem, 5vw, 3.5rem);
+}
+
+html[data-template='shop'] body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Header ---------------------------------------------------------------- */
+.shop-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem var(--shop-edge);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.shop-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 62vw;
+}
+
+.shop-header nav {
+  display: none;
+  gap: 1.6rem;
+}
+
+.shop-header nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.shop-header nav a:hover {
+  color: var(--ink);
+}
+
+.shop-cart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.shop-cart svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.shop-cart-count {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+  transform: scale(0);
+  transition: transform 0.25s ease;
+}
+
+.shop-cart-count.is-on {
+  transform: scale(1);
+}
+
+/* Hero ------------------------------------------------------------------ */
+.shop-hero {
+  position: relative;
+  min-height: min(82vh, 46rem);
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+}
+
+.shop-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 0.72) 100%);
+}
+
+.shop-hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: 2rem var(--shop-edge) 2.4rem;
+  color: #fff;
+  max-width: 44rem;
+}
+
+.shop-kicker {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.shop-hero h1 {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.3rem, 9vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.shop-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 1rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shop-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* The one moving line on the page: what every order gets. */
+.shop-ribbon {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--card);
+}
+
+.shop-ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: shop-ribbon 32s linear infinite;
+}
+
+.shop-ribbon span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.6rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.shop-ribbon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--accent);
+}
+
+@keyframes shop-ribbon {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Products -------------------------------------------------------------- */
+.shop-new,
+.shop-ask,
+.shop-paid,
+.shop-owner,
+.shop-faq,
+.shop-final {
+  padding: clamp(3rem, 9vw, 6rem) var(--shop-edge);
+}
+
+.shop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+html[data-template='shop'] h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 6.5vw, 3.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.shop-collections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.shop-collections li {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.shop-collections li.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--shop-gap) calc(var(--shop-gap) * 0.75);
+}
+
+.shop-card {
+  position: relative;
+}
+
+.shop-card-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: var(--mist);
+}
+
+.shop-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.shop-card:hover .shop-card-photo img {
+  transform: scale(1.035);
+}
+
+.shop-tag {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.shop-card-copy {
+  padding: 0.75rem 3rem 0 0.15rem;
+}
+
+.shop-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.shop-card p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.shop-add {
+  position: absolute;
+  right: 0;
+  bottom: 0.1rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.shop-add svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.shop-add.is-added {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Assistant ------------------------------------------------------------- */
+.shop-ask {
+  display: grid;
+  gap: 2rem;
+  background: var(--card);
+}
+
+.shop-ask-copy p,
+.shop-owner-copy p {
+  max-width: 34rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.shop-chat {
+  max-width: 26rem;
+  width: 100%;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--mist) 70%, var(--bg));
+}
+
+.shop-chat-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+.shop-chat-top small {
+  display: block;
+  opacity: 0.7;
+  font-size: 0.75rem;
+}
+
+.shop-chat-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.shop-chat-list {
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+}
+
+.shop-bubble {
+  max-width: 82%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.shop-bubble.is-them {
+  justify-self: end;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-bottom-right-radius: 0.3rem;
+}
+
+.shop-bubble.is-shop {
+  justify-self: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 0.3rem;
+}
+
+.shop-bubble:last-child {
+  font-weight: 600;
+}
+
+/* Bubbles arrive one by one once the chat is on screen; everything shows without script. */
+html:not(.no-js):not([data-capture]) .shop-chat[data-chat='waiting'] .shop-bubble {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.shop-bubble {
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+
+/* Paid ------------------------------------------------------------------ */
+.shop-paid-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.8rem;
+}
+
+.shop-paid-grid > div {
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--card);
+}
+
+.shop-paid-grid svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--accent);
+}
+
+.shop-paid-grid h3 {
+  margin: 0.8rem 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.shop-paid-grid p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Owner ----------------------------------------------------------------- */
+.shop-owner {
+  display: grid;
+  gap: 2rem;
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+.shop-owner-copy p {
+  color: color-mix(in srgb, var(--band-ink) 70%, transparent);
+}
+
+.shop-owner-panel {
+  max-width: 28rem;
+  width: 100%;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.shop-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.shop-owner-stats div {
+  padding: 0.8rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.shop-owner-stats span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.shop-owner-stats strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.shop-owner-orders {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0;
+}
+
+.shop-owner-orders li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.shop-owner-orders img {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.shop-owner-orders small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.shop-owner-orders em {
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+}
+
+.shop-owner-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.shop-owner-actions span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.shop-owner-actions span:last-child {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.shop-owner-actions svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Questions and end ----------------------------------------------------- */
+.shop-faq details {
+  border-bottom: 1px solid var(--line);
+  padding: 1.1rem 0;
+}
+
+.shop-faq h2 {
+  margin-bottom: 1rem;
+}
+
+.shop-faq summary {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 1.05rem;
+}
+
+.shop-faq p {
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+html[data-template='shop'] .shop-final h2 {
+  font-size: clamp(1.3rem, 4.4vw, 2rem);
+  line-height: 1.2;
+  max-width: 40rem;
+  margin-bottom: 1.6rem;
+}
+
+.shop-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1.6rem var(--shop-edge) 2.4rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.shop-footer a {
+  color: inherit;
+}
+
+/* Bag and checkout ------------------------------------------------------ */
+.shop-checkout {
+  width: min(100vw, 30rem);
+  max-width: 100vw;
+  max-height: 100dvh;
+  height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  display: none;
+  flex-direction: column;
+}
+
+.shop-checkout[open] {
+  display: flex;
+}
+
+.shop-checkout::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.shop-checkout-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.shop-checkout-head h2 {
+  font-size: 1.4rem !important;
+}
+
+.shop-checkout-head button {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.shop-checkout-head svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.shop-checkout-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.2rem;
+}
+
+.shop-bag {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shop-bag li {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr auto;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shop-bag img {
+  width: 4.2rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: 0.7rem;
+}
+
+.shop-bag small {
+  display: block;
+  color: var(--muted);
+}
+
+.shop-checkout label {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.shop-checkout input {
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--card);
+  color: var(--ink);
+  font: 1rem var(--font-body);
+}
+
+.shop-hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.shop-pay-options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.shop-pay-options button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--card);
+  color: var(--ink);
+  font: 500 1rem var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.shop-pay-options button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.shop-pay-options small {
+  width: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.shop-pay-options svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.shop-card-form {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+  font-size: 0.9rem;
+}
+
+.shop-card-form span {
+  color: var(--muted);
+}
+
+.shop-done {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 1.5rem 0 0.5rem;
+}
+
+.shop-done-tick {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.shop-done-tick svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.shop-done h3 {
+  margin: 1rem 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+
+.shop-done p {
+  margin: 0.2rem 0;
+}
+
+.shop-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem;
+  margin: 1.2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.shop-totals dt {
+  color: var(--muted);
+}
+
+.shop-totals dd {
+  margin: 0;
+  text-align: right;
+}
+
+.shop-totals .is-total {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+
+.shop-checkout-foot {
+  padding: 1rem 1.2rem calc(1rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.shop-checkout-foot .shop-button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Wider screens --------------------------------------------------------- */
+@media (min-width: 760px) {
+  .shop-header nav {
+    display: flex;
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shop-ask,
+  .shop-owner {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .shop-paid-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .shop-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-ribbon-track {
+    animation: none;
+  }
+}
+
+html[data-capture] .shop-ribbon-track {
+  animation: none;
+}

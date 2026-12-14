@@ -14,7 +14,7 @@ export const sampleSchema = z.object({
     .string()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .max(64),
-  niche: z.enum(['shortlet', 'event_centre']),
+  niche: z.enum(['boutique', 'hair', 'shortlet', 'event_centre']),
   template: z.enum([
     'haven',
     'venue',
@@ -25,6 +25,7 @@ export const sampleSchema = z.object({
     'atlas',
     'regent',
     'nest',
+    'shop',
   ]),
   business: z.object({
     name: shortText(80),
@@ -59,9 +60,19 @@ export const sampleSchema = z.object({
     )
     .min(2)
     .max(4),
+  /** A shop's items, in the same order as its gallery photos. */
+  products: z
+    .array(
+      z.object({
+        name: shortText(60),
+        price: z.number().int().min(0).max(50_000_000).nullable(),
+      }),
+    )
+    .max(16)
+    .optional(),
   amenities: z.array(shortText(32)).min(4).max(8),
   pricesAreExamples: z.boolean(),
-  priceUnit: z.enum(['night', 'event']),
+  priceUnit: z.enum(['night', 'event', 'item']),
   /** A colour theme picked in the dashboard; without it the best match for the photos is used. */
   theme: z.string().max(20).optional(),
   /** What every sample wears unless one was picked for it: dark, light or one custom colour. */
