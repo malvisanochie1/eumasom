@@ -1485,7 +1485,9 @@ html[data-template='glam'] .shop-checkout .shop-button {
 }
 
 .glam-arrivals .glam-split-photo,
-.glam-arrivals .glam-split-photo > img {
+.glam-arrivals .glam-split-photo > img,
+.glam-care .glam-split-photo,
+.glam-care .glam-split-photo > img {
   min-height: 0;
   height: clamp(20rem, 62vw, 26rem);
 }
@@ -1653,18 +1655,25 @@ html[data-template='glam'] .shop-checkout .shop-button {
 }
 
 @media (min-width: 820px) {
-  .glam-split.glam-arrivals {
+  .glam-split.glam-arrivals,
+  .glam-split.glam-care {
     min-height: 0;
     align-items: center;
     padding: 3rem 0 3rem var(--g-edge);
   }
 
-  .glam-arrivals .glam-split-photo {
+  .glam-arrivals .glam-split-photo,
+  .glam-care .glam-split-photo {
     height: 34rem;
     border-radius: 1.4rem;
   }
 
-  .glam-arrivals .glam-split-photo > img {
+  .glam-care .glam-split-photo {
+    height: 28rem;
+  }
+
+  .glam-arrivals .glam-split-photo > img,
+  .glam-care .glam-split-photo > img {
     height: 100%;
   }
 
