@@ -21,6 +21,9 @@ env:
   # The address sent to businesses: Firebase unless SAMPLE_LINKS_URL names the GitHub Pages copy.
   SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
   DASHBOARD_URL: https://${{ vars.FIREBASE_DASHBOARD_SITE }}.web.app
+  # The dashboard client shops sign in to; a separate site, so it shares nothing with the studio's.
+  FIREBASE_OWNER_SITE: ${{ vars.FIREBASE_OWNER_SITE || 'eumasom-owner' }}
+  OWNER_DASHBOARD_URL: https://${{ vars.FIREBASE_OWNER_SITE || 'eumasom-owner' }}.web.app
 
 jobs:
   changes:
@@ -87,8 +90,16 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
           VITE_SAMPLES_URL: https://samples.example.web.app
         run: pnpm exec vite build
+      - name: Build the owner dashboard
+        working-directory: frontend/owner
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+        run: pnpm exec vite build
       - name: Bundle the ops function
         run: pnpm --filter @eumasom/ops build
+      - name: Bundle the owner function
+        run: pnpm --filter @eumasom/owner-api build
       - name: Audit dependencies
         run: pnpm audit --prod --audit-level high
 
@@ -216,9 +227,11 @@ jobs:
         with:
           version: 3.3.0
 
-      - name: Build the ops function
+      - name: Build the ops and owner functions
         if: steps.ready.outputs.ok == 'true'
-        run: pnpm --filter @eumasom/ops build
+        run: |
+          pnpm --filter @eumasom/ops build
+          pnpm --filter @eumasom/owner-api build
 
       - name: Send secrets to the ops function
         if: steps.ready.outputs.ok == 'true'
@@ -247,11 +260,11 @@ jobs:
           secrets_file="$(mktemp)"
           trap 'rm -f "$secrets_file"' EXIT
 
-          # Keys only the ops function needs are generated once and never leave Supabase.
+          # Keys only the functions need are generated once and never leave Supabase.
           # If the list can't be read, nothing is generated, so a working key is never replaced.
           existing=""
           if existing="$(supabase secrets list --remote="$PROJECT_REF" --output-format json 2>/dev/null)"; then :; else existing=""; fi
-          for name in TOKEN_ENCRYPTION_KEY OAUTH_STATE_SECRET; do
+          for name in TOKEN_ENCRYPTION_KEY OAUTH_STATE_SECRET SHOP_KEY_SECRET; do
             [ -n "$existing" ] || break
             if ! printf '%s' "$existing" | jq -e --arg name "$name" '[.. | objects | .name? // empty] | index($name)' > /dev/null; then
               value="$(openssl rand -base64 32)"
@@ -261,7 +274,7 @@ jobs:
           done
 
           for name in EUMASOM_SECRET_KEY STORAGE_ENDPOINT STORAGE_REGION STORAGE_BUCKET \
-            STORAGE_ACCESS_KEY_ID STORAGE_SECRET_ACCESS_KEY SAMPLES_URL DASHBOARD_URL \
+            STORAGE_ACCESS_KEY_ID STORAGE_SECRET_ACCESS_KEY SAMPLES_URL DASHBOARD_URL OWNER_DASHBOARD_URL \
             TELEGRAM_BOT_TOKEN GOOGLE_OAUTH_CLIENT_ID GOOGLE_OAUTH_CLIENT_SECRET \
             META_APP_SECRET META_WEBHOOK_VERIFY_TOKEN META_ACCESS_TOKEN GROQ_API_KEY PLACES_ENABLED \
             RENDER_DISPATCH_TOKEN RENDER_REPO; do
@@ -280,6 +293,13 @@ jobs:
         if: steps.ready.outputs.ok == 'true'
         working-directory: backend/database
         run: supabase functions deploy ops --yes --remote="$PROJECT_REF" --no-verify-jwt --use-api
+
+      # The owner function needs only the Supabase URL and key (both provided by Supabase), its
+      # dashboard's address and SHOP_KEY_SECRET; it checks every caller itself.
+      - name: Deploy the owner function
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: backend/database
+        run: supabase functions deploy owner --yes --remote="$PROJECT_REF" --no-verify-jwt --use-api
 
       - name: Schedule the ops work
         if: steps.ready.outputs.ok == 'true'
@@ -342,8 +362,8 @@ jobs:
       - name: Close sign-ups and set the sign-in address
         if: steps.ready.outputs.ok == 'true'
         run: |
-          body=$(jq -n --arg site "$DASHBOARD_URL" \
-            '{site_url: $site, uri_allow_list: ($site + "/**"), disable_signup: true}')
+          body=$(jq -n --arg site "$DASHBOARD_URL" --arg owner "$OWNER_DASHBOARD_URL" \
+            '{site_url: $site, uri_allow_list: ($site + "/**," + $owner + "/**"), disable_signup: true}')
           response=$(curl -sS -w '\n%{http_code}' -X PATCH \
             "https://api.supabase.com/v1/projects/${PROJECT_REF}/config/auth" \
             -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' -d "$body")
@@ -420,9 +440,70 @@ jobs:
           npx --yes firebase-tools@15.37.0 deploy \
             --only hosting --config dist/firebase.json --project "$FIREBASE_PROJECT_ID" --non-interactive
 
+  owner:
+    needs: [changes, check]
+    name: Owner dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Check the keys are added
+        id: ready
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_PROJECT_ID" ] || \
+            || [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "Firebase or Supabase settings are not added yet; skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: malvisanochie1/eumasom-core
+          token: ${{ secrets.CORE_READ_TOKEN }}
+          ref: ${{ needs.changes.outputs.sha }}
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the owner dashboard
+        if: steps.ready.outputs.ok == 'true'
+        run: pnpm --filter @eumasom/owner build
+
+      - name: Publish to Firebase Hosting
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: frontend/owner
+        run: |
+          umask 077
+          credentials="$(mktemp)"
+          trap 'rm -f "$credentials"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials"
+          export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
+          firebase() { npx --yes firebase-tools@15.37.0 "$@" --project "$FIREBASE_PROJECT_ID" --non-interactive; }
+
+          if ! firebase hosting:sites:get "$FIREBASE_OWNER_SITE" > /dev/null 2>&1; then
+            echo "Creating the Hosting site $FIREBASE_OWNER_SITE"
+            firebase hosting:sites:create "$FIREBASE_OWNER_SITE"
+          fi
+
+          npx --yes firebase-tools@15.37.0 deploy \
+            --only hosting --config dist/firebase.json --project "$FIREBASE_PROJECT_ID" --non-interactive
+
   record:
     name: Remember this deploy
-    needs: [changes, ops, dashboard]
+    needs: [changes, ops, dashboard, owner]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
