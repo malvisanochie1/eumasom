@@ -54,6 +54,7 @@ export function glamPage(view: DemoView): SafeHtml {
   const featured = items[0]!;
   const chat = chatScript(view, featured);
   const from = Math.min(...items.map((item) => item.price));
+  const top = Math.max(...items.map((item) => item.price));
   const name = demo.business.name;
   const handle = demo.business.instagramHandle;
   const collections = demo.offerings.map((offering) => offering.name);
@@ -161,14 +162,52 @@ export function glamPage(view: DemoView): SafeHtml {
         </div>
       </section>
 
-      <section class="glam-split">
+      <section class="glam-split glam-arrivals" aria-labelledby="arrivals-title">
         <div class="glam-split-photo">
           <img src="${at(3).photo}" alt="" loading="${view.loading}" />
+          <span class="glam-photo-tag">${at(3).name}<strong>${price(at(3))}</strong></span>
         </div>
-        <div class="glam-split-copy" data-reveal>
-          <h2>New arrivals ${new Date().getFullYear()}</h2>
-          <p>${demo.copy.statement ?? demo.copy.about}</p>
-          <a class="glam-link" href="#products">View details</a>
+        <div class="glam-split-copy glam-arrivals-copy" data-reveal>
+          <p class="glam-eyebrow">New arrivals · ${demo.business.city}</p>
+          <h2 id="arrivals-title">New arrivals ${new Date().getFullYear()}</h2>
+          <p class="glam-lead">${demo.copy.statement ?? demo.copy.tagline}</p>
+          <p>
+            ${demo.copy.about} Every piece is shown with its price, from ${formatNaira(from)} to
+            ${formatNaira(top)}. Pick your ${hair ? 'length' : 'size'}, pay by card or bank
+            transfer, and your order is confirmed at once, then delivered across
+            ${demo.business.city} and nationwide.
+          </p>
+          ${
+            collections.length > 0
+              ? html`<ul class="glam-collection-chips" aria-label="Collections">
+                  ${collections.map((collection) => html`<li>${collection}</li>`)}
+                </ul>`
+              : ''
+          }
+          <div class="glam-stats">
+            <div>
+              <strong>${items.length}</strong><span>new ${hair ? 'units' : 'pieces'} in store</span>
+            </div>
+            <div><strong>${formatNaira(from)}</strong><span>prices start from</span></div>
+            <div><strong>Instant</strong><span>order confirmation</span></div>
+          </div>
+          <ul class="glam-checks">
+            ${demo.copy.highlights.map((highlight) => html`<li>${icons.check}<span>${highlight}</span></li>`)}
+          </ul>
+          <div class="glam-mini-row">
+            ${items.slice(4, 8).map(
+              (item) =>
+                html`<a href="#products" class="glam-mini">
+                  <img src="${item.photo}" alt="" loading="${view.loading}" />
+                  <span>${item.name}</span>
+                  <strong>${price(item)}</strong>
+                </a>`,
+            )}
+          </div>
+          <div class="glam-actions">
+            <a class="glam-button" href="#products">Shop new arrivals</a>
+            <a class="glam-link" href="#ask">Ask us on WhatsApp</a>
+          </div>
         </div>
       </section>
 

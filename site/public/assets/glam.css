@@ -1478,3 +1478,197 @@ html[data-template='glam'] .shop-checkout .shop-button {
   background: var(--g-pink);
   color: #fff;
 }
+
+/* New arrivals: a shorter photo beside a fuller story, so phone photos stay sharp. ---------- */
+.glam-split-photo {
+  position: relative;
+}
+
+.glam-arrivals .glam-split-photo,
+.glam-arrivals .glam-split-photo > img {
+  min-height: 0;
+  height: clamp(20rem, 62vw, 26rem);
+}
+
+.glam-photo-tag {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(8px);
+  font-size: 0.75rem;
+  max-width: 70%;
+}
+
+.glam-photo-tag strong {
+  font: 500 0.95rem var(--g-serif);
+  color: var(--g-pink-deep);
+}
+
+.glam-arrivals-copy {
+  gap: 0;
+  background: linear-gradient(160deg, #fff 0%, var(--g-mist) 100%);
+}
+
+.glam-eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g-pink-deep) !important;
+}
+
+.glam-arrivals-copy .glam-lead {
+  margin: 0.9rem 0 0.4rem;
+  font: italic 400 1.05rem/1.5 var(--g-serif);
+  color: var(--g-ink);
+  max-width: 30rem;
+}
+
+.glam-arrivals-copy > p {
+  max-width: 32rem;
+}
+
+.glam-collection-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glam-collection-chips li {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background: var(--g-blush);
+  color: var(--g-pink-deep);
+  font-size: 0.72rem;
+}
+
+.glam-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 32rem;
+  margin: 1.2rem 0 0;
+}
+
+.glam-stats div {
+  padding: 0.8rem 0.7rem;
+  border: 1px solid var(--g-line);
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.glam-stats strong {
+  display: block;
+  font: 500 1.15rem var(--g-serif);
+  color: var(--g-ink);
+}
+
+.glam-stats span {
+  font-size: 0.66rem;
+  color: var(--g-grey);
+}
+
+.glam-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1rem;
+  max-width: 32rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+
+.glam-checks li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.glam-checks svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  padding: 0.15rem;
+  border-radius: 50%;
+  background: var(--g-pink);
+  color: #fff;
+}
+
+.glam-mini-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 32rem;
+  margin: 1.2rem 0 0;
+}
+
+.glam-mini {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.66rem;
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.glam-mini img {
+  aspect-ratio: 1;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 0.7rem;
+  transition: transform 0.5s var(--g-ease);
+}
+
+.glam-mini:hover img {
+  transform: translateY(-3px);
+}
+
+.glam-mini span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--g-grey);
+}
+
+.glam-mini strong {
+  font: 500 0.78rem var(--g-serif);
+}
+
+.glam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+}
+
+@media (min-width: 820px) {
+  .glam-split.glam-arrivals {
+    min-height: 0;
+    align-items: center;
+    padding: 3rem 0 3rem var(--g-edge);
+  }
+
+  .glam-arrivals .glam-split-photo {
+    height: 34rem;
+    border-radius: 1.4rem;
+  }
+
+  .glam-arrivals .glam-split-photo > img {
+    height: 100%;
+  }
+
+  .glam-arrivals-copy {
+    background: none;
+  }
+}
