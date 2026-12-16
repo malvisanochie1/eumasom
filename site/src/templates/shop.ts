@@ -43,9 +43,12 @@ function sampleNote(view: DemoView, items: ShopItem[]): SafeHtml {
   </div>`;
 }
 
-const price = (item: ShopItem) => `${formatNaira(item.price)}${item.example ? '*' : ''}`;
+export const price = (item: ShopItem) => `${formatNaira(item.price)}${item.example ? '*' : ''}`;
 
-function chatScript(view: DemoView, item: ShopItem): { from: 'them' | 'shop'; text: string }[] {
+export function chatScript(
+  view: DemoView,
+  item: ShopItem,
+): { from: 'them' | 'shop'; text: string }[] {
   const hair = view.demo.niche === 'hair';
   const area = view.demo.business.city === 'Lagos' ? 'Lekki' : view.demo.business.city;
   return [
@@ -287,7 +290,7 @@ export function shopPage(view: DemoView): SafeHtml {
 }
 
 /** The bag and checkout. Nothing typed here ever leaves the page. */
-function checkoutDialog(): SafeHtml {
+export function checkoutDialog(): SafeHtml {
   return html`<dialog class="shop-checkout" data-checkout aria-labelledby="checkout-title">
     <div class="shop-checkout-head">
       <h2 id="checkout-title" data-checkout-title>Your bag</h2>

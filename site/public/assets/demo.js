@@ -84,7 +84,9 @@
    * still for anyone who asks for less motion.
    */
   const main = document.querySelector('main');
-  if (main && !isCapture) {
+  // Glam has its own motion and look, so the shared life layer stays off there.
+  const ownMotion = document.documentElement.dataset.template === 'glam';
+  if (main && !isCapture && !ownMotion) {
     const svg = (markup) => {
       const holder = document.createElement('span');
       holder.innerHTML = markup;

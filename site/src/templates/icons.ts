@@ -22,6 +22,22 @@ export const icons = {
   chat: icon('<path d="M5 5h14v10H9l-4 4z"/>'),
   chevronLeft: icon('<path d="m15 5-7 7 7 7"/>'),
   chevronRight: icon('<path d="m9 5 7 7-7 7"/>'),
+  search: icon('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+  user: icon(
+    '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/>',
+  ),
+  phone: icon(
+    '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  ),
+  refresh: icon('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'),
+  arrowDown: icon('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  arrowUpRight: icon('<path d="M7 17 17 7M9 7h8v8"/>'),
+  gift: icon(
+    '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8c-1.5-3.5-5.5-3.5-5.5-1.2S10 8 12 8zm0 0c1.5-3.5 5.5-3.5 5.5-1.2S14 8 12 8z"/>',
+  ),
+  heart: icon(
+    '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>',
+  ),
   bag: icon('<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
   plus: icon('<path d="M12 5v14M5 12h14"/>'),
   card: icon('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>'),

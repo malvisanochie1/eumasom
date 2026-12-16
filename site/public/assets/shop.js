@@ -144,6 +144,44 @@
 
   renderBag();
 
+  // Glam: blocks rise as they arrive, product rails slide in card by card, and the arrows
+  // move each rail by one screen.
+  document
+    .querySelectorAll('[data-preview-form]')
+    .forEach((form) => form.addEventListener('submit', (event) => event.preventDefault()));
+  document.querySelectorAll('[data-scroll]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const rail = document.getElementById(button.dataset.scroll);
+      if (rail)
+        rail.scrollBy({
+          left: Number(button.dataset.direction) * rail.clientWidth * 0.9,
+          behavior: 'smooth',
+        });
+    }),
+  );
+  const arriving = [...document.querySelectorAll('[data-reveal], .glam-rail')];
+  document
+    .querySelectorAll('.glam-rail')
+    .forEach((rail) =>
+      [...rail.children].forEach((child, index) =>
+        child.style.setProperty('--i', String(Math.min(index, 8))),
+      ),
+    );
+  if (!isCapture && 'IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-in');
+          watcher.unobserve(entry.target);
+        }),
+      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+    );
+    arriving.forEach((element) => watcher.observe(element));
+  } else {
+    arriving.forEach((element) => element.classList.add('is-in'));
+  }
+
   // The chat plays out once, message by message, the first time it comes into view.
   const chat = document.querySelector('[data-chat]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

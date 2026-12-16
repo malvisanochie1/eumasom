@@ -121,6 +121,18 @@ describe('shop samples', () => {
     expect(page).toContain('data-testid="chat-demo"');
     expect(page).toContain('data-testid="owner-view"');
   });
+
+  it('uses Glam by default for shops, with the same hooks for the film and no theme sheet', () => {
+    const page = renderSample({ ...shop, template: 'glam' }, options)['index.html'];
+    expect(page).toContain('data-template="glam"');
+    expect(page).toContain('/glam.css?v=');
+    expect(page).toContain('/shop.css?v=');
+    for (const hook of ['add-0', 'add-1', 'cart-open', 'chat-demo', 'owner-view', 'checkout-next'])
+      expect(page).toContain(`data-testid="${hook}"`);
+    expect(page).not.toContain('data-theme-sheet');
+    expect(page).not.toContain('<i>skirt</i>');
+    expect(page).toContain('Example reviews');
+  });
 });
 
 describe('static pages', () => {

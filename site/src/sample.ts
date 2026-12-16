@@ -26,6 +26,7 @@ export const sampleSchema = z.object({
     'regent',
     'nest',
     'shop',
+    'glam',
   ]),
   business: z.object({
     name: shortText(80),

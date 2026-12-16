@@ -1,0 +1,1480 @@
+/* "Glam": soft pink, thin serif capitals, a script word, a black product band. Light: no
+   images beyond the vendor's own, motion only on transform and opacity. */
+html[data-template='glam'] {
+  --g-pink: #e2588c;
+  --g-pink-deep: #c93f74;
+  --g-blush: #fbe9ef;
+  --g-mist: #fdf5f8;
+  --g-ink: #161214;
+  --g-grey: #6f6a6d;
+  --g-line: #ece3e7;
+  --g-serif: 'Bodoni Moda', 'Didot', Georgia, serif;
+  --g-script: 'Pinyon Script', 'Snell Roundhand', cursive;
+  --g-sans: 'Poppins', system-ui, sans-serif;
+  --g-edge: clamp(1rem, 5vw, 4.5rem);
+  --g-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  scroll-behavior: smooth;
+}
+
+html[data-template='glam'] body {
+  margin: 0;
+  background: #fff;
+  color: var(--g-ink);
+  font: 400 0.95rem/1.6 var(--g-sans);
+  overflow-x: clip;
+}
+
+html[data-template='glam'] img {
+  display: block;
+  max-width: 100%;
+}
+
+html[data-template='glam'] a {
+  color: inherit;
+}
+
+/* Top bar and header ----------------------------------------------------- */
+.glam-topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem var(--g-edge);
+  background: var(--g-ink);
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+.glam-topbar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.glam-topbar svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.glam-topbar a {
+  color: var(--g-pink);
+}
+
+.glam-topbar > span:last-child,
+.glam-header-side {
+  display: none;
+}
+
+.glam-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--g-line);
+}
+
+.glam-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem var(--g-edge);
+}
+
+.glam-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 500 1rem var(--g-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+}
+
+.glam-logo span {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--g-pink);
+  color: #fff;
+  font: 600 0.7rem var(--g-sans);
+  letter-spacing: 0;
+}
+
+.glam-header-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.glam-header-icons svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.glam-header-icons button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.glam-count {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.55rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 1rem;
+  background: var(--g-pink);
+  color: #fff;
+  font-size: 0.62rem;
+  line-height: 1.05rem;
+  text-align: center;
+  transform: scale(0);
+  transition: transform 0.3s var(--g-ease);
+}
+
+.glam-count.is-on {
+  transform: scale(1);
+}
+
+.glam-nav {
+  display: flex;
+  gap: 1.6rem;
+  padding: 0.55rem var(--g-edge) 0.7rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.glam-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.glam-nav a {
+  position: relative;
+  text-decoration: none;
+  color: var(--g-grey);
+}
+
+.glam-nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.25rem;
+  height: 1px;
+  background: var(--g-pink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--g-ease);
+}
+
+.glam-nav a:hover {
+  color: var(--g-ink);
+}
+
+.glam-nav a:hover::after {
+  transform: scaleX(1);
+}
+
+/* Buttons and headings ---------------------------------------------------- */
+.glam-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--g-pink);
+  color: #fff !important;
+  font: 500 0.72rem var(--g-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgb(226 88 140 / 0.8);
+  transition:
+    transform 0.3s var(--g-ease),
+    background 0.3s ease;
+}
+
+.glam-button:hover {
+  background: var(--g-pink-deep);
+  transform: translateY(-2px);
+}
+
+.glam-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.1rem;
+}
+
+.glam-link svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+html[data-template='glam'] h1,
+html[data-template='glam'] h2 {
+  margin: 0;
+  font-family: var(--g-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.glam-heading {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+.glam-heading h2 {
+  font-size: clamp(1.5rem, 4.6vw, 2.4rem);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.glam-heading p {
+  margin: 0.6rem auto 0;
+  max-width: 32rem;
+  color: var(--g-grey);
+  font-size: 0.8rem;
+}
+
+.glam-heading.is-left {
+  margin-left: 0;
+  text-align: left;
+}
+
+.glam-heading.is-dark {
+  color: #fff;
+}
+
+.glam-heading.is-dark p {
+  color: #b9b2b6;
+}
+
+.glam-section,
+.glam-dark,
+.glam-pink {
+  padding: clamp(3rem, 8vw, 5.5rem) var(--g-edge);
+}
+
+.glam-centre {
+  text-align: center;
+  margin-top: 1.6rem;
+}
+
+/* Hero ------------------------------------------------------------------- */
+.glam-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: linear-gradient(120deg, #fff 0%, var(--g-blush) 55%, #f7d7e2 100%);
+  overflow: hidden;
+}
+
+.glam-hero-copy {
+  position: relative;
+  z-index: 2;
+  padding: 2.4rem var(--g-edge) 1rem;
+}
+
+.glam-hero-eyebrow {
+  margin: 0;
+  font: italic 400 1rem var(--g-serif);
+  color: var(--g-pink-deep);
+}
+
+.glam-script {
+  margin: 0.3rem 0 0;
+  font: 400 clamp(4rem, 17vw, 8.5rem) / 0.9 var(--g-script);
+  color: var(--g-pink);
+}
+
+.glam-script-sub {
+  margin: -0.4rem 0 0 30%;
+  font: 400 clamp(1.4rem, 5vw, 2.4rem) / 1 var(--g-script);
+  color: var(--g-pink-deep);
+}
+
+.glam-hero h1 {
+  margin-top: 1rem;
+  font: 600 clamp(1.6rem, 5.5vw, 2.7rem) / 1.05 var(--g-sans);
+  letter-spacing: -0.02em;
+  color: var(--g-pink);
+}
+
+.glam-hero-note {
+  margin: 0.6rem 0 1.4rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-grey);
+}
+
+.glam-hero-photo {
+  position: relative;
+  margin: 0 var(--g-edge);
+  height: min(70vh, 34rem);
+  border-radius: 14rem 14rem 1.5rem 1.5rem;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -30px rgb(201 63 116 / 0.55);
+}
+
+.glam-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.glam-hero-strip {
+  display: flex;
+  gap: 0.8rem;
+  padding: 1.4rem var(--g-edge) 1.8rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.glam-hero-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.glam-chip {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 2.6rem auto 0.9rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  text-decoration: none;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  transition: transform 0.3s var(--g-ease);
+}
+
+.glam-chip:hover {
+  transform: translateY(-3px);
+}
+
+.glam-chip img {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.glam-chip svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* Latest ------------------------------------------------------------------ */
+.glam-latest {
+  display: grid;
+  gap: 1.6rem;
+  align-items: center;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.2rem;
+  border-radius: 1.5rem;
+  background: var(--g-mist);
+}
+
+.glam-latest-photo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 1.2rem;
+  background: linear-gradient(140deg, #fff, var(--g-blush));
+}
+
+.glam-latest-photo img {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 0.9rem;
+}
+
+.glam-latest-photo span {
+  position: absolute;
+  top: 1.6rem;
+  left: 1.6rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.6rem;
+  background: #fff;
+  font: 500 0.75rem/1.2 var(--g-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.glam-latest-copy h3 {
+  margin: 0;
+  font: 500 1.3rem var(--g-sans);
+}
+
+.glam-latest-copy p {
+  color: var(--g-grey);
+  font-size: 0.82rem;
+}
+
+/* Products ---------------------------------------------------------------- */
+.glam-dark {
+  background: #0e0b0d;
+  color: #fff;
+}
+
+.glam-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+  font-size: 0.75rem;
+}
+
+.glam-tabs span {
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  color: #cfc8cc;
+}
+
+.glam-tabs .is-on {
+  background: var(--g-pink);
+  color: #fff;
+}
+
+.glam-tabs a {
+  margin-left: auto;
+  color: #cfc8cc;
+}
+
+.glam-rail-wrap {
+  position: relative;
+}
+
+.glam-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(11.5rem, 44%);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 0.4rem;
+}
+
+.glam-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.glam-rail > * {
+  scroll-snap-align: start;
+}
+
+.glam-arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.glam-arrows button {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--g-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--g-ink);
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.glam-arrows button:hover {
+  background: var(--g-pink);
+  border-color: var(--g-pink);
+  color: #fff;
+}
+
+.glam-arrows svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.glam-product h3 {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: center;
+}
+
+.glam-product p {
+  margin: 0;
+  font: 500 0.9rem var(--g-serif);
+  text-align: center;
+}
+
+.glam-product-photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #2a2427;
+}
+
+.glam-product-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--g-ease);
+}
+
+.glam-product:hover .glam-product-photo img {
+  transform: scale(1.06);
+}
+
+.glam-badge {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--g-pink);
+  color: #fff;
+  font-size: 0.65rem;
+}
+
+.glam-add {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--g-ink);
+  cursor: pointer;
+  transition:
+    transform 0.3s var(--g-ease),
+    background 0.3s ease;
+}
+
+.glam-add svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.glam-add:hover {
+  transform: rotate(90deg);
+}
+
+.glam-add.is-added {
+  background: var(--g-pink);
+  color: #fff;
+}
+
+.glam-pink .glam-product p,
+.glam-section .glam-product p {
+  color: var(--g-ink);
+}
+
+/* Story blocks ------------------------------------------------------------ */
+.glam-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: #fff;
+}
+
+.glam-split-photo {
+  min-height: 22rem;
+  overflow: hidden;
+}
+
+.glam-split-photo > img {
+  width: 100%;
+  height: 100%;
+  min-height: 22rem;
+  object-fit: cover;
+  transition: transform 1.2s var(--g-ease);
+}
+
+.glam-split:hover .glam-split-photo > img {
+  transform: scale(1.04);
+}
+
+.glam-split-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(2.4rem, 7vw, 5rem) var(--g-edge);
+}
+
+.glam-split-copy h2 {
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.glam-split-copy p {
+  max-width: 26rem;
+  color: var(--g-grey);
+  font-size: 0.82rem;
+}
+
+.glam-chat-holder,
+.glam-owner-holder {
+  display: grid;
+  place-items: center;
+  padding: 2rem var(--g-edge);
+  background: linear-gradient(150deg, var(--g-blush), #fff);
+}
+
+.glam-chat {
+  width: min(100%, 24rem);
+  border-radius: 1.4rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 24px 50px -30px rgb(201 63 116 / 0.6);
+}
+
+.glam-chat-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  background: var(--g-ink);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.glam-chat-top > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--g-pink);
+  font-size: 0.7rem;
+}
+
+.glam-chat-top small {
+  display: block;
+  opacity: 0.6;
+  font-size: 0.7rem;
+}
+
+.glam-chat-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+  background: var(--g-mist);
+}
+
+html[data-template='glam'] .shop-bubble {
+  max-width: 84%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  transition:
+    opacity 0.5s var(--g-ease),
+    transform 0.5s var(--g-ease);
+}
+
+html[data-template='glam'] .shop-bubble.is-them {
+  justify-self: end;
+  background: var(--g-pink);
+  color: #fff;
+  border-bottom-right-radius: 0.25rem;
+}
+
+html[data-template='glam'] .shop-bubble.is-shop {
+  justify-self: start;
+  background: #fff;
+  border: 1px solid var(--g-line);
+  border-bottom-left-radius: 0.25rem;
+}
+
+html:not([data-capture]) .glam-chat[data-chat='waiting'] .shop-bubble {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.glam-owner {
+  width: min(100%, 25rem);
+  padding: 1rem;
+  border-radius: 1.4rem;
+  background: #fff;
+  box-shadow: 0 24px 50px -30px rgb(201 63 116 / 0.6);
+  font-size: 0.8rem;
+}
+
+.glam-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.glam-owner-stats div {
+  padding: 0.7rem;
+  border-radius: 0.8rem;
+  background: var(--g-mist);
+}
+
+.glam-owner-stats span {
+  display: block;
+  font-size: 0.65rem;
+  color: var(--g-grey);
+}
+
+.glam-owner-stats strong {
+  font: 500 1rem var(--g-serif);
+}
+
+.glam-owner ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.9rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glam-owner li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.glam-owner li img {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.glam-owner small {
+  display: block;
+  color: var(--g-grey);
+  font-size: 0.68rem;
+}
+
+.glam-owner em {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--g-blush);
+  color: var(--g-pink-deep);
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.glam-owner-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.glam-owner-actions span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.65rem;
+  border-radius: 0.8rem;
+  background: var(--g-pink);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.glam-owner-actions span:last-child {
+  background: var(--g-mist);
+  color: var(--g-ink);
+}
+
+.glam-owner-actions svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+/* Pink bands -------------------------------------------------------------- */
+.glam-pink {
+  background: linear-gradient(180deg, #f6dbe4 0%, var(--g-mist) 100%);
+}
+
+.glam-pink.is-soft {
+  background: linear-gradient(180deg, #fff 0%, var(--g-blush) 100%);
+}
+
+.glam-reels {
+  grid-auto-columns: minmax(10rem, 42%);
+}
+
+.glam-reel {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 9 / 14;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.glam-reel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--g-ease);
+}
+
+.glam-reel:hover img {
+  transform: scale(1.05);
+}
+
+.glam-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 0.8rem;
+  transform: translateX(-50%);
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.68rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.glam-pill.is-on {
+  background: var(--g-pink);
+  color: #fff !important;
+}
+
+/* Talk about it ----------------------------------------------------------- */
+.glam-talk {
+  display: grid;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  font: 400 clamp(1.3rem, 4.4vw, 2.1rem) / 1.2 var(--g-serif);
+  text-transform: uppercase;
+}
+
+.glam-talk p {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.glam-talk p:nth-child(2) {
+  padding-left: 1.6rem;
+}
+
+.glam-talk-icon {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--g-pink);
+  color: #fff;
+}
+
+.glam-talk-icon svg,
+.glam-talk-arrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.glam-talk-arrow {
+  color: var(--g-pink);
+}
+
+.glam-talk-pill {
+  padding: 0.3rem 1.2rem 0.3rem 0.4rem !important;
+  border-radius: 999px;
+  background: #cfe9f5;
+}
+
+.glam-dots {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+}
+
+.glam-note {
+  margin: 0 0 1.4rem;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--g-grey);
+}
+
+.glam-reviews {
+  grid-auto-columns: minmax(14rem, 80%);
+}
+
+.glam-review {
+  padding: 0.8rem;
+  border-radius: 1rem;
+  background: var(--g-mist);
+  font-size: 0.78rem;
+}
+
+.glam-review img {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 0.7rem;
+}
+
+.glam-review h3 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.glam-review a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--g-pink) !important;
+  font-size: 0.7rem;
+  text-decoration: none;
+}
+
+.glam-review a svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.glam-review blockquote {
+  margin: 0.7rem 0;
+  font-style: italic;
+}
+
+.glam-review p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.glam-review p span {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--g-pink);
+  color: #fff;
+  font-size: 0.7rem;
+}
+
+.glam-review small {
+  margin-left: auto;
+  color: var(--g-grey);
+  font-weight: 400;
+  font-size: 0.65rem;
+}
+
+/* Ways to shop ------------------------------------------------------------ */
+.glam-ways {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.glam-way {
+  position: relative;
+  min-height: 14rem;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  text-decoration: none;
+  color: #fff !important;
+}
+
+.glam-way img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--g-ease);
+}
+
+.glam-way::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.6));
+}
+
+.glam-way:hover img {
+  transform: scale(1.06);
+}
+
+.glam-way span {
+  position: absolute;
+  z-index: 1;
+  left: 1.2rem;
+  bottom: 1.1rem;
+  font: 400 clamp(1.3rem, 3.6vw, 2rem) / 1.1 var(--g-serif);
+}
+
+.glam-way small {
+  display: block;
+  margin-top: 0.3rem;
+  font: 400 0.7rem var(--g-sans);
+  text-decoration: underline;
+}
+
+/* Care, why, ribbon, notes ------------------------------------------------ */
+.glam-care {
+  background: var(--g-mist);
+}
+
+.glam-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.glam-marks span {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.72rem;
+  color: var(--g-ink);
+}
+
+.glam-why {
+  text-transform: none !important;
+}
+
+.glam-why-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.6rem 1rem;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.glam-why-list li {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.glam-why-list svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--g-pink);
+  transition: transform 0.4s var(--g-ease);
+}
+
+.glam-why-list li:hover svg {
+  transform: translateY(-4px) scale(1.08);
+}
+
+.glam-ribbon {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.glam-ribbon-track {
+  display: flex;
+  gap: 1rem;
+  width: max-content;
+  animation: glam-ribbon 36s linear infinite;
+}
+
+.glam-ribbon span {
+  padding: 0.7rem 2.2rem;
+  border-radius: 999px;
+  background: #cfe9f5;
+  font: 500 1.1rem var(--g-serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.glam-ribbon span:nth-child(odd) {
+  background: var(--g-blush);
+}
+
+@keyframes glam-ribbon {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.glam-notes {
+  grid-auto-columns: minmax(15rem, 82%);
+}
+
+.glam-note-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--g-line);
+  border-radius: 1rem;
+  font-size: 0.78rem;
+}
+
+.glam-note-card div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.glam-note-card h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.glam-note-card time {
+  color: var(--g-grey);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.glam-note-card img {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 0.7rem;
+}
+
+.glam-note-card p {
+  margin: 0;
+  color: var(--g-grey);
+}
+
+.glam-note-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--g-pink) !important;
+  text-decoration: none;
+}
+
+.glam-note-card a svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* Footer ------------------------------------------------------------------ */
+.glam-footer {
+  padding: 3rem var(--g-edge) 1.6rem;
+  background: linear-gradient(180deg, var(--g-blush), #fff);
+  font-size: 0.78rem;
+}
+
+.glam-footer-top {
+  display: grid;
+  gap: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--g-line);
+}
+
+.glam-footer h2 {
+  font-size: 1.2rem !important;
+}
+
+.glam-footer p {
+  color: var(--g-grey);
+}
+
+.glam-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.glam-form input {
+  flex: 1 1 12rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+}
+
+.glam-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.6rem;
+  padding: 2rem 0;
+}
+
+.glam-footer-cols h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.glam-footer-cols a,
+.glam-footer-cols span {
+  display: block;
+  margin: 0.3rem 0;
+  color: var(--g-grey);
+  text-decoration: none;
+}
+
+.glam-copy {
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--g-line);
+  font-size: 0.7rem;
+}
+
+/* Wider screens ----------------------------------------------------------- */
+@media (min-width: 820px) {
+  .glam-topbar > span:last-child,
+  .glam-header-side {
+    display: inline-flex;
+  }
+
+  .glam-header-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .glam-header-side {
+    font-size: 0.72rem;
+    color: var(--g-grey);
+  }
+
+  .glam-header-icons {
+    justify-content: flex-end;
+  }
+
+  .glam-nav {
+    justify-content: center;
+  }
+
+  .glam-hero {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+  }
+
+  .glam-hero-copy {
+    padding: 3rem 0 3rem var(--g-edge);
+  }
+
+  .glam-hero-photo {
+    margin: 2rem var(--g-edge) 0 0;
+  }
+
+  .glam-hero-strip {
+    grid-column: 1 / -1;
+  }
+
+  .glam-latest {
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .glam-rail {
+    grid-auto-columns: calc((100% - 3rem) / 4);
+  }
+
+  .glam-reels {
+    grid-auto-columns: calc((100% - 3rem) / 4);
+  }
+
+  .glam-reviews,
+  .glam-notes {
+    grid-auto-columns: calc((100% - 2rem) / 3);
+  }
+
+  .glam-split {
+    grid-template-columns: 1fr 1fr;
+    min-height: 28rem;
+  }
+
+  .glam-split.is-flipped .glam-split-copy {
+    order: -1;
+  }
+
+  .glam-ways {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .glam-way.is-wide {
+    grid-column: 1 / -1;
+    min-height: 20rem;
+  }
+
+  .glam-why-list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .glam-footer-top {
+    grid-template-columns: 1.3fr 1fr;
+  }
+
+  .glam-footer-cols {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Motion: one entrance for the hero, a soft rise for each block as it arrives. ----- */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-capture]) .glam-hero-copy > * {
+    animation: glam-rise 0.9s var(--g-ease) both;
+  }
+
+  html:not([data-capture]) .glam-hero-copy > :nth-child(2) {
+    animation: glam-write 1.4s var(--g-ease) 0.15s both;
+  }
+
+  html:not([data-capture]) .glam-hero-copy > :nth-child(3) {
+    animation: glam-write 1.1s var(--g-ease) 0.7s both;
+  }
+
+  html:not([data-capture]) .glam-hero-copy > :nth-child(4) {
+    animation-delay: 0.9s;
+  }
+
+  html:not([data-capture]) .glam-hero-copy > :nth-child(5) {
+    animation-delay: 1s;
+  }
+
+  html:not([data-capture]) .glam-hero-copy > :nth-child(6) {
+    animation-delay: 1.1s;
+  }
+
+  html:not([data-capture]) .glam-hero-photo {
+    animation: glam-arch 1.4s var(--g-ease) 0.2s both;
+  }
+
+  html:not([data-capture]) .glam-hero-photo img {
+    animation: glam-settle 2.4s var(--g-ease) 0.2s both;
+  }
+
+  html:not([data-capture]) [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.9s var(--g-ease),
+      transform 0.9s var(--g-ease);
+  }
+
+  html:not([data-capture]) [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  html:not([data-capture]) .glam-rail > * {
+    opacity: 0;
+    transform: translateX(30px);
+    transition:
+      opacity 0.7s var(--g-ease),
+      transform 0.7s var(--g-ease);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  html:not([data-capture]) .glam-rail.is-in > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes glam-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes glam-write {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 -10% 0 0);
+  }
+}
+
+@keyframes glam-arch {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.96);
+  }
+}
+
+@keyframes glam-settle {
+  from {
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glam-ribbon-track {
+    animation: none;
+  }
+}
+
+html[data-capture] .glam-ribbon-track {
+  animation: none;
+}
+
+/* The bag and checkout come from the shop sheet; here they take Glam's colours. */
+html[data-template='glam'] .shop-checkout {
+  --bg: #fff;
+  --ink: var(--g-ink);
+  --muted: var(--g-grey);
+  --line: var(--g-line);
+  --card: var(--g-mist);
+  --accent: var(--g-pink);
+  --accent-ink: #fff;
+  font-family: var(--g-sans);
+}
+
+html[data-template='glam'] .shop-checkout .shop-button {
+  background: var(--g-pink);
+  color: #fff;
+}

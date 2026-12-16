@@ -23,7 +23,17 @@ class Draft(BaseModel, extra="allow"):
     slug: str
     niche: Literal["boutique", "hair", "shortlet", "event_centre"]
     template: Literal[
-        "haven", "venue", "classic", "gala", "coast", "folio", "atlas", "regent", "nest", "shop"
+        "haven",
+        "venue",
+        "classic",
+        "gala",
+        "coast",
+        "folio",
+        "atlas",
+        "regent",
+        "nest",
+        "shop",
+        "glam",
     ]
     business: Business
     sourcePhotos: list[str] = Field(min_length=1, max_length=24)  # noqa: N815
