@@ -454,7 +454,7 @@ jobs:
       - name: Check the keys are added
         id: ready
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_PROJECT_ID" ] || \
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FIREBASE_PROJECT_ID" ] \
             || [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
             echo "Firebase or Supabase settings are not added yet; skipping."
             echo "ok=false" >> "$GITHUB_OUTPUT"

@@ -41,6 +41,15 @@ jobs:
       - name: Audit dependencies
         run: pip-audit --skip-editable --progress-spinner off
 
+  workflows:
+    name: Workflow scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every shell step parses
+        run: python3 .github/scripts/check_workflow_scripts.py
+
   site:
     name: Page builder
     runs-on: ubuntu-latest
