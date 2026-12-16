@@ -51,6 +51,10 @@ VOICE_PER_RUN = int(os.environ.get("RENDER_VOICE_PER_RUN", "6"))
 ALL_PAGES = "_all"
 # Shortlets show at /designs/<layout>/, event centres at /designs/<layout>/venue/.
 SHOWCASE_FOLDERS = {"shortlet": "", "event_centre": "venue/"}
+# Shop designs show at /designs/<design>/shop/, always with the approved Denim City sample while
+# it is live, so the dashboard's shop templates never change under you.
+SHOP_DESIGNS = ("glam", "shop")
+SHOP_SHOWCASE = os.environ.get("RENDER_SHOP_SHOWCASE", "the-denimcity-lagos-cvsvt")
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
 # Gallery photos are served from the page's own folder: /d/<slug>/photo-1.webp.
@@ -399,10 +403,40 @@ def showcase_pages(
         for layout in LAYOUTS:
             page = out / "l" / layout / "index.html"
             files[f"/designs/{layout}/{SHOWCASE_FOLDERS[niche]}index.html"] = page.read_bytes()
+    shop = pick_shop_showcase(storage, live)
+    if shop:
+        out = root / "showcase" / "shop"
+        for design in SHOP_DESIGNS:
+            build_page(
+                config.site_cli,
+                {**shop, "template": design},
+                out / design,
+                f"{config.samples_url}/d/{shop['slug']}/",
+                PAGE_MEDIA_BASE,
+            )
+            files[f"/designs/{design}/shop/index.html"] = (out / design / "index.html").read_bytes()
+
     choice = {niche: sample["slug"] for niche, sample in picked.items()}
     if choice != chosen:
         storage.put_json(SHOWCASE_KEY, choice)
     return files
+
+
+def pick_shop_showcase(storage: Storage, live: set[str]) -> dict | None:
+    """The approved shop sample if it is live, otherwise the live shop with the most products."""
+    candidates = [SHOP_SHOWCASE] + sorted(slug for slug in live if slug != SHOP_SHOWCASE)[:40]
+    best: dict | None = None
+    for slug in candidates:
+        if slug not in live:
+            continue
+        sample = storage.get_json_or(f"demos/{slug}.json", None)
+        if not sample or sample.get("niche") not in SHOP_NICHES or not sample.get("products"):
+            continue
+        if slug == SHOP_SHOWCASE:
+            return sample
+        if best is None or len(sample["products"]) > len(best["products"]):
+            best = sample
+    return best
 
 
 def copy_to_github_pages(storage: Storage, config: Config, root: Path, release: Release) -> None:

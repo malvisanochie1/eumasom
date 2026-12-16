@@ -44,7 +44,7 @@
       const item = data.items[index];
       const row = element('li');
       const img = element('img');
-      img.src = photos[index] || '';
+      img.src = item.photo || photos[index] || '';
       img.alt = '';
       const name = element('span', '', item.name);
       name.append(element('small', '', `Qty ${qty}`));
@@ -92,6 +92,97 @@
       add(Number(button.dataset.add));
       button.classList.add('is-added');
     });
+  });
+
+  // Glam: any product photo opens in full, with its price, the next piece and Add to bag.
+  const viewer = document.querySelector('[data-viewer]');
+  if (viewer) {
+    const photo = viewer.querySelector('[data-viewer-photo]');
+    const nameField = viewer.querySelector('[data-viewer-name]');
+    const priceField = viewer.querySelector('[data-viewer-price]');
+    const addButton = viewer.querySelector('[data-viewer-add]');
+    let shown = 0;
+    const show = (index) => {
+      const total = data.items.length;
+      shown = ((index % total) + total) % total;
+      const item = data.items[shown];
+      photo.classList.remove('is-in');
+      photo.src = item.photo || '';
+      photo.alt = item.name;
+      nameField.textContent = item.name;
+      priceField.textContent = money(item.price);
+      addButton.textContent = 'Add to bag';
+      requestAnimationFrame(() => photo.classList.add('is-in'));
+    };
+    document.querySelectorAll('[data-view]').forEach((button) =>
+      button.addEventListener('click', (event) => {
+        // A drag across a rail is for scrolling, not for opening a piece.
+        if (button.closest('.is-dragged')) {
+          event.preventDefault();
+          return;
+        }
+        show(Number(button.dataset.view));
+        viewer.showModal();
+      }),
+    );
+    viewer
+      .querySelectorAll('[data-viewer-step]')
+      .forEach((button) =>
+        button.addEventListener('click', () => show(shown + Number(button.dataset.viewerStep))),
+      );
+    viewer.querySelector('[data-viewer-close]').addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') show(shown + 1);
+      if (event.key === 'ArrowLeft') show(shown - 1);
+    });
+    addButton.addEventListener('click', () => {
+      add(shown);
+      addButton.textContent = 'Added to your bag';
+    });
+    // A swipe on the photo moves to the next or previous piece on phones.
+    let startX = null;
+    photo.addEventListener('pointerdown', (event) => (startX = event.clientX));
+    photo.addEventListener('pointerup', (event) => {
+      if (startX === null) return;
+      const moved = event.clientX - startX;
+      startX = null;
+      if (Math.abs(moved) > 40) show(shown + (moved < 0 ? 1 : -1));
+    });
+  }
+
+  // Glam rails can be dragged with the mouse, like swiping on a phone.
+  document.querySelectorAll('.glam-rail').forEach((rail) => {
+    let down = null;
+    rail.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      down = { x: event.clientX, left: rail.scrollLeft, moved: false };
+      rail.classList.remove('is-dragged');
+    });
+    rail.addEventListener('pointermove', (event) => {
+      if (!down) return;
+      const shift = event.clientX - down.x;
+      if (!down.moved && Math.abs(shift) < 6) return;
+      if (!down.moved) {
+        down.moved = true;
+        rail.classList.add('is-dragging', 'is-dragged');
+        rail.setPointerCapture(event.pointerId);
+      }
+      rail.scrollLeft = down.left - shift;
+    });
+    const release = () => {
+      if (!down) return;
+      const moved = down.moved;
+      down = null;
+      rail.classList.remove('is-dragging');
+      // Lets the click that ends a drag pass without opening a piece, then clears.
+      if (moved) setTimeout(() => rail.classList.remove('is-dragged'), 0);
+    };
+    rail.addEventListener('pointerup', release);
+    rail.addEventListener('pointercancel', release);
+    rail.addEventListener('pointerleave', release);
   });
 
   document.querySelectorAll('[data-cart-open]').forEach((button) =>

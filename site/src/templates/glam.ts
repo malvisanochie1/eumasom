@@ -17,7 +17,19 @@ const arrows = (target: string) =>
 function productCard(item: ShopItem, index: number, view: DemoView, badge: boolean): SafeHtml {
   return html`<article class="glam-product">
     <div class="glam-product-photo">
-      <img src="${item.photo}" alt="" loading="${index < 4 ? 'eager' : view.loading}" />
+      <button
+        class="glam-view"
+        type="button"
+        data-view="${index}"
+        aria-label="See ${item.name} in full"
+      >
+        <img
+          src="${item.photo}"
+          alt=""
+          loading="${index < 4 ? 'eager' : view.loading}"
+          draggable="false"
+        />
+      </button>
       ${badge && index % 2 === 0 ? html`<span class="glam-badge">New in</span>` : ''}
       <button
         class="glam-add"
@@ -64,7 +76,7 @@ export function glamPage(view: DemoView): SafeHtml {
     name,
     seed: demo.slug,
     delivery: DELIVERY_FEE,
-    items: items.map((item) => ({ name: item.name, price: item.price })),
+    items: items.map((item) => ({ name: item.name, price: item.price, photo: item.photo })),
   };
 
   return html`<div class="sample-bar">
@@ -74,9 +86,7 @@ export function glamPage(view: DemoView): SafeHtml {
 
     <div class="glam-topbar">
       <span>${icons.phone} Order on WhatsApp</span>
-      <span class="glam-topbar-offer"
-        >Pay by card or transfer, confirmed instantly. <a href="#products">Shop now</a></span
-      >
+      <span class="glam-topbar-offer">Pay by card or transfer, confirmed instantly.</span>
       <span>English</span>
     </div>
 
@@ -85,17 +95,16 @@ export function glamPage(view: DemoView): SafeHtml {
         <span class="glam-header-side">${demo.business.city} · Delivery nationwide</span>
         <a class="glam-logo" href="#top"><span>${view.initials}</span>${name}</a>
         <div class="glam-header-icons">
-          <span aria-hidden="true">${icons.search}</span>
           <button type="button" data-cart-open data-testid="cart-open" aria-label="Bag">
             ${icons.bag}<span class="glam-count" data-cart-count>0</span>
           </button>
-          <span aria-hidden="true">${icons.user}</span>
         </div>
       </div>
-      <nav class="glam-nav" aria-label="Collections">
-        <a href="#products">New arrivals</a>
-        ${collections.map((collection) => html`<a href="#products">${collection}</a>`)}
+      <nav class="glam-nav" aria-label="Sections">
+        <a href="#products">Shop</a>
+        <a href="#arrivals">New arrivals</a>
         <a href="#ask">Ask us</a>
+        <a href="#pay">Payment</a>
         <a href="#owner">Your view</a>
       </nav>
     </header>
@@ -116,10 +125,10 @@ export function glamPage(view: DemoView): SafeHtml {
         <div class="glam-hero-strip" data-reveal>
           ${items.slice(0, 5).map(
             (item) =>
-              html`<a class="glam-chip" href="#products">
+              html`<button class="glam-chip" type="button" data-view="${items.indexOf(item)}">
                 <img src="${item.photo}" alt="" loading="eager" />
                 <span>${item.name}</span>${icons.arrowUpRight}
-              </a>`,
+              </button>`,
           )}
         </div>
       </section>
@@ -138,7 +147,7 @@ export function glamPage(view: DemoView): SafeHtml {
           <div class="glam-latest-copy">
             <h3>${at(1).name}</h3>
             <p>${demo.copy.about}</p>
-            <a class="glam-button" href="#products">Shop the drop</a>
+            <a class="glam-button" href="#arrivals">See new arrivals</a>
           </div>
         </div>
       </section>
@@ -150,10 +159,9 @@ export function glamPage(view: DemoView): SafeHtml {
           `Every piece with its price. Add to your bag and pay securely, confirmed at once.`,
           true,
         )}
-        <div class="glam-tabs" data-reveal>
-          <span class="is-on">Best sellers</span><span>New arrivals</span>
-          <a href="#products">See all products</a>
-        </div>
+        <p class="glam-hint" data-reveal>
+          Drag or swipe to see every piece. Tap one to see it in full.
+        </p>
         <div class="glam-rail-wrap">
           <div class="glam-rail" id="rail-products">
             ${items.map((item, index) => productCard(item, index, view, true))}
@@ -162,9 +170,16 @@ export function glamPage(view: DemoView): SafeHtml {
         </div>
       </section>
 
-      <section class="glam-split glam-arrivals" aria-labelledby="arrivals-title">
+      <section class="glam-split glam-arrivals" id="arrivals" aria-labelledby="arrivals-title">
         <div class="glam-split-photo">
-          <img src="${at(3).photo}" alt="" loading="${view.loading}" />
+          <button
+            class="glam-view"
+            type="button"
+            data-view="${items.indexOf(at(3))}"
+            aria-label="See ${at(3).name} in full"
+          >
+            <img src="${at(3).photo}" alt="" loading="${view.loading}" />
+          </button>
           <span class="glam-photo-tag">${at(3).name}<strong>${price(at(3))}</strong></span>
         </div>
         <div class="glam-split-copy glam-arrivals-copy" data-reveal>
@@ -197,11 +212,11 @@ export function glamPage(view: DemoView): SafeHtml {
           <div class="glam-mini-row">
             ${items.slice(4, 8).map(
               (item) =>
-                html`<a href="#products" class="glam-mini">
+                html`<button type="button" class="glam-mini" data-view="${items.indexOf(item)}">
                   <img src="${item.photo}" alt="" loading="${view.loading}" />
                   <span>${item.name}</span>
                   <strong>${price(item)}</strong>
-                </a>`,
+                </button>`,
             )}
           </div>
           <div class="glam-actions">
@@ -218,7 +233,6 @@ export function glamPage(view: DemoView): SafeHtml {
             Your assistant replies on WhatsApp and Instagram from your own catalogue, day and night:
             prices, ${hair ? 'lengths' : 'sizes'}, delivery and a link to pay.
           </p>
-          <a class="glam-link" href="#products">View details</a>
         </div>
         <div class="glam-split-photo glam-chat-holder">
           <div class="glam-chat" data-chat data-testid="chat-demo" aria-label="Example chat">
@@ -271,7 +285,6 @@ export function glamPage(view: DemoView): SafeHtml {
             Every order, payment and item in stock in one place. Snap a new piece, add its price,
             and it is in your shop in seconds.
           </p>
-          <a class="glam-link" href="#owner">View details</a>
         </div>
       </section>
 
@@ -282,10 +295,14 @@ export function glamPage(view: DemoView): SafeHtml {
             ${[...items.slice(4), ...items.slice(0, 4)].slice(0, 8).map(
               (item, index) =>
                 html`<figure class="glam-reel">
-                  <img src="${item.photo}" alt="" loading="${view.loading}" />
-                  <a class="glam-pill${index === 0 ? ' is-on' : ''}" href="#products"
-                    >View details</a
+                  <img src="${item.photo}" alt="" loading="${view.loading}" draggable="false" />
+                  <button
+                    class="glam-pill${index === 0 ? ' is-on' : ''}"
+                    type="button"
+                    data-view="${items.indexOf(item)}"
                   >
+                    See it in full
+                  </button>
                 </figure>`,
             )}
           </div>
@@ -315,7 +332,9 @@ export function glamPage(view: DemoView): SafeHtml {
                 html`<article class="glam-review" data-reveal>
                   <img src="${at(index).photo}" alt="" loading="${view.loading}" />
                   <h3>${at(index).name}</h3>
-                  <a href="#products">View product ${icons.arrow}</a>
+                  <button type="button" data-view="${items.indexOf(at(index))}">
+                    View product ${icons.arrow}
+                  </button>
                   <blockquote>"${quote}"</blockquote>
                   <p><span>${person!.slice(0, 1)}</span>${person}<small>Example customer</small></p>
                 </article>`,
@@ -332,15 +351,17 @@ export function glamPage(view: DemoView): SafeHtml {
           'Order online, on WhatsApp or Instagram. Delivered to your door, wherever you are.',
         )}
         <div class="glam-ways">
-          ${[
-            ['Order online', at(5)],
-            ['Order on WhatsApp', at(6)],
-            ['Delivery nationwide', at(7)],
-          ].map(
-            ([label, item], index) =>
-              html`<a class="glam-way${index === 0 ? ' is-wide' : ''}" href="#products" data-reveal>
-                <img src="${(item as ShopItem).photo}" alt="" loading="${view.loading}" />
-                <span>${label as string}<small>View more</small></span>
+          ${(
+            [
+              ['Order online', 'Shop every piece', '#products', at(5)],
+              ['Order on WhatsApp', 'Ask us anything', '#ask', at(6)],
+              ['Delivery nationwide', 'How paying works', '#pay', at(7)],
+            ] as const
+          ).map(
+            ([label, more, target, item], index) =>
+              html`<a class="glam-way${index === 0 ? ' is-wide' : ''}" href="${target}" data-reveal>
+                <img src="${item.photo}" alt="" loading="${view.loading}" />
+                <span>${label}<small>${more}</small></span>
               </a>`,
           )}
         </div>
@@ -359,12 +380,12 @@ export function glamPage(view: DemoView): SafeHtml {
         </div>
       </section>
 
-      <section class="glam-split glam-care">
+      <section class="glam-split glam-care" id="pay" aria-labelledby="pay-care-title">
         <div class="glam-split-photo">
           <img src="${at(8).photo}" alt="" loading="${view.loading}" />
         </div>
         <div class="glam-split-copy" data-reveal>
-          <h2>Paid means paid</h2>
+          <h2 id="pay-care-title">Paid means paid</h2>
           <p>
             Customers pay at checkout with Verve, Visa, Mastercard or a bank transfer. Payment is
             confirmed by the bank itself, never a screenshot, so no more fake alerts.
@@ -372,7 +393,6 @@ export function glamPage(view: DemoView): SafeHtml {
           <p class="glam-marks">
             <span>Verve</span><span>Visa</span><span>Mastercard</span><span>Transfer</span>
           </p>
-          <a class="glam-link" href="#products">View details</a>
         </div>
       </section>
 
@@ -389,9 +409,6 @@ export function glamPage(view: DemoView): SafeHtml {
             [icons.shield, 'No fake alerts'],
           ].map(([icon, label]) => html`<li>${icon}<span>${label as string}</span></li>`)}
         </ul>
-        <p class="glam-centre">
-          <a class="glam-link" href="#products">See our shop ${icons.arrow}</a>
-        </p>
       </section>
 
       <section class="glam-section" aria-labelledby="pay-title">
@@ -418,11 +435,20 @@ export function glamPage(view: DemoView): SafeHtml {
                     <h3>${item.name}</h3>
                     <time>${['This week', 'Last week', 'This month', 'This month'][index]}</time>
                   </div>
-                  <img src="${item.photo}" alt="" loading="${view.loading}" />
+                  <button
+                    class="glam-view"
+                    type="button"
+                    data-view="${items.indexOf(item)}"
+                    aria-label="See ${item.name} in full"
+                  >
+                    <img src="${item.photo}" alt="" loading="${view.loading}" draggable="false" />
+                  </button>
                   <p>
                     ${index % 2 === 0 ? `Just in at ${name}, from ${price(item)}. Order before it sells out.` : `A customer favourite, back in stock. Tap to add it to your bag.`}
                   </p>
-                  <a href="#products">Shop now ${icons.arrow}</a>
+                  <button type="button" data-add="${items.indexOf(item)}">
+                    Add to bag ${icons.arrow}
+                  </button>
                 </article>`,
             )}
           </div>
@@ -458,15 +484,15 @@ export function glamPage(view: DemoView): SafeHtml {
       <div class="glam-footer-cols">
         <div>
           <h3>Shop</h3>
-          ${collections.map((collection) => html`<a href="#products">${collection}</a>`)}
+          <a href="#products">All products</a><a href="#arrivals">New arrivals</a>
         </div>
         <div>
           <h3>Help</h3>
-          <a href="#ask">Ask us</a><a href="#products">Delivery</a><a href="#products">Payment</a>
+          <a href="#ask">Ask us</a><a href="#pay">Delivery and payment</a>
         </div>
         <div>
           <h3>${name}</h3>
-          <a href="#top">About</a><a href="#owner">For the owner</a>
+          <a href="#owner">For the owner</a>
         </div>
         <div>
           <h3>Pay with</h3>
@@ -475,6 +501,35 @@ export function glamPage(view: DemoView): SafeHtml {
       </div>
       <p class="glam-copy">© ${new Date().getFullYear()} ${name}. Sample shop by Eumasom.</p>
     </footer>
+
+    <dialog class="glam-viewer" data-viewer aria-label="Product photo">
+      <button class="glam-viewer-close" type="button" data-viewer-close aria-label="Close">
+        ${icons.close}
+      </button>
+      <button
+        class="glam-viewer-step is-prev"
+        type="button"
+        data-viewer-step="-1"
+        aria-label="Previous piece"
+      >
+        ${icons.chevronLeft}
+      </button>
+      <figure>
+        <img src="" alt="" data-viewer-photo />
+        <figcaption>
+          <span><strong data-viewer-name></strong><em data-viewer-price></em></span>
+          <button class="glam-button" type="button" data-viewer-add>Add to bag</button>
+        </figcaption>
+      </figure>
+      <button
+        class="glam-viewer-step is-next"
+        type="button"
+        data-viewer-step="1"
+        aria-label="Next piece"
+      >
+        ${icons.chevronRight}
+      </button>
+    </dialog>
 
     ${checkoutDialog()}
     <script type="application/json" id="shop-data">
