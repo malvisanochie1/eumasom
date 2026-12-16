@@ -38,6 +38,7 @@ class Draft(BaseModel, extra="allow"):
     business: Business
     sourcePhotos: list[str] = Field(min_length=1, max_length=24)  # noqa: N815
     photoKinds: list[str] | None = None  # noqa: N815
+    photoText: list[bool] | None = None  # noqa: N815
 
     @field_validator("slug")
     @classmethod

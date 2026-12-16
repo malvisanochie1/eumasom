@@ -112,7 +112,9 @@ def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[d
     if len(images) < MIN_PHOTOS:
         raise PhotoRejectedError("not enough usable photos")
     if job.draft.niche in SHOP_NICHES:
-        return shop_photos(storage, job.slug, images, kept, media_dir)
+        text = job.draft.photoText or []
+        clean = [index < len(text) and not text[index] for index in kept]
+        return shop_photos(storage, job.slug, images, kept, media_dir, clean)
 
     def hero_rank(entry: tuple[object, str | None]) -> tuple[int, float]:
         kind = entry[1]
@@ -159,12 +161,17 @@ def shop_photos(
     images: list[tuple[object, str | None]],
     kept: list[int],
     media_dir: Path,
+    clean: list[bool] | None = None,
 ) -> tuple[dict, dict, bytes]:
-    """A shop's photos stay in posting order, so photo N is product N; the hero is the best
-    photo of the item being worn, which sells it better than the item on its own."""
+    """A shop's photos stay in posting order, so photo N is product N. The hero is the
+    sharpest clean photo, with no price or writing laid over it, preferring the item being
+    worn; only when every photo carries writing does one of those lead."""
     media_dir.mkdir(parents=True, exist_ok=True)
-    worn = [entry for entry in images if entry[1] == "worn"]
-    hero_source = max(worn or images, key=lambda entry: quality_score(entry[0]))[0]
+    flags = clean or []
+    unmarked = [entry for index, entry in enumerate(images) if index < len(flags) and flags[index]]
+    pool = unmarked or images
+    worn = [entry for entry in pool if entry[1] == "worn"]
+    hero_source = max(worn or pool, key=lambda entry: quality_score(entry[0]))[0]
     hero = enhance(hero_source, HERO_WIDTH)
     hero_bytes = encode_webp(hero, 82)
     (media_dir / "hero.webp").write_bytes(hero_bytes)
