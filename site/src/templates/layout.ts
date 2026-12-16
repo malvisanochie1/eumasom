@@ -1,3 +1,4 @@
+import { asset } from '../lib/assets';
 import { html, type SafeHtml } from '../lib/html';
 
 export interface LayoutOptions {
@@ -58,8 +59,6 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   glam: 'glam.css',
 };
 
-export const ASSET_VERSION = '12';
-
 export function layout(options: LayoutOptions): SafeHtml {
   // Classic is the original venue design, so it shares those styles.
   const templateAttr =
@@ -94,29 +93,21 @@ export function layout(options: LayoutOptions): SafeHtml {
                 <meta name="twitter:card" content="summary_large_image" />`
             : ''
         }
-        <link rel="icon" href="/assets/favicon.svg?v=${ASSET_VERSION}" type="image/svg+xml" />
-        <link
-          rel="icon"
-          href="/assets/favicon-32.png?v=${ASSET_VERSION}"
-          sizes="32x32"
-          type="image/png"
-        />
+        <link rel="icon" href="${asset('favicon.svg')}" type="image/svg+xml" />
+        <link rel="icon" href="${asset('favicon-32.png')}" sizes="32x32" type="image/png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet" href="${FONTS[options.template]}" />
-        <link rel="stylesheet" href="/assets/demo.css?v=${ASSET_VERSION}" />
+        <link rel="stylesheet" href="${asset('demo.css')}" />
         ${
           TEMPLATE_CSS[options.template]
-            ? html`<link
-                rel="stylesheet"
-                href="/assets/${TEMPLATE_CSS[options.template]!}?v=${ASSET_VERSION}"
-              />`
+            ? html`<link rel="stylesheet" href="${asset(TEMPLATE_CSS[options.template]!)}" />`
             : ''
         }
-        ${options.template === 'glam' ? html`<link rel="stylesheet" href="/assets/shop.css?v=${ASSET_VERSION}" />` : ''}
+        ${options.template === 'glam' ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
         ${options.themeStylesheet && options.template !== 'glam' ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
-        <script src="/assets/demo.js?v=${ASSET_VERSION}" defer></script>
-        ${options.template === 'shop' || options.template === 'glam' ? html`<script src="/assets/shop.js?v=${ASSET_VERSION}" defer></script>` : ''}
+        <script src="${asset('demo.js')}" defer></script>
+        ${options.template === 'shop' || options.template === 'glam' ? html`<script src="${asset('shop.js')}" defer></script>` : ''}
       </head>
       <body>
         ${options.body}

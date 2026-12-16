@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { html, jsonForScript } from './lib/html';
@@ -120,6 +123,23 @@ describe('shop samples', () => {
     expect(page).not.toContain('<i>skirt</i>');
     expect(page).toContain('data-testid="chat-demo"');
     expect(page).toContain('data-testid="owner-view"');
+  });
+
+  it('tags every asset with a fingerprint of its current contents, so no old copy is served', () => {
+    const fingerprint = (name: string) =>
+      createHash('sha256')
+        .update(readFileSync(new URL(`../public/assets/${name}`, import.meta.url)))
+        .digest('hex')
+        .slice(0, 10);
+    for (const page of [
+      renderSample({ ...shop, template: 'glam' }, options)['index.html'],
+      renderSample(shop, options)['index.html'],
+      renderSample(sample, options)['index.html'],
+    ]) {
+      const links = [...page.matchAll(/\/assets\/([\w.-]+)\?v=([\w]+)/g)];
+      expect(links.length).toBeGreaterThan(3);
+      for (const [, name, version] of links) expect(version).toBe(fingerprint(name!));
+    }
   });
 
   it('uses Glam by default for shops, with the same hooks for the film and no theme sheet', () => {
