@@ -196,7 +196,8 @@
   const data = JSON.parse(dataElement.textContent || '{}');
   const isCapture = document.documentElement.hasAttribute('data-capture');
   const naira = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
-  const money = (amount) => `₦${naira.format(Math.round(amount))}`;
+  const money = (amount) =>
+    data.currency === 'USD' ? `$${amount.toFixed(2)}` : `₦${naira.format(Math.round(amount))}`;
   const photos = [...document.querySelectorAll('.shop-card-photo img')].map(
     (img) => img.currentSrc || img.src,
   );

@@ -3,7 +3,15 @@ import { formatNaira } from '../sample';
 import { CATALOG_HASH, catalogPage, photoViewer } from './catalog';
 import { icons } from './icons';
 import { NIGERIA_PINS } from './nigeria-pins';
-import { chatScript, checkoutDialog, DELIVERY_FEE, price, shopItems, type ShopItem } from './shop';
+import {
+  chatScript,
+  checkoutDialog,
+  DELIVERY_FEE,
+  price,
+  shopItems,
+  type ShopItem,
+  type Store,
+} from './shop';
 import type { DemoView } from './view';
 
 /**
@@ -105,6 +113,8 @@ export interface BiteContent {
     items: ShopItem[];
     sampleNote: SafeHtml;
   };
+  /** The bag, product page and checkout on the reference copy; a business's page uses its shop. */
+  store?: Store;
   loading: 'lazy' | 'eager';
 }
 
@@ -146,7 +156,8 @@ const detailIcon: Record<DetailIcon, SafeHtml> = {
 
 export function biteMarkup(content: BiteContent): SafeHtml {
   const { art, loading: lazy, shop } = content;
-  const order = shop
+  const store = content.store ?? (shop && { name: shop.name, items: shop.items });
+  const order = store
     ? html`href="${CATALOG_HASH}" data-catalog-open`
     : html`href="${content.order.href}"`;
   return html`${shop ? html`<div class="sample-bar">${shop.sampleNote}</div>` : ''}
@@ -164,7 +175,7 @@ export function biteMarkup(content: BiteContent): SafeHtml {
               >${content.order.label}<span class="bt-bag">${marks.bag}</span></a
             >
             ${
-              shop
+              store
                 ? html`<button
                     class="bt-cart"
                     type="button"
@@ -260,6 +271,15 @@ export function biteMarkup(content: BiteContent): SafeHtml {
                 </article>`,
             )}
           </div>
+          ${
+            store
+              ? html`<p class="bt-all">
+                  <a class="bt-button" href="${CATALOG_HASH}" data-catalog-open
+                    >See all products${arrow}</a
+                  >
+                </p>`
+              : ''
+          }
         </section>
 
         ${
@@ -507,14 +527,16 @@ export function biteMarkup(content: BiteContent): SafeHtml {
       </footer>
     </div>
     ${
-      shop
-        ? html`${photoViewer()} ${catalogPage(shop.name, shop.items)} ${checkoutDialog()}
+      store
+        ? html`${photoViewer()} ${catalogPage(store.name, store.items, store.currency)}
+            ${checkoutDialog()}
             <script type="application/json" id="shop-data">
               ${jsonForScript({
-                name: shop.name,
-                seed: shop.name,
-                delivery: DELIVERY_FEE,
-                items: shop.items,
+                name: store.name,
+                seed: store.name,
+                delivery: store.delivery ?? DELIVERY_FEE,
+                currency: store.currency ?? 'NGN',
+                items: store.items,
               })}
             </script>`
         : ''
@@ -588,6 +610,12 @@ function ownerPanel(
 export function biteReference(): SafeHtml {
   const art = '/designs/bite/art/';
   const photo = (name: string) => `/designs/bite/reference/${name}.jpg`;
+  const dish = (name: string, cost: number, image: string): ShopItem => ({
+    name,
+    price: cost,
+    example: false,
+    photo: photo(image),
+  });
   return biteMarkup({
     name: 'HotBite',
     menu: [
@@ -620,26 +648,31 @@ export function biteReference(): SafeHtml {
           name: 'Desserts & Beverages',
           text: 'Sweet treats and cool drinks to round off every meal.',
           photo: photo('s3'),
+          item: 0,
         },
         {
           name: 'Signature Dishes',
           text: 'Must-try specialties crafted with authentic flavors and premium ingredients.',
           photo: photo('p1'),
+          item: 1,
         },
         {
           name: 'Grill & Kebabs',
           text: 'Juicy, flame-grilled perfection cooked to bring out rich flavors.',
           photo: photo('p2'),
+          item: 2,
         },
         {
           name: 'Wraps & Sandwiches',
           text: 'Quick, tasty, and packed with fresh ingredients for ultimate satisfaction',
           photo: photo('p3'),
+          item: 3,
         },
         {
           name: 'Sides & Extras',
           text: 'The perfect partners for every plate, from fries to fresh salads.',
           photo: photo('s5'),
+          item: 4,
         },
       ],
     },
@@ -771,6 +804,16 @@ export function biteReference(): SafeHtml {
       legal: ['Privacy Policy', 'Terms & Conditions'],
     },
     art,
+    store: {
+      name: 'HotBite',
+      items: [
+        dish('Desserts & Beverages', 3_500, 's3'),
+        dish('Signature Dishes', 9_500, 'p1'),
+        dish('Grill & Kebabs', 7_500, 'p2'),
+        dish('Wraps & Sandwiches', 4_500, 'p3'),
+        dish('Sides & Extras', 2_500, 's5'),
+      ],
+    },
     loading: 'lazy',
   });
 }

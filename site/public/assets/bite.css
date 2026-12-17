@@ -374,6 +374,13 @@ html[data-template='bite'] body {
 }
 
 /* Whole cards on a phone: one and a bit would cut a card, so exactly one fills the row. */
+/* On phones and tablets, where the header keeps only the logo, the product page opens from here. */
+.bt-all {
+  display: flex;
+  justify-content: center;
+  margin: 1.6rem 0 0;
+}
+
 .bt-cards {
   display: grid;
   grid-auto-columns: 100%;
@@ -1691,6 +1698,10 @@ html[data-template='bite'] body {
 
   .bt-products {
     padding: 0.4rem 0 5.85rem;
+  }
+
+  .bt-all {
+    display: none;
   }
 
   .bt-products .bt-intro {

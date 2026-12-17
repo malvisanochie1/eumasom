@@ -1,6 +1,6 @@
 import { html, type SafeHtml } from '../lib/html';
 import { icons } from './icons';
-import { price, type ShopItem } from './shop';
+import { price, type Currency, type ShopItem } from './shop';
 
 /** The address of the product page; a link to it opens the page straight away. */
 export const CATALOG_HASH = '#all-products';
@@ -16,7 +16,7 @@ export const catalogLink = (label: string, className = '') =>
  * plus button on every card that puts the piece in the bag. It opens over the shop, so the bag,
  * the full-size viewer and checkout all carry on working from it.
  */
-export function catalogPage(name: string, items: ShopItem[]): SafeHtml {
+export function catalogPage(name: string, items: ShopItem[], currency: Currency = 'NGN'): SafeHtml {
   const pieces = items.length === 1 ? '1 piece' : `${items.length} pieces`;
   return html`<dialog
     class="catalog"
@@ -75,7 +75,7 @@ export function catalogPage(name: string, items: ShopItem[]): SafeHtml {
                 </button>
               </div>
               <h3>${item.name}</h3>
-              <p>${price(item)}</p>
+              <p>${price(item, currency)}</p>
             </li>`,
         )}
       </ul>

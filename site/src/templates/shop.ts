@@ -44,7 +44,22 @@ function sampleNote(view: DemoView, items: ShopItem[]): SafeHtml {
   </div>`;
 }
 
-export const price = (item: ShopItem) => `${formatNaira(item.price)}${item.example ? '*' : ''}`;
+/** Naira for every business; a design's reference copy keeps the currency it was drawn in. */
+export type Currency = 'NGN' | 'USD';
+
+export const money = (amount: number, currency: Currency = 'NGN') =>
+  currency === 'USD' ? `$${amount.toFixed(2)}` : formatNaira(amount);
+
+export const price = (item: ShopItem, currency: Currency = 'NGN') =>
+  `${money(item.price, currency)}${item.example ? '*' : ''}`;
+
+/** The bag, product page and checkout, without the rest of a business's sample. */
+export interface Store {
+  name: string;
+  items: ShopItem[];
+  currency?: Currency;
+  delivery?: number;
+}
 
 export function chatScript(
   view: DemoView,

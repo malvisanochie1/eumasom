@@ -233,6 +233,10 @@ describe('Bite, the restaurant design', () => {
     expect(page).toContain('/bite.css?v=');
     expect(page).toContain('HotBite');
     expect(page).toContain('Join Our Team!');
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-catalog-open');
+    expect(page).toContain('data-add="4"');
+    expect(page).toContain('"currency":"NGN"');
     for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
       expect(page).toContain(`id="${target}"`);
   });
@@ -289,6 +293,10 @@ describe('Feast, the food delivery design', () => {
     expect(page).toContain('data-template="feast"');
     expect(page).toContain('/feast.css?v=');
     expect(page).toContain('Foodly');
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-add="11"');
+    expect(page).toContain('<p>$8.99</p>');
+    expect(page).toContain('"currency":"USD"');
     for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
       expect(page).toContain(`id="${target}"`);
   });

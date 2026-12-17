@@ -2,7 +2,15 @@ import { html, jsonForScript, SafeHtml } from '../lib/html';
 import { formatNaira } from '../sample';
 import { CATALOG_HASH, catalogPage, photoViewer } from './catalog';
 import { icons } from './icons';
-import { chatScript, checkoutDialog, DELIVERY_FEE, price, shopItems, type ShopItem } from './shop';
+import {
+  chatScript,
+  checkoutDialog,
+  DELIVERY_FEE,
+  price,
+  shopItems,
+  type ShopItem,
+  type Store,
+} from './shop';
 import type { DemoView } from './view';
 
 /**
@@ -94,6 +102,8 @@ export interface FeastContent {
     items: ShopItem[];
     sampleNote: SafeHtml;
   };
+  /** The bag, product page and checkout on the reference copy; a business's page uses its shop. */
+  store?: Store;
   loading: 'lazy' | 'eager';
 }
 
@@ -169,8 +179,9 @@ function productRow(row: Row, lazy: string, seeAll: SafeHtml) {
 
 export function feastMarkup(content: FeastContent): SafeHtml {
   const { loading: lazy, shop, art } = content;
-  const order = shop ? html`href="${CATALOG_HASH}" data-catalog-open` : html`href="#arrivals"`;
-  const seeAll = shop ? html`href="${CATALOG_HASH}" data-catalog-open` : html`href="#arrivals"`;
+  const store = content.store ?? (shop && { name: shop.name, items: shop.items });
+  const order = store ? html`href="${CATALOG_HASH}" data-catalog-open` : html`href="#arrivals"`;
+  const seeAll = order;
   return html`${shop ? html`<div class="sample-bar">${shop.sampleNote}</div>` : ''}
     <div class="fs-page">
       <header class="fs-head">
@@ -192,11 +203,11 @@ export function feastMarkup(content: FeastContent): SafeHtml {
             <button
               class="fs-tool"
               type="button"
-              ${shop ? html`data-cart-open data-testid="cart-open"` : ''}
+              ${store ? html`data-cart-open data-testid="cart-open"` : ''}
               aria-label="Bag"
             >
-              ${icons.bag}<span class="fs-count" ${shop ? html`data-cart-count` : ''}
-                >${shop ? '0' : '2'}</span
+              ${icons.bag}<span class="fs-count" ${store ? html`data-cart-count` : ''}
+                >${store ? '0' : '2'}</span
               >
             </button>
             <a class="fs-button fs-order" ${order}>Order Now</a>
@@ -379,14 +390,16 @@ export function feastMarkup(content: FeastContent): SafeHtml {
       </footer>
     </div>
     ${
-      shop
-        ? html`${photoViewer()} ${catalogPage(shop.name, shop.items)} ${checkoutDialog()}
+      store
+        ? html`${photoViewer()} ${catalogPage(store.name, store.items, store.currency)}
+            ${checkoutDialog()}
             <script type="application/json" id="shop-data">
               ${jsonForScript({
-                name: shop.name,
-                seed: shop.name,
-                delivery: DELIVERY_FEE,
-                items: shop.items,
+                name: store.name,
+                seed: store.name,
+                delivery: store.delivery ?? DELIVERY_FEE,
+                currency: store.currency ?? 'NGN',
+                items: store.items,
               })}
             </script>`
         : ''
@@ -447,14 +460,19 @@ export function feastReference(): SafeHtml {
     count: string,
     time: string,
     badge?: string,
-  ): FeastProduct => ({
-    name,
-    text,
-    price: cost,
-    photo: photo(image),
-    badge,
-    rating: { score, count, time },
-  });
+  ): FeastProduct => {
+    items.push({ name, price: Number(cost.slice(1)), example: false, photo: photo(image) });
+    return {
+      name,
+      text,
+      price: cost,
+      photo: photo(image),
+      badge,
+      rating: { score, count, time },
+      item: items.length - 1,
+    };
+  };
+  const items: ShopItem[] = [];
   return feastMarkup({
     name: 'Foodly',
     logoNote: 'KITCHEN',
@@ -680,6 +698,7 @@ export function feastReference(): SafeHtml {
     },
     footer: { line: '© Foodly Kitchen. Cravings, delivered fast.' },
     art: '/designs/feast/art/',
+    store: { name: 'Foodly', items, currency: 'USD', delivery: 2.99 },
     loading: 'lazy',
   });
 }
