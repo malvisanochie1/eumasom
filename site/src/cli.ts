@@ -50,6 +50,9 @@ function main(argv: string[]): void {
     cpSync(new URL('../public/assets', import.meta.url), join(values.out, 'assets'), {
       recursive: true,
     });
+    cpSync(new URL('../public/designs', import.meta.url), join(values.out, 'designs'), {
+      recursive: true,
+    });
     return;
   }
 

@@ -47,7 +47,7 @@ const FONTS: Record<LayoutOptions['template'], string> = {
     'https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Hanken+Grotesk:wght@400;500;700&display=swap',
   shop: 'https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter+Tight:wght@400;500;600&display=swap',
   glam: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&family=Poppins:wght@400;500;600&display=swap',
-  glow: 'https://fonts.googleapis.com/css2?family=Marcellus&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap',
+  glow: 'https://fonts.googleapis.com/css2?family=Fondamento&family=Lora&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap',
 };
 
 /** The new templates each add their own stylesheet on top of the shared one. */

@@ -8,7 +8,7 @@ import { nestPage } from './templates/nest';
 import { regentPage } from './templates/regent';
 import { galaPage } from './templates/gala';
 import { glamPage } from './templates/glam';
-import { glowPage } from './templates/glow';
+import { glowPage, glowReference } from './templates/glow';
 import { shopPage } from './templates/shop';
 import { layout } from './templates/layout';
 import { notFoundPage, studioPage } from './templates/studio';
@@ -148,6 +148,13 @@ export function renderStaticPages(): Record<string, string> {
       body: notFoundPage(),
     }).value,
     'robots.txt': 'User-agent: *\nDisallow: /d/\nDisallow: /designs/\n',
+    // The design Glow was built from, with its own words and photos, to check the template by.
+    'designs/glow/reference/index.html': layout({
+      title: 'Glow · design reference',
+      description: 'The reference design for the Glow shop template.',
+      template: 'glow',
+      body: glowReference(),
+    }).value,
     // Every colour theme as its own sheet, so a preview can switch colours instantly.
     ...Object.fromEntries(
       THEMES.map((theme) => [`designs/themes/${theme.id}.css`, themeCss(theme)]),
