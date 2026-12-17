@@ -85,7 +85,7 @@
    */
   const main = document.querySelector('main');
   // Glam has its own motion and look, so the shared life layer stays off there.
-  const ownMotion = document.documentElement.dataset.template === 'glam';
+  const ownMotion = ['glam', 'glow'].includes(document.documentElement.dataset.template);
   if (main && !isCapture && !ownMotion) {
     const svg = (markup) => {
       const holder = document.createElement('span');

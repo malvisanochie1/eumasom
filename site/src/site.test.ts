@@ -153,6 +153,21 @@ describe('shop samples', () => {
     expect(page).not.toContain('<i>skirt</i>');
     expect(page).toContain('Example reviews');
   });
+
+  it('renders Glow when picked, with every film hook, the photo viewer and no theme sheet', () => {
+    const page = renderSample({ ...shop, template: 'glow' }, options)['index.html'];
+    expect(page).toContain('data-template="glow"');
+    expect(page).toContain('/glow.css?v=');
+    expect(page).toContain('/shop.css?v=');
+    for (const hook of ['add-0', 'add-1', 'cart-open', 'chat-demo', 'owner-view', 'checkout-next'])
+      expect(page).toContain(`data-testid="${hook}"`);
+    expect(page).toContain('data-viewer');
+    expect(page).not.toContain('data-theme-sheet');
+    expect(page).not.toContain('<i>skirt</i>');
+    // Every in-page link goes to a section that exists.
+    for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
+      expect(page).toContain(`id="${target}"`);
+  });
 });
 
 describe('static pages', () => {

@@ -8,12 +8,14 @@ import { nestPage } from './templates/nest';
 import { regentPage } from './templates/regent';
 import { galaPage } from './templates/gala';
 import { glamPage } from './templates/glam';
+import { glowPage } from './templates/glow';
 import { shopPage } from './templates/shop';
 import { layout } from './templates/layout';
 import { notFoundPage, studioPage } from './templates/studio';
 import { buildView, type DemoView, type ViewOptions } from './templates/view';
 
-type PageTemplate = 'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest' | 'shop' | 'glam';
+type PageTemplate =
+  'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest' | 'shop' | 'glam' | 'glow';
 
 const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent', 'nest'];
 
@@ -23,8 +25,9 @@ const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent'
  */
 export function templateFor(demo: DemoPayload): PageTemplate {
   // Shops have designs of their own; the booking layouts don't fit what they sell. Glam is
-  // the default, and the first Shop design stays available.
+  // the default; Shop and Glow can be picked.
   if (demo.template === 'shop') return 'shop';
+  if (demo.template === 'glow') return 'glow';
   if (demo.template === 'glam' || demo.niche === 'boutique' || demo.niche === 'hair') return 'glam';
   if (PICKED.includes(demo.template)) return demo.template as PageTemplate;
   return demo.niche === 'event_centre' ? 'classic' : 'nest';
@@ -39,6 +42,7 @@ const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
   folio: folioPage,
   shop: shopPage,
   glam: glamPage,
+  glow: glowPage,
 };
 
 export interface SampleFiles {
@@ -101,7 +105,7 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
  * preview. Every address in them is absolute, so a copy also works as a /designs/ showcase.
  */
 export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<string, string> {
-  if (['shop', 'glam'].includes(templateFor(demo))) return {};
+  if (['shop', 'glam', 'glow'].includes(templateFor(demo))) return {};
   const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
   const view = buildView(demo, { ...options, heroBase: base });
   const files: Record<string, string> = {};

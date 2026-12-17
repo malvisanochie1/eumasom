@@ -153,6 +153,17 @@
     });
   }
 
+  // "View all" opens the rest of a product grid, and closes it again.
+  document.querySelectorAll('[data-more]').forEach((button) => {
+    const label = button.textContent.trim();
+    button.addEventListener('click', () => {
+      const grid = document.getElementById(button.dataset.more);
+      const open = grid.classList.toggle('is-all');
+      button.textContent = open ? 'Show fewer' : label;
+      button.setAttribute('aria-expanded', String(open));
+    });
+  });
+
   // Glam rails can be dragged with the mouse, like swiping on a phone.
   document.querySelectorAll('.glam-rail').forEach((rail) => {
     let down = null;

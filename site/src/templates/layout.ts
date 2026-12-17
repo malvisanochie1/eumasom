@@ -15,7 +15,8 @@ export interface LayoutOptions {
     | 'regent'
     | 'nest'
     | 'shop'
-    | 'glam';
+    | 'glam'
+    | 'glow';
   /** Absolute URL of the link-preview image. */
   previewImage?: string;
   canonicalUrl?: string;
@@ -46,6 +47,7 @@ const FONTS: Record<LayoutOptions['template'], string> = {
     'https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Hanken+Grotesk:wght@400;500;700&display=swap',
   shop: 'https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter+Tight:wght@400;500;600&display=swap',
   glam: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&family=Poppins:wght@400;500;600&display=swap',
+  glow: 'https://fonts.googleapis.com/css2?family=Prata&family=Jost:wght@400;500;600&display=swap',
 };
 
 /** The new templates each add their own stylesheet on top of the shared one. */
@@ -57,6 +59,7 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   nest: 'nest.css',
   shop: 'shop.css',
   glam: 'glam.css',
+  glow: 'glow.css',
 };
 
 export function layout(options: LayoutOptions): SafeHtml {
@@ -99,15 +102,16 @@ export function layout(options: LayoutOptions): SafeHtml {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet" href="${FONTS[options.template]}" />
         <link rel="stylesheet" href="${asset('demo.css')}" />
+        ${options.template === 'glow' ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
         ${
           TEMPLATE_CSS[options.template]
             ? html`<link rel="stylesheet" href="${asset(TEMPLATE_CSS[options.template]!)}" />`
             : ''
         }
         ${options.template === 'glam' ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
-        ${options.themeStylesheet && options.template !== 'glam' ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
+        ${options.themeStylesheet && options.template !== 'glam' && options.template !== 'glow' ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
         <script src="${asset('demo.js')}" defer></script>
-        ${options.template === 'shop' || options.template === 'glam' ? html`<script src="${asset('shop.js')}" defer></script>` : ''}
+        ${['shop', 'glam', 'glow'].includes(options.template) ? html`<script src="${asset('shop.js')}" defer></script>` : ''}
       </head>
       <body>
         ${options.body}
