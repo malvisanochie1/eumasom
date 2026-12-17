@@ -4,10 +4,9 @@ name: Daily pipeline
 
 on:
   schedule:
-    # 05:00 UTC is 06:00 in Lagos.
-    # 06:00 and 12:30 in Lagos; the midday run prepares businesses added by manual search.
-    - cron: "0 5 * * *"
-    - cron: "30 11 * * *"
+    # Every hour while search is on: Instagram's lookup allowance resets hourly, so each run
+    # carries on where the last stopped. With search stopped on the dashboard, a run ends at once.
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       recheck_all:
