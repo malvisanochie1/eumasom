@@ -418,14 +418,21 @@ def showcase_pages(
                 PAGE_MEDIA_BASE,
             )
             page = (out / design / "index.html").read_bytes()
-            # The page looks for its hero beside it; the showcase sits elsewhere, so point there.
-            page = page.replace(b'src="hero.webp"', f'src="/d/{shop["slug"]}/hero.webp"'.encode())
-            files[f"/designs/{design}/shop/index.html"] = page
+            files[f"/designs/{design}/shop/index.html"] = point_hero_home(page, shop["slug"])
 
     choice = {niche: sample["slug"] for niche, sample in picked.items()}
     if choice != chosen:
         storage.put_json(SHOWCASE_KEY, choice)
     return files
+
+
+HERO_FILE = re.compile(rb'(?<=["\s,])(hero(?:-sm)?\.webp)')
+
+
+def point_hero_home(page: bytes, slug: str) -> bytes:
+    """The page looks for its hero beside it, in both its src and its srcset; the showcase sits
+    elsewhere, so every hero file is pointed at the sample's own folder."""
+    return HERO_FILE.sub(lambda match: f"/d/{slug}/".encode() + match.group(1), page)
 
 
 def with_clean_flags(sample: dict) -> dict:

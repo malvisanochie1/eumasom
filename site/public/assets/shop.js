@@ -151,7 +151,8 @@
   );
 
   const bag = new Map();
-  const count = document.querySelector('[data-cart-count]');
+  // The header and the product page each show how many pieces are in the bag.
+  const counts = document.querySelectorAll('[data-cart-count]');
   const list = dialog.querySelector('[data-bag]');
   const totals = dialog.querySelector('[data-totals]');
   const title = dialog.querySelector('[data-checkout-title]');
@@ -171,8 +172,10 @@
 
   function renderBag() {
     const items = [...bag.values()].reduce((sum, qty) => sum + qty, 0);
-    count.textContent = String(items);
-    count.classList.toggle('is-on', items > 0);
+    counts.forEach((count) => {
+      count.textContent = String(items);
+      count.classList.toggle('is-on', items > 0);
+    });
     // Glow shows the bag's value in the header box, as a store does.
     document.querySelectorAll('[data-cart-total]').forEach((node) => {
       node.textContent = money(subtotal());
@@ -240,6 +243,7 @@
     const nameField = viewer.querySelector('[data-viewer-name]');
     const priceField = viewer.querySelector('[data-viewer-price]');
     const addButton = viewer.querySelector('[data-viewer-add]');
+    const addLabel = addButton.querySelector('[data-viewer-add-label]') || addButton;
     let shown = 0;
     const show = (index) => {
       const total = data.items.length;
@@ -250,7 +254,8 @@
       photo.alt = item.name;
       nameField.textContent = item.name;
       priceField.textContent = money(item.price);
-      addButton.textContent = 'Add to bag';
+      addLabel.textContent = 'Add to bag';
+      addButton.classList.remove('is-added');
       requestAnimationFrame(() => photo.classList.add('is-in'));
     };
     document.querySelectorAll('[data-view]').forEach((button) =>
@@ -261,6 +266,7 @@
           return;
         }
         show(Number(button.dataset.view));
+        toast?.classList.remove('is-on');
         viewer.showModal();
       }),
     );
@@ -279,7 +285,8 @@
     });
     addButton.addEventListener('click', () => {
       add(shown);
-      addButton.textContent = 'Added to your bag';
+      addLabel.textContent = 'Added to your bag';
+      addButton.classList.add('is-added');
     });
     // A swipe on the photo moves to the next or previous piece on phones.
     let startX = null;
@@ -290,6 +297,78 @@
       startX = null;
       if (Math.abs(moved) > 40) show(shown + (moved < 0 ? 1 : -1));
     });
+  }
+
+  // The product page opens over the shop at #all-products, so a link straight to it works and
+  // the phone's back button closes it.
+  const catalog = document.querySelector('[data-catalog]');
+  const toast = catalog?.querySelector('[data-catalog-toast]');
+  let toastTimer = 0;
+  function showToast(name) {
+    if (!toast || !catalog.open) return;
+    toast.querySelector('[data-catalog-toast-text]').textContent = `${name} is in your bag`;
+    toast.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-on'), 3200);
+  }
+  if (catalog) {
+    const HASH = '#all-products';
+    let pushed = false;
+    const openCatalog = () => {
+      if (catalog.open) return;
+      catalog.scrollTop = 0;
+      catalog.showModal();
+      document.documentElement.classList.add('is-catalog');
+      if (location.hash !== HASH) {
+        history.pushState(null, '', HASH);
+        pushed = true;
+      }
+    };
+    catalog.addEventListener('close', () => {
+      document.documentElement.classList.remove('is-catalog');
+      toast.classList.remove('is-on');
+      if (location.hash !== HASH) return;
+      if (pushed) history.back();
+      else history.replaceState(null, '', location.pathname + location.search);
+      pushed = false;
+    });
+    addEventListener('popstate', () => {
+      if (location.hash === HASH) openCatalog();
+      else if (catalog.open) {
+        pushed = false;
+        catalog.close();
+      }
+    });
+    document.querySelectorAll(`[data-catalog-open], a[href="${HASH}"]`).forEach((link) =>
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        openCatalog();
+      }),
+    );
+    catalog.querySelector('[data-catalog-close]').addEventListener('click', () => catalog.close());
+
+    const grid = catalog.querySelector('[data-catalog-grid]');
+    const sorters = catalog.querySelectorAll('[data-catalog-sort]');
+    sorters.forEach((button) =>
+      button.addEventListener('click', () => {
+        const order = button.dataset.catalogSort;
+        const key = (card) =>
+          order === 'featured' ? Number(card.dataset.order) : Number(card.dataset.price);
+        const cards = [...grid.children].sort((a, b) =>
+          order === 'high' ? key(b) - key(a) : key(a) - key(b),
+        );
+        grid.replaceChildren(...cards);
+        sorters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      }),
+    );
+    catalog
+      .querySelectorAll('[data-add]')
+      .forEach((button) =>
+        button.addEventListener('click', () =>
+          showToast(data.items[Number(button.dataset.add)].name),
+        ),
+      );
+    if (location.hash === HASH) openCatalog();
   }
 
   // "View all" opens the rest of a product grid, and closes it again.

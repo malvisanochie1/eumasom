@@ -170,6 +170,42 @@ describe('shop samples', () => {
   });
 });
 
+describe('product page', () => {
+  it('lists every piece with its price, a full-size photo and a plus to add it, in every shop design', () => {
+    const shop = sampleSchema.parse({
+      ...sample,
+      slug: 'denim-city-lagos-abcde',
+      niche: 'boutique',
+      products: [
+        { name: 'Wide leg jeans', price: 25000 },
+        { name: 'Denim skirt', price: 18000 },
+      ],
+      photos: {
+        hero: 'media/denim-city-lagos-abcde/hero.webp',
+        gallery: [
+          'media/denim-city-lagos-abcde/photo-1.webp',
+          'media/denim-city-lagos-abcde/photo-2.webp',
+        ],
+      },
+    });
+    for (const template of ['glam', 'glow', 'shop'] as const) {
+      const page = renderSample({ ...shop, template }, options)['index.html'];
+      const start = page.indexOf('class="catalog"');
+      const catalog = page.slice(start, page.indexOf('</dialog>', start));
+      expect(page, template).toContain('id="all-products"');
+      expect(page, template).toMatch(/href="#all-products"[^>]*data-catalog-open/);
+      expect(page, template).toContain('data-viewer');
+      for (const index of [0, 1]) {
+        expect(catalog, template).toContain(`data-view="${index}"`);
+        expect(catalog, template).toContain(`data-add="${index}"`);
+      }
+      expect(catalog, template).toContain('₦25,000');
+      expect(catalog, template).toContain('₦18,000');
+      expect(page, template).toContain('data-viewer-add-label');
+    }
+  });
+});
+
 describe('static pages', () => {
   it('keeps samples out of search engines', () => {
     expect(renderStaticPages()['robots.txt']).toContain('Disallow: /d/');

@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from eumasom_renderer.film.compose import ease_in_out, window
 from eumasom_renderer.jobs import RenderJob
-from eumasom_renderer.main import with_clean_flags
+from eumasom_renderer.main import point_hero_home, with_clean_flags
 from eumasom_renderer.photos.enhance import PhotoRejectedError, decode, enhance, quality_score
 from eumasom_renderer.photos.palette import build_palette, contrast_ratio
 
@@ -100,3 +100,13 @@ def test_clean_flags_are_left_alone_when_they_tell_nothing():
     assert "clean" not in with_clean_flags(plain)["photos"]
     missing = {"photos": {"gallery": ["a", "b"]}}
     assert with_clean_flags(missing) is missing
+
+
+def test_showcase_hero_points_at_the_sample_in_src_and_srcset():
+    page = b'<img src="hero.webp" srcset="hero-sm.webp 1100w, hero.webp 1600w" sizes="100vw" />'
+    fixed = point_hero_home(page, "shop-x")
+    assert fixed == (
+        b'<img src="/d/shop-x/hero.webp" '
+        b'srcset="/d/shop-x/hero-sm.webp 1100w, /d/shop-x/hero.webp 1600w" sizes="100vw" />'
+    )
+    assert point_hero_home(fixed, "shop-x") == fixed

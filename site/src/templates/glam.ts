@@ -1,6 +1,7 @@
 import { formatNaira } from '../sample';
 import { html, jsonForScript, type SafeHtml } from '../lib/html';
 import { icons } from './icons';
+import { catalogLink, catalogPage, viewerAddButton } from './catalog';
 import { chatScript, checkoutDialog, DELIVERY_FEE, price, shopItems, type ShopItem } from './shop';
 import type { DemoView } from './view';
 
@@ -101,7 +102,7 @@ export function glamPage(view: DemoView): SafeHtml {
         </div>
       </div>
       <nav class="glam-nav" aria-label="Sections">
-        <a href="#products">Shop</a>
+        ${catalogLink('All products')}
         <a href="#arrivals">New arrivals</a>
         <a href="#ask">Ask us</a>
         <a href="#pay">Payment</a>
@@ -168,6 +169,7 @@ export function glamPage(view: DemoView): SafeHtml {
           </div>
           ${arrows('rail-products')}
         </div>
+        <p class="glam-all" data-reveal>${catalogLink('See all products', 'glam-button')}</p>
       </section>
 
       <section class="glam-split glam-arrivals" id="arrivals" aria-labelledby="arrivals-title">
@@ -484,7 +486,7 @@ export function glamPage(view: DemoView): SafeHtml {
       <div class="glam-footer-cols">
         <div>
           <h3>Shop</h3>
-          <a href="#products">All products</a><a href="#arrivals">New arrivals</a>
+          ${catalogLink('All products')}<a href="#arrivals">New arrivals</a>
         </div>
         <div>
           <h3>Help</h3>
@@ -518,7 +520,7 @@ export function glamPage(view: DemoView): SafeHtml {
         <img src="" alt="" data-viewer-photo />
         <figcaption>
           <span><strong data-viewer-name></strong><em data-viewer-price></em></span>
-          <button class="glam-button" type="button" data-viewer-add>Add to bag</button>
+          ${viewerAddButton('glam-button')}
         </figcaption>
       </figure>
       <button
@@ -531,7 +533,7 @@ export function glamPage(view: DemoView): SafeHtml {
       </button>
     </dialog>
 
-    ${checkoutDialog()}
+    ${catalogPage(name, items)} ${checkoutDialog()}
     <script type="application/json" id="shop-data">
       ${jsonForScript(data)}
     </script>`;

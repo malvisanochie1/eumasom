@@ -1,6 +1,7 @@
 import { formatNaira } from '../sample';
 import { html, jsonForScript, type SafeHtml } from '../lib/html';
 import { icons } from './icons';
+import { catalogLink, catalogPage, photoViewer } from './catalog';
 import type { DemoView } from './view';
 
 /** Delivery shown in the sample's checkout: a typical Lagos dispatch fee. */
@@ -89,6 +90,7 @@ export function shopPage(view: DemoView): SafeHtml {
       <a class="shop-logo" href="#top">${demo.business.name}</a>
       <nav aria-label="Sections">
         <a href="#new">New in</a>
+        ${catalogLink('All products')}
         <a href="#ask">Ask us</a>
         <a href="#owner">Your view</a>
       </nav>
@@ -135,7 +137,18 @@ export function shopPage(view: DemoView): SafeHtml {
             (item, index) =>
               html`<article class="shop-card">
                 <div class="shop-card-photo">
-                  <img src="${item.photo}" alt="" loading="${index < 4 ? 'eager' : view.loading}" />
+                  <button
+                    class="shop-card-view"
+                    type="button"
+                    data-view="${index}"
+                    aria-label="See ${item.name} in full"
+                  >
+                    <img
+                      src="${item.photo}"
+                      alt=""
+                      loading="${index < 4 ? 'eager' : view.loading}"
+                    />
+                  </button>
                   ${index === 0 ? html`<span class="shop-tag">New</span>` : ''}
                 </div>
                 <div class="shop-card-copy">
@@ -154,6 +167,7 @@ export function shopPage(view: DemoView): SafeHtml {
               </article>`,
           )}
         </div>
+        <p class="shop-all">${catalogLink('See all products', 'shop-button')}</p>
       </section>
 
       <section class="shop-ask" id="ask" aria-labelledby="ask-title">
@@ -283,7 +297,7 @@ export function shopPage(view: DemoView): SafeHtml {
       >
     </footer>
 
-    ${checkoutDialog()}
+    ${photoViewer()} ${catalogPage(demo.business.name, items)} ${checkoutDialog()}
     <script type="application/json" id="shop-data">
       ${jsonForScript(data)}
     </script>`;

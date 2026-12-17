@@ -1,7 +1,8 @@
 import { formatNaira } from '../sample';
 import { html, jsonForScript, type SafeHtml } from '../lib/html';
 import { icons } from './icons';
-import { chatScript, checkoutDialog, DELIVERY_FEE, price, shopItems } from './shop';
+import { CATALOG_HASH, catalogPage, viewerAddButton } from './catalog';
+import { chatScript, checkoutDialog, DELIVERY_FEE, price, shopItems, type ShopItem } from './shop';
 import type { DemoView } from './view';
 
 /** One product card: its photo, name and price, with the earlier price when it is reduced. */
@@ -73,7 +74,7 @@ export interface GlowContent {
     initials: string;
     chat: { from: string; text: string }[];
     sales: number;
-    items: { name: string; price: number; photo: string }[];
+    items: ShopItem[];
     sampleNote: SafeHtml;
   };
   loading: 'lazy' | 'eager';
@@ -270,17 +271,13 @@ export function glowMarkup(content: GlowContent): SafeHtml {
         <div class="gw-products" id="grid-best">
           ${content.products.map((item, index) => productCard(content, item, index))}
         </div>
-        <button
-          class="gw-view-all"
-          type="button"
-          ${
-            content.products.length > content.firstRow
-              ? html`data-more="grid-best" aria-expanded="false"`
-              : ''
-          }
-        >
-          View all
-        </button>
+        ${
+          shop
+            ? html`<a class="gw-view-all" href="${CATALOG_HASH}" data-catalog-open
+                >Shop all products</a
+              >`
+            : html`<button class="gw-view-all" type="button">View all</button>`
+        }
       </section>
 
       <section class="gw-half" aria-labelledby="story-one-title">
@@ -479,7 +476,7 @@ export function glowMarkup(content: GlowContent): SafeHtml {
                 <img src="" alt="" data-viewer-photo />
                 <figcaption>
                   <span><strong data-viewer-name></strong><em data-viewer-price></em></span>
-                  <button class="gw-square" type="button" data-viewer-add>Add to bag</button>
+                  ${viewerAddButton('gw-square')}
                 </figcaption>
               </figure>
               <button
@@ -492,7 +489,7 @@ export function glowMarkup(content: GlowContent): SafeHtml {
               </button>
             </dialog>
 
-            ${checkoutDialog()}
+            ${catalogPage(shop.name, shop.items)} ${checkoutDialog()}
             <script type="application/json" id="shop-data">
               ${jsonForScript({
                 name: shop.name,
@@ -602,6 +599,7 @@ export function glowPage(view: DemoView): SafeHtml {
     name,
     announce: 'Delivery nationwide · Pay by card or transfer',
     menu: [
+      { label: 'Shop all', href: CATALOG_HASH },
       { label: 'Best sellers', href: '#best' },
       { label: 'Collections', href: '#collections' },
       { label: 'Reviews', href: '#reviews' },
@@ -693,7 +691,7 @@ export function glowPage(view: DemoView): SafeHtml {
       initials: view.initials,
       chat: chatScript(view, items[0]!),
       sales: items.slice(0, 3).reduce((sum, item) => sum + item.price, 0) * 2,
-      items: items.map((item) => ({ name: item.name, price: item.price, photo: item.photo })),
+      items,
       sampleNote: html`<strong>Sample preview</strong> made for ${name} by
         Eumasom.${items.some((item) => item.example) ? ' Prices marked with * are examples.' : ''}`,
     },
