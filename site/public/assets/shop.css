@@ -1411,6 +1411,11 @@ html.is-catalog {
   cursor: zoom-in;
 }
 
+/* Every product photo opens in full. */
+img[data-view] {
+  cursor: zoom-in;
+}
+
 /* Full-size viewer: the photo takes the whole screen it can, keeping its shape. */
 .shop-viewer {
   width: 100vw;

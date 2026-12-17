@@ -141,8 +141,18 @@ export function glamPage(view: DemoView): SafeHtml {
         </div>
         <div class="glam-latest" data-reveal>
           <div class="glam-latest-photo">
-            <img src="${at(1).photo}" alt="" loading="${view.loading}" />
-            <img src="${at(2).photo}" alt="" loading="${view.loading}" />
+            <img
+              src="${at(1).photo}"
+              alt=""
+              loading="${view.loading}"
+              data-view="${items.indexOf(at(1))}"
+            />
+            <img
+              src="${at(2).photo}"
+              alt=""
+              loading="${view.loading}"
+              data-view="${items.indexOf(at(2))}"
+            />
             <span>New arrivals<br />this week</span>
           </div>
           <div class="glam-latest-copy">
@@ -297,7 +307,13 @@ export function glamPage(view: DemoView): SafeHtml {
             ${[...items.slice(4), ...items.slice(0, 4)].slice(0, 8).map(
               (item, index) =>
                 html`<figure class="glam-reel">
-                  <img src="${item.photo}" alt="" loading="${view.loading}" draggable="false" />
+                  <img
+                    src="${item.photo}"
+                    alt=""
+                    loading="${view.loading}"
+                    draggable="false"
+                    data-view="${items.indexOf(item)}"
+                  />
                   <button
                     class="glam-pill${index === 0 ? ' is-on' : ''}"
                     type="button"
@@ -332,7 +348,12 @@ export function glamPage(view: DemoView): SafeHtml {
             ].map(
               ([quote, person], index) =>
                 html`<article class="glam-review" data-reveal>
-                  <img src="${at(index).photo}" alt="" loading="${view.loading}" />
+                  <img
+                    src="${at(index).photo}"
+                    alt=""
+                    loading="${view.loading}"
+                    data-view="${items.indexOf(at(index))}"
+                  />
                   <h3>${at(index).name}</h3>
                   <button type="button" data-view="${items.indexOf(at(index))}">
                     View product ${icons.arrow}
@@ -362,7 +383,12 @@ export function glamPage(view: DemoView): SafeHtml {
           ).map(
             ([label, more, target, item], index) =>
               html`<a class="glam-way${index === 0 ? ' is-wide' : ''}" href="${target}" data-reveal>
-                <img src="${item.photo}" alt="" loading="${view.loading}" />
+                <img
+                  src="${item.photo}"
+                  alt=""
+                  loading="${view.loading}"
+                  data-view="${items.indexOf(item)}"
+                />
                 <span>${label}<small>${more}</small></span>
               </a>`,
           )}
@@ -384,7 +410,12 @@ export function glamPage(view: DemoView): SafeHtml {
 
       <section class="glam-split glam-care" id="pay" aria-labelledby="pay-care-title">
         <div class="glam-split-photo">
-          <img src="${at(8).photo}" alt="" loading="${view.loading}" />
+          <img
+            src="${at(8).photo}"
+            alt=""
+            loading="${view.loading}"
+            data-view="${items.indexOf(at(8))}"
+          />
         </div>
         <div class="glam-split-copy" data-reveal>
           <h2 id="pay-care-title">Paid means paid</h2>

@@ -317,6 +317,11 @@
           event.preventDefault();
           return;
         }
+        // A product photo inside a link opens in full instead of following the link.
+        if (button.tagName === 'IMG') {
+          event.preventDefault();
+          event.stopPropagation();
+        }
         show(Number(button.dataset.view));
         toast?.classList.remove('is-on');
         viewer.showModal();

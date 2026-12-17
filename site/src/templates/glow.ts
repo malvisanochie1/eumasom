@@ -281,7 +281,7 @@ export function glowMarkup(content: GlowContent): SafeHtml {
       </section>
 
       <section class="gw-half" aria-labelledby="story-one-title">
-        <div class="gw-half-photo">
+        <div class="gw-half-photo" data-lightbox>
           <img src="${content.storyOne.photo}" alt="" loading="${lazy}" />
         </div>
         <div class="gw-half-copy">
@@ -297,7 +297,7 @@ export function glowMarkup(content: GlowContent): SafeHtml {
           <p>${content.storyTwo.text}</p>
           ${button(content.storyTwo.button, content.storyTwo.photo, 'gw-square')}
         </div>
-        <div class="gw-half-photo">
+        <div class="gw-half-photo" data-lightbox>
           <img src="${content.storyTwo.photo}" alt="" loading="${lazy}" />
           ${
             shop
@@ -381,7 +381,7 @@ export function glowMarkup(content: GlowContent): SafeHtml {
             <h3>${content.offer.title}</h3>
             <p>${content.offer.text}</p>
           </div>
-          <div class="gw-offer-photo">
+          <div class="gw-offer-photo" data-lightbox>
             <img src="${content.offer.photo}" alt="" loading="${lazy}" />
             ${
               shop

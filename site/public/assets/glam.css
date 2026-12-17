@@ -1062,6 +1062,7 @@ html:not([data-capture]) .glam-chat[data-chat='waiting'] .shop-bubble {
   content: '';
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.6));
 }
 
