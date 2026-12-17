@@ -414,7 +414,10 @@ def showcase_pages(
                 f"{config.samples_url}/d/{shop['slug']}/",
                 PAGE_MEDIA_BASE,
             )
-            files[f"/designs/{design}/shop/index.html"] = (out / design / "index.html").read_bytes()
+            page = (out / design / "index.html").read_bytes()
+            # The page looks for its hero beside it; the showcase sits elsewhere, so point there.
+            page = page.replace(b'src="hero.webp"', f'src="/d/{shop["slug"]}/hero.webp"'.encode())
+            files[f"/designs/{design}/shop/index.html"] = page
 
     choice = {niche: sample["slug"] for niche, sample in picked.items()}
     if choice != chosen:

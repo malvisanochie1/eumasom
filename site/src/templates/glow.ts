@@ -5,24 +5,20 @@ import { chatScript, checkoutDialog, DELIVERY_FEE, price, shopItems, type ShopIt
 import type { DemoView } from './view';
 
 /** Best sellers shown before "View all" opens the rest. */
-const FIRST_ROWS = 8;
+const FIRST_PRODUCTS = 4;
 
-function productCard(item: ShopItem, index: number, view: DemoView): SafeHtml {
-  return html`<article class="gw-product${index >= FIRST_ROWS ? ' is-extra' : ''}">
+function product(item: ShopItem, index: number, view: DemoView): SafeHtml {
+  return html`<article class="gw-product${index >= FIRST_PRODUCTS ? ' is-extra' : ''}">
     <div class="gw-product-photo">
       <button
-        class="gw-view"
+        class="gw-photo"
         type="button"
         data-view="${index}"
         aria-label="See ${item.name} in full"
       >
         <img src="${item.photo}" alt="" loading="${index < 4 ? 'eager' : view.loading}" />
       </button>
-      ${index < 2 ? html`<span class="gw-flag">${index === 0 ? 'Best seller' : 'New'}</span>` : ''}
-    </div>
-    <h3>${item.name}</h3>
-    <div class="gw-product-foot">
-      <p>${price(item)}</p>
+      ${index < FIRST_PRODUCTS ? html`<span class="gw-flag">New<br />in</span>` : ''}
       <button
         class="gw-add"
         type="button"
@@ -30,20 +26,20 @@ function productCard(item: ShopItem, index: number, view: DemoView): SafeHtml {
         data-testid="add-${index}"
         aria-label="Add ${item.name} to bag"
       >
-        ${icons.plus}
+        ${icons.bag}
       </button>
     </div>
+    <h3>${item.name}</h3>
+    <p class="gw-price">${price(item)}</p>
   </article>`;
 }
 
-function title(id: string, text: string): SafeHtml {
-  return html`<h2 class="gw-title" id="${id}" data-reveal>${text}</h2>`;
-}
-
 /**
- * "Glow": a warm salon-store layout for hair and beauty vendors. A dark hero with a large
- * curved photo, copper accents, serif capitals with wide spacing on a cream page, and the
- * vendor's own products, prices and words throughout. Built for phones first.
+ * "Glow": a salon-store template for hair and beauty vendors, built to the reference design.
+ * Copper announcement bar, black header and menu, a dark hero with the photo inside a large
+ * circle, bold old-style serif capitals on a blush page, half-and-half story blocks, a full
+ * photo banner, collections, testimonials, a sign-up band, a photo row, a grey offer band and
+ * a three-column footer. Phone first: every block stacks, product grids show two whole cards.
  */
 export function glowPage(view: DemoView): SafeHtml {
   const { demo } = view;
@@ -52,14 +48,15 @@ export function glowPage(view: DemoView): SafeHtml {
   const at = (index: number) => items[index % items.length]!;
   const featured = items[0]!;
   const chat = chatScript(view, featured);
-  const from = Math.min(...items.map((item) => item.price));
   const name = demo.business.name;
   const handle = demo.business.instagramHandle;
-  const collections = demo.offerings.map((offering) => offering.name).slice(0, 4);
-  const [lineOne, lineTwo] = hair
-    ? ['Healthy hair,', 'happy hair']
-    : ['Wear it well,', 'love it more'];
   const sales = items.slice(0, 3).reduce((sum, item) => sum + item.price, 0) * 2;
+  const collections = (
+    demo.offerings.length > 0
+      ? demo.offerings.map((offering) => offering.name)
+      : items.map((item) => item.name)
+  ).slice(0, 4);
+  const [first, second] = hair ? ['Healthy hair,', 'Happy hair'] : ['Look good,', 'Feel good'];
   const data = {
     name,
     seed: demo.slug,
@@ -72,27 +69,29 @@ export function glowPage(view: DemoView): SafeHtml {
       Eumasom.${items.some((item) => item.example) ? ' Prices marked with * are examples.' : ''}
     </div>
 
-    <p class="gw-announce">Card or transfer · Delivery nationwide</p>
+    <p class="gw-announce">Delivery nationwide · Pay by card or transfer</p>
 
     <header class="gw-header" data-header>
-      <div class="gw-header-row">
-        <span class="gw-header-side">${demo.business.city}</span>
+      <div class="gw-bar">
+        <span aria-hidden="true"></span>
         <a class="gw-logo" href="#top">${name}</a>
         <button
-          class="gw-bag"
+          class="gw-cart"
           type="button"
           data-cart-open
           data-testid="cart-open"
           aria-label="Bag"
         >
-          ${icons.bag}<span class="gw-count" data-cart-count>0</span>
+          ${icons.bag}<span class="gw-cart-total" data-cart-total>${formatNaira(0)}</span>
+          <span class="gw-cart-count" data-cart-count>0</span>
         </button>
       </div>
-      <nav class="gw-nav" aria-label="Sections">
+      <nav class="gw-menu" aria-label="Sections">
         <a href="#best">Best sellers</a>
         <a href="#collections">Collections</a>
         <a href="#reviews">Reviews</a>
         <a href="#ask">Ask us</a>
+        <a href="#contact">Contact us</a>
       </nav>
     </header>
 
@@ -102,60 +101,54 @@ export function glowPage(view: DemoView): SafeHtml {
           <img src="${view.heroUrl}" alt="" fetchpriority="high" />
         </div>
         <div class="gw-hero-copy">
+          <span class="gw-diamond" aria-hidden="true"></span>
           <h1>
-            <span class="gw-hero-one"><span class="gw-mark"></span>${lineOne}</span>
-            <span class="gw-hero-two">${lineTwo}</span>
+            <span class="gw-hero-first"
+              ><span class="gw-hero-mark" aria-hidden="true"></span>${first}</span
+            >
+            <span class="gw-hero-second">${second}</span>
           </h1>
-          <p>${demo.copy.tagline}. Prices from ${formatNaira(from)}.</p>
-          <a class="gw-button" href="#best" data-testid="hero-shop">Shop now</a>
+          <p>${demo.copy.tagline}</p>
+          <a class="gw-pill" href="#best" data-testid="hero-shop">Shop Now</a>
         </div>
+        <span class="gw-dot" aria-hidden="true"></span>
       </section>
 
-      <p class="gw-intro" data-reveal>
+      <p class="gw-intro">
         ${
           demo.copy.about.toLowerCase().startsWith(name.toLowerCase())
-            ? demo.copy.about
+            ? html`<strong>${name}</strong>${demo.copy.about.slice(name.length)}`
             : html`<strong>${name}</strong> ${demo.copy.about}`
         }
       </p>
 
-      <section class="gw-section" id="best" aria-labelledby="best-title">
-        ${title('best-title', 'Best sellers')}
-        <div class="gw-grid" id="grid-best">
-          ${items.map((item, index) => productCard(item, index, view))}
+      <section class="gw-best" id="best" aria-labelledby="best-title">
+        <h2 class="gw-heading" id="best-title">Best sellers</h2>
+        <div class="gw-products" id="grid-best">
+          ${items.map((item, index) => product(item, index, view))}
         </div>
         ${
-          items.length > FIRST_ROWS
-            ? html`<p class="gw-centre">
-                <button
-                  class="gw-outline"
-                  type="button"
-                  data-more="grid-best"
-                  aria-expanded="false"
-                >
-                  View all ${items.length}
-                </button>
-              </p>`
+          items.length > FIRST_PRODUCTS
+            ? html`<button
+                class="gw-view-all"
+                type="button"
+                data-more="grid-best"
+                aria-expanded="false"
+              >
+                View all
+              </button>`
             : ''
         }
       </section>
 
-      <section class="gw-split" aria-labelledby="transform-title">
-        <div class="gw-split-photo gw-feature">
-          <button
-            class="gw-view"
-            type="button"
-            data-view="0"
-            aria-label="See ${featured.name} in full"
-          >
-            <img src="${featured.photo}" alt="" loading="${view.loading}" />
-          </button>
-          <div class="gw-thumbs">
+      <section class="gw-half" aria-labelledby="transform-title">
+        <div class="gw-half-photo">
+          <img src="${featured.photo}" alt="" loading="${view.loading}" />
+          <div class="gw-compare">
             ${[at(1), at(2)].map(
               (item) =>
                 html`<button
                   type="button"
-                  class="gw-thumb"
                   data-view="${items.indexOf(item)}"
                   aria-label="See ${item.name} in full"
                 >
@@ -164,32 +157,39 @@ export function glowPage(view: DemoView): SafeHtml {
             )}
           </div>
         </div>
-        <div class="gw-split-copy" data-reveal>
+        <div class="gw-half-copy">
           <h2 id="transform-title">
-            ${hair ? 'Hair that transforms your look' : 'Pieces that transform your look'}
+            ${
+              hair
+                ? 'Hair care products that will transform your locks'
+                : 'Pieces that will transform your look'
+            }
           </h2>
-          <p>${demo.copy.highlights.slice(0, 3).join(' · ')}</p>
-          <p class="gw-feature-name">${featured.name} · ${price(featured)}</p>
-          <button class="gw-button" type="button" data-add="0">Add to bag</button>
+          <p>
+            Shop our selection: ${demo.copy.highlights.slice(0, 3).join(', ').toLowerCase()}, and
+            more.
+          </p>
+          <button class="gw-square" type="button" data-view="0">Shop now</button>
         </div>
       </section>
 
-      <section class="gw-split is-flipped" id="ask" aria-labelledby="ask-title">
-        <div class="gw-split-copy" data-reveal>
-          <h2 id="ask-title">Ask us anything</h2>
+      <section class="gw-half is-flipped" id="ask" aria-labelledby="ask-title">
+        <div class="gw-half-copy">
+          <h2 id="ask-title">${hair ? 'Get your hair care goals' : 'Get your style goals'}</h2>
           <p>
-            Prices, ${hair ? 'lengths and textures' : 'sizes and colours'}, delivery: you get an
-            answer on WhatsApp and Instagram at once, day or night, with a link to pay.
+            Ask us anything about prices, ${hair ? 'lengths and textures' : 'sizes and colours'} or
+            delivery. You get an answer on WhatsApp and Instagram at once, day or night.
           </p>
+          <button class="gw-square" type="button" data-view="1">Shop now</button>
         </div>
-        <div class="gw-split-photo gw-chat-holder">
-          <img class="gw-chat-bg" src="${at(3).photo}" alt="" loading="${view.loading}" />
+        <div class="gw-half-photo gw-chat-photo">
+          <img src="${at(3).photo}" alt="" loading="${view.loading}" />
           <div class="gw-chat" data-chat data-testid="chat-demo" aria-label="Example chat">
-            <div class="gw-chat-top">
+            <p class="gw-chat-top">
               <span>${view.initials}</span>
               <span><strong>${name}</strong><small>replies instantly</small></span>
-            </div>
-            <ol class="gw-chat-list">
+            </p>
+            <ol>
               ${chat.map(
                 (message) =>
                   html`<li class="shop-bubble is-${message.from}" data-bubble>${message.text}</li>`,
@@ -201,30 +201,32 @@ export function glowPage(view: DemoView): SafeHtml {
 
       <section class="gw-banner" aria-labelledby="banner-title">
         <img src="${at(4).photo}" alt="" loading="${view.loading}" />
-        <div class="gw-banner-copy" data-reveal>
+        <div class="gw-banner-copy">
           <h2 id="banner-title">
-            ${hair ? 'For every hair type and need' : 'For every style and size'}
+            ${hair ? 'For all hair types and needs' : 'For every style and size'}
           </h2>
           <p>
             ${
               hair
-                ? 'Find the length, texture and finish that suits you, and wear it with confidence.'
-                : 'Find the fit, colour and cut that suits you, and wear it with confidence.'
+                ? 'Shop our wide selection to find the perfect look for your hair type and needs'
+                : 'Shop our wide selection to find the perfect fit for your style and size'
             }
           </p>
+          <button class="gw-white" type="button" data-view="${items.indexOf(at(4))}">
+            Order now
+          </button>
         </div>
       </section>
 
-      <section class="gw-section" id="collections" aria-labelledby="collections-title">
-        ${title('collections-title', 'Collections for you')}
-        <div class="gw-collections">
-          ${(collections.length > 0 ? collections : items.slice(0, 4).map((item) => item.name)).map(
+      <section class="gw-collections" id="collections" aria-labelledby="collections-title">
+        <h2 class="gw-heading is-small" id="collections-title">Collections for you</h2>
+        <div class="gw-tiles">
+          ${collections.map(
             (label, index) =>
               html`<button
-                class="gw-collection"
+                class="gw-tile"
                 type="button"
                 data-view="${items.indexOf(at(index + 5))}"
-                data-reveal
               >
                 <img src="${at(index + 5).photo}" alt="" loading="${view.loading}" />
                 <span>${label}</span>
@@ -233,90 +235,56 @@ export function glowPage(view: DemoView): SafeHtml {
         </div>
       </section>
 
-      <section class="gw-section gw-reviews-wrap" id="reviews" aria-labelledby="reviews-title">
-        ${title('reviews-title', 'Testimonials')}
-        <p class="gw-note">Example reviews: your customers' real reviews appear here.</p>
-        <div class="gw-reviews">
+      <section class="gw-reviews" id="reviews" aria-labelledby="reviews-title">
+        <h2 class="gw-heading" id="reviews-title">Testimonials</h2>
+        <div class="gw-quotes">
           ${[
             [
-              `I've ordered from ${name} three times now. Everything arrives exactly like the picture.`,
-              'Adaeze O.',
+              `I've been shopping at ${name} for a while now, and I highly recommend them to anyone looking for quality and excellent customer service.`,
+              'Sandra',
             ],
             [
-              `${hair ? 'My hair has never looked this full.' : 'The fit is perfect and the quality is top.'} Paid by card and got my confirmation at once.`,
-              'Tola B.',
+              `I'm so glad I found ${name}! ${hair ? 'My hair has never looked better.' : 'Everything fits exactly like the picture.'} I paid by card and my order was confirmed at once.`,
+              'Grace',
             ],
             [
-              'They answered my question at midnight and I ordered right away. Delivery was quick.',
-              'Chioma E.',
+              `I love shopping at ${name}. They answered my question at midnight, delivery was quick, and I highly recommend them.`,
+              'Debby',
             ],
           ].map(
             ([quote, who]) =>
-              html`<figure class="gw-review" data-reveal>
+              html`<figure>
                 <span class="gw-avatar" aria-hidden="true">${who!.slice(0, 1)}</span>
-                <blockquote>“${quote}”</blockquote>
-                <figcaption>${who}</figcaption>
+                <blockquote>"${quote}"</blockquote>
+                <figcaption>— ${who}</figcaption>
               </figure>`,
           )}
         </div>
-      </section>
-
-      <section class="gw-split" id="owner" aria-labelledby="owner-title">
-        <div class="gw-split-photo gw-owner-holder">
-          <div class="gw-owner" data-testid="owner-view" aria-label="Example owner view">
-            <div class="gw-owner-stats">
-              <div><span>Sales today</span><strong>${formatNaira(sales)}</strong></div>
-              <div><span>Orders</span><strong>6</strong></div>
-              <div><span>Low stock</span><strong>2</strong></div>
-            </div>
-            <ul>
-              ${items.slice(0, 3).map(
-                (item, index) =>
-                  html`<li>
-                    <img src="${item.photo}" alt="" loading="${view.loading}" />
-                    <span
-                      >${item.name}<small
-                        >${['just now', '12 min ago', '1 hour ago'][index]}</small
-                      ></span
-                    >
-                    <em>${index === 2 ? 'Sold in shop' : 'Paid'}</em>
-                  </li>`,
-              )}
-            </ul>
-            <div class="gw-owner-actions">
-              <span>${icons.camera} Snap and add</span><span>${icons.check} Sold in shop</span>
-            </div>
-          </div>
-        </div>
-        <div class="gw-split-copy" data-reveal>
-          <h2 id="owner-title">Your shop, from your phone</h2>
-          <p>
-            Every order, payment and item in stock in one place. Snap a new piece, add its price,
-            and it is in your shop in seconds.
-          </p>
-        </div>
+        <p class="gw-example">Example reviews: your customers' real reviews appear here.</p>
+        <span class="gw-dot is-dark" aria-hidden="true"></span>
       </section>
 
       <section class="gw-signup" aria-labelledby="signup-title">
         <img src="${at(6).photo}" alt="" loading="${view.loading}" />
-        <div class="gw-signup-copy" data-reveal>
-          <h2 id="signup-title">Sign up for new arrivals</h2>
-          <p>Be first to hear about new stock and offers.</p>
-          <form class="gw-form" data-preview-form>
+        <div class="gw-signup-copy">
+          <h2 id="signup-title">Sign up for our new arrivals</h2>
+          <p>Sign up now to get the latest news, deals and more.</p>
+          <form class="gw-signup-form" data-preview-form>
             <input type="text" placeholder="First name" aria-label="First name" />
             <input type="text" placeholder="Last name" aria-label="Last name" />
-            <input type="email" placeholder="Email" aria-label="Email" class="is-wide" />
-            <button type="submit" class="gw-button">Sign up</button>
+            <span class="gw-joined">
+              <input type="email" placeholder="Email here" aria-label="Email" />
+              <button type="submit">Sign up</button>
+            </span>
           </form>
         </div>
       </section>
 
-      <div class="gw-strip" aria-label="More from the shop">
+      <div class="gw-row" aria-label="More from the shop">
         ${[at(7), at(8), at(9)].map(
           (item) =>
             html`<button
               type="button"
-              class="gw-view"
               data-view="${items.indexOf(item)}"
               aria-label="See ${item.name} in full"
             >
@@ -325,54 +293,75 @@ export function glowPage(view: DemoView): SafeHtml {
         )}
       </div>
 
-      <section class="gw-split gw-pay" id="pay" aria-labelledby="pay-title">
-        <div class="gw-split-copy" data-reveal>
-          <h2 id="pay-title">Paid means paid</h2>
-          <p>
-            Pay at checkout with Verve, Visa, Mastercard or a bank transfer. Your order is confirmed
-            by the bank itself, never by a screenshot, so there are no fake alerts.
-          </p>
-          <ul class="gw-pay-list">
-            ${['Verve', 'Visa', 'Mastercard', 'Transfer'].map((method) => html`<li>${method}</li>`)}
-          </ul>
-        </div>
-        <div class="gw-split-photo">
-          <img src="${at(10).photo}" alt="" loading="${view.loading}" />
+      <section class="gw-offer-wrap" id="owner" aria-labelledby="offer-title">
+        <h2 class="gw-heading" id="offer-title">Something for you</h2>
+        <div class="gw-offer">
+          <div class="gw-offer-copy">
+            <h3>Extra, extra! Your shop on your phone</h3>
+            <p>
+              Every order, payment and item in stock in one place. Snap a new piece, add its price,
+              and it is in your shop in seconds. Payment is confirmed by the bank itself, never a
+              screenshot.
+            </p>
+          </div>
+          <div class="gw-offer-photo">
+            <img src="${at(10).photo}" alt="" loading="${view.loading}" />
+            <div class="gw-owner" data-testid="owner-view" aria-label="Example owner view">
+              <div class="gw-owner-stats">
+                <p><span>Sales today</span><strong>${formatNaira(sales)}</strong></p>
+                <p><span>Orders</span><strong>6</strong></p>
+                <p><span>Low stock</span><strong>2</strong></p>
+              </div>
+              <ul>
+                ${items.slice(0, 3).map(
+                  (item, index) =>
+                    html`<li>
+                      <img src="${item.photo}" alt="" loading="${view.loading}" />
+                      <span
+                        >${item.name}<small
+                          >${['just now', '12 min ago', '1 hour ago'][index]}</small
+                        ></span
+                      >
+                      <em>${index === 2 ? 'Sold in shop' : 'Paid'}</em>
+                    </li>`,
+                )}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="gw-footer">
-      <div class="gw-footer-grid">
+    <footer class="gw-footer" id="contact">
+      <div class="gw-footer-cols">
         <div>
           <h2 class="gw-footer-logo">${name}</h2>
-          <p>${demo.copy.tagline}.</p>
-          ${
-            handle
-              ? html`<p>
-                  <a href="https://www.instagram.com/${handle}/" rel="noopener" target="_blank"
-                    >@${handle}</a
-                  >
-                </p>`
-              : ''
-          }
+          <p>${demo.copy.about}</p>
         </div>
         <div>
-          <h3>Help</h3>
-          <a href="#pay">Delivery and payment</a>
+          <h3>Footer menu</h3>
+          ${
+            handle
+              ? html`<a href="https://www.instagram.com/${handle}/" rel="noopener" target="_blank"
+                  >Instagram @${handle}</a
+                >`
+              : ''
+          }
           <a href="#owner">For the owner</a>
         </div>
         <div>
           <h3>Newsletter</h3>
-          <form class="gw-form is-small" data-preview-form>
-            <input type="email" placeholder="Email" aria-label="Email" />
-            <button type="submit" class="gw-button">Sign up</button>
+          <form class="gw-joined" data-preview-form>
+            <input type="email" placeholder="Email here" aria-label="Email" />
+            <button type="submit">Sign up</button>
           </form>
         </div>
       </div>
       <div class="gw-footer-base">
         <span>© ${new Date().getFullYear()} ${name}. Sample shop by Eumasom.</span>
-        <span>Verve · Visa · Mastercard · Transfer</span>
+        <span class="gw-cards" aria-label="We accept">
+          <b>Verve</b><b>VISA</b><b>Mastercard</b><b>Transfer</b>
+        </span>
       </div>
     </footer>
 
@@ -392,7 +381,7 @@ export function glowPage(view: DemoView): SafeHtml {
         <img src="" alt="" data-viewer-photo />
         <figcaption>
           <span><strong data-viewer-name></strong><em data-viewer-price></em></span>
-          <button class="gw-button" type="button" data-viewer-add>Add to bag</button>
+          <button class="gw-square" type="button" data-viewer-add>Add to bag</button>
         </figcaption>
       </figure>
       <button

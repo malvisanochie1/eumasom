@@ -38,6 +38,10 @@
     const items = [...bag.values()].reduce((sum, qty) => sum + qty, 0);
     count.textContent = String(items);
     count.classList.toggle('is-on', items > 0);
+    // Glow shows the bag's value in the header box, as a store does.
+    document.querySelectorAll('[data-cart-total]').forEach((node) => {
+      node.textContent = money(subtotal());
+    });
 
     list.replaceChildren();
     for (const [index, qty] of bag) {
