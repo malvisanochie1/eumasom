@@ -354,9 +354,10 @@ jobs:
               )
             \$job\$);"
           }
-          # Renders and Telegram linking every 5 minutes, Gmail every 10,
-          # follow-ups and clean-up daily at 05:10 UTC (06:10 in Lagos).
+          # Renders and Telegram linking every 5 minutes, Gmail every 10, the shop search run
+          # every hour while it is on, follow-ups and clean-up daily at 05:10 UTC (06:10 in Lagos).
           schedule renders '*/5 * * * *'
+          schedule search '23 * * * *'
           schedule gmail '*/10 * * * *'
           schedule daily '10 5 * * *'
           echo "Schedules set."
