@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from eumasom_renderer.film.compose import ease_in_out, window
 from eumasom_renderer.jobs import RenderJob
+from eumasom_renderer.main import with_clean_flags
 from eumasom_renderer.photos.enhance import PhotoRejectedError, decode, enhance, quality_score
 from eumasom_renderer.photos.palette import build_palette, contrast_ratio
 
@@ -87,3 +88,15 @@ class TestMotion:
         assert window(5, 3, 7) == 1
         assert window(2, 3, 7) == 0
         assert 0 < window(3.1, 3, 7) < 1
+
+
+def test_clean_flags_come_from_the_photo_check():
+    sample = {"photos": {"gallery": ["a", "b", "c"]}, "photoText": [False, True, False]}
+    assert with_clean_flags(sample)["photos"]["clean"] == [True, False, True]
+
+
+def test_clean_flags_are_left_alone_when_they_tell_nothing():
+    plain = {"photos": {"gallery": ["a", "b"]}, "photoText": [False, False]}
+    assert "clean" not in with_clean_flags(plain)["photos"]
+    missing = {"photos": {"gallery": ["a", "b"]}}
+    assert with_clean_flags(missing) is missing

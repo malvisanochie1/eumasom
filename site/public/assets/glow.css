@@ -165,20 +165,34 @@ html[data-template='glow'] :focus-visible {
   font: 700 0.6rem var(--w-serif);
 }
 
-/* The menu wraps onto short centred lines on a phone, so nothing is cut off. */
+/* The menu stays on one line; on a narrow phone it slides sideways instead of wrapping. */
 .gw-menu {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem 1.1rem;
-  padding: 0.65rem var(--w-edge);
+  justify-content: safe center;
+  gap: 1.3rem;
+  padding: 0.75rem var(--w-edge);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
   border-bottom: 1px solid #4a4a4a;
   font: 700 0.6rem var(--w-serif);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
+.gw-menu::-webkit-scrollbar {
+  display: none;
+}
+
+/* A narrow phone shows the first three links, so no link is ever cut at the edge. */
+@media (max-width: 479px) {
+  .gw-menu a:nth-child(n + 4) {
+    display: none;
+  }
+}
+
 .gw-menu a {
+  flex: none;
   text-decoration: none;
   color: #fff;
   transition: color 0.2s ease;
@@ -306,13 +320,6 @@ html[data-template='glow'] :focus-visible {
   border-radius: 50%;
   background: #000;
   transform: translateX(-50%);
-}
-
-.gw-dot.is-dark {
-  position: static;
-  display: block;
-  margin: 1.4rem auto 0;
-  transform: none;
 }
 
 /* Intro line and headings ------------------------------------------------------- */
@@ -467,10 +474,13 @@ html[data-template='glow'] :focus-visible {
 }
 
 .gw-view-all {
-  display: block;
-  width: min(100%, 56rem);
-  min-height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-height: 2.6rem;
   margin: 1.8rem auto 0;
+  padding: 0 2.2rem;
   border: 2px solid var(--w-ink);
   background: transparent;
   color: var(--w-ink);
@@ -545,30 +555,6 @@ html[data-template='glow'] :focus-visible {
 
 .gw-square:hover {
   background: var(--w-copper-dark);
-}
-
-/* Two small photos at the foot of the first story, like a before and after. */
-.gw-compare {
-  position: absolute;
-  right: 0.7rem;
-  bottom: 0.7rem;
-  display: flex;
-  gap: 0.5rem;
-}
-
-.gw-compare span {
-  width: 4.6rem;
-  height: 3.6rem;
-  overflow: hidden;
-  border: 2px solid #5c6170;
-  border-radius: 0.45rem;
-  background: #fff;
-}
-
-.gw-compare img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* The assistant's chat, sitting on the second story's photo. */
@@ -668,13 +654,14 @@ html[data-template='glow'] .shop-bubble.is-shop {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 22%;
 }
 
 .gw-banner::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(30 26 24 / 0.1);
+  background: rgb(30 26 24 / 0.38);
 }
 
 .gw-banner-copy {
@@ -727,99 +714,271 @@ html[data-template='glow'] .shop-bubble.is-shop {
 .gw-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 1rem 0.75rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 var(--w-edge);
 }
 
 .gw-tile {
-  position: relative;
   display: grid;
-  aspect-ratio: 1;
+  gap: 0.6rem;
   padding: 0;
-  overflow: hidden;
   border: 0;
-  background: #444;
-  color: #fff;
+  background: none;
+  color: var(--w-ink);
   cursor: zoom-in;
 }
 
 .gw-tile img {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  transition: transform 0.6s var(--w-ease);
-}
-
-.gw-tile::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgb(60 60 66 / 0.04);
+  transition:
+    transform 0.5s var(--w-ease),
+    filter 0.5s var(--w-ease);
 }
 
 .gw-tile span {
-  position: relative;
-  z-index: 1;
-  place-self: center;
-  padding: 0 0.4rem;
-  font: 700 0.78rem var(--w-serif);
-  letter-spacing: 0.08em;
+  font: 700 0.74rem var(--w-serif);
+  letter-spacing: 0.14em;
   text-align: center;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
   text-transform: uppercase;
 }
 
 @media (hover: hover) {
   .gw-tile:hover img {
-    transform: scale(1.05);
+    filter: brightness(1.04);
+    transform: translateY(-4px);
   }
 }
 
-/* Testimonials ---------------------------------------------------------------------- */
-.gw-reviews {
+/* Testimonials: a slider of cards on the dark band ------------------------------------ */
+.gw-voices {
+  padding: 2.6rem 0 2.2rem;
+  background: var(--w-dark);
+  color: #fff;
+}
+
+.gw-voices-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1rem;
+  max-width: 76rem;
+  margin: 0 auto 1.4rem;
+  padding: 0 var(--w-edge);
+}
+
+.gw-voices-head h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 400 1.9rem/1.05 var(--w-display);
+  letter-spacing: 0.01em;
+}
+
+.gw-voices-score {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.gw-voices-score strong {
+  color: #d9a582;
+  font: 400 2.1rem/1 var(--w-display);
+}
+
+.gw-voices-score > span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.gw-voices-score small {
+  color: #bdb4ae;
+  font: 400 0.72rem var(--w-serif);
+}
+
+.gw-stars {
+  display: inline-flex;
+  gap: 0.12rem;
+  color: #e0a573;
+}
+
+.gw-stars svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.gw-voices-arrows {
+  display: flex;
+  grid-column: 2;
+  gap: 0.5rem;
+}
+
+.gw-voices-arrows button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid #6b6560;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.gw-voices-arrows button:hover {
+  border-color: var(--w-copper);
+  background: var(--w-copper);
+}
+
+.gw-voices-arrows svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Whole cards only: one on a phone, two from a tablet up; each snaps into place. */
+.gw-voices-track {
+  display: grid;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  gap: 1rem;
   max-width: 76rem;
   margin: 0 auto;
-  padding: 2rem var(--w-edge) 2.2rem;
+  padding: 0.3rem var(--w-edge) 0.6rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--w-edge);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-.gw-quotes {
-  display: grid;
-  gap: 1.8rem;
+.gw-voices-track::-webkit-scrollbar {
+  display: none;
 }
 
-.gw-quotes figure {
+.gw-voices-track:focus-visible {
+  outline: 2px solid #d9a582;
+  outline-offset: 4px;
+}
+
+.gw-voices-track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.gw-voice {
   display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.6rem;
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
   margin: 0;
-  text-align: center;
+  padding: 1.5rem 1.4rem 1.2rem;
+  border-radius: 1rem;
+  background: var(--w-page);
+  color: var(--w-ink);
+  scroll-snap-align: start;
+}
+
+.gw-voice blockquote {
+  margin: 0;
+  color: #2f2f2f;
+  font: 400 1.02rem/1.6 var(--w-serif);
+}
+
+.gw-voice blockquote::before {
+  content: '\201C';
+  display: block;
+  height: 1.6rem;
+  color: var(--w-copper);
+  font: 400 3.4rem/1 var(--w-display);
+}
+
+.gw-voice figcaption {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e6dcdc;
 }
 
 .gw-avatar {
-  object-fit: cover;
   display: grid;
   place-items: center;
-  width: 4.2rem;
-  height: 4.2rem;
+  width: 2.6rem;
+  height: 2.6rem;
   border-radius: 50%;
-  background: linear-gradient(150deg, #b9764f, var(--w-copper-dark));
+  object-fit: cover;
+  background: var(--w-copper);
   color: #fff;
-  font: 700 1.3rem var(--w-serif);
+  font: 700 1rem var(--w-serif);
 }
 
-.gw-quotes blockquote {
-  max-width: 21.5rem;
-  margin: 0;
-  color: #2f2f2f;
-  font-size: 0.86rem;
-  line-height: 1.7;
+.gw-voice-who {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+  font: 700 0.86rem var(--w-serif);
 }
 
-.gw-quotes figcaption {
-  color: var(--w-text);
-  font-size: 0.78rem;
+.gw-voice-who small {
+  overflow: hidden;
+  color: var(--w-muted);
+  font: italic 400 0.74rem var(--w-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gw-voice-piece {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+.gw-voice-piece img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gw-voices-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.gw-voices-dots button {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #6b6560;
+  cursor: pointer;
+  transition:
+    width 0.35s var(--w-ease),
+    background 0.35s var(--w-ease);
+}
+
+.gw-voices-dots button[aria-current='true'] {
+  width: 1.6rem;
+  background: var(--w-copper);
+}
+
+.gw-voices .gw-example {
+  color: #9d948e;
 }
 
 .gw-example {
@@ -875,13 +1034,8 @@ html[data-template='glow'] .shop-bubble.is-shop {
 }
 
 .gw-signup-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.gw-signup-form > .gw-joined {
-  grid-column: 1 / -1;
+  max-width: 24rem;
+  margin: 0 auto;
 }
 
 html[data-template='glow'] .gw-signup input,
@@ -1336,8 +1490,8 @@ html[data-template='glow'] .shop-checkout .shop-button {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .gw-quotes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .gw-voices-track {
+    grid-auto-columns: calc((100% - 1rem) / 2);
   }
 
   .gw-row button {
@@ -1483,8 +1637,7 @@ html[data-template='glow'] .shop-checkout .shop-button {
     font-size: 1.35rem;
   }
 
-  .gw-best,
-  .gw-reviews {
+  .gw-best {
     max-width: 72rem;
     padding-right: 0;
     padding-left: 0;
@@ -1535,11 +1688,14 @@ html[data-template='glow'] .shop-checkout .shop-button {
   }
 
   .gw-half-copy {
-    padding: 2rem 2rem 2rem 1rem;
+    gap: 1rem;
+    max-width: 36rem;
+    padding: 3rem 4.5rem;
   }
 
   .gw-half.is-flipped .gw-half-copy {
-    padding: 2rem 1rem;
+    justify-self: end;
+    padding: 3rem 4.5rem;
   }
 
   .gw-half-copy h2 {
@@ -1557,23 +1713,16 @@ html[data-template='glow'] .shop-checkout .shop-button {
     font-size: 0.9rem;
   }
 
-  .gw-compare {
-    right: 1.4rem;
-    bottom: 1rem;
-    gap: 1.2rem;
-  }
-
-  .gw-compare span {
-    width: 11.5rem;
-    height: 7.6rem;
-  }
-
   .gw-half-photo:has(.gw-chat) {
     min-height: 0;
   }
 
   .gw-banner {
     min-height: 32rem;
+  }
+
+  .gw-banner::after {
+    background: rgb(30 26 24 / 0.1);
   }
 
   .gw-banner-copy {
@@ -1603,34 +1752,82 @@ html[data-template='glow'] .shop-checkout .shop-button {
   }
 
   .gw-tiles {
-    gap: 2.4rem;
+    gap: 2rem;
+    max-width: 72rem;
+    padding: 0;
   }
 
   .gw-tile span {
-    font-size: 1.25rem;
+    font-size: 0.95rem;
   }
 
-  .gw-reviews {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
+  .gw-voices {
+    padding: 4.5rem 0 3.6rem;
   }
 
-  .gw-quotes {
-    gap: 3rem;
+  .gw-voices-head {
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 2.5rem;
+    max-width: 72rem;
+    margin-bottom: 2.2rem;
+    padding: 0;
+  }
+
+  .gw-voices-head h2 {
+    grid-column: auto;
+    font-size: 3.2rem;
+  }
+
+  .gw-voices-arrows {
+    grid-column: auto;
+  }
+
+  .gw-voices-arrows button {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .gw-voices-track {
+    grid-auto-columns: calc((100% - 2rem) / 2);
+    gap: 2rem;
+    max-width: 72rem;
+    padding-right: 0;
+    padding-left: 0;
+    scroll-padding-inline: 0;
+  }
+
+  .gw-voice {
+    gap: 1.4rem;
+    padding: 2.4rem 2.4rem 1.8rem;
+  }
+
+  .gw-voice blockquote {
+    font-size: 1.3rem;
+  }
+
+  .gw-stars svg {
+    width: 1rem;
+    height: 1rem;
   }
 
   .gw-avatar {
-    width: 5.8rem;
-    height: 5.8rem;
-    font-size: 1.8rem;
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 1.2rem;
   }
 
-  .gw-quotes blockquote {
-    font-size: 1.12rem;
+  .gw-voice-who {
+    font-size: 1rem;
   }
 
-  .gw-quotes figcaption {
-    font-size: 0.92rem;
+  .gw-voice-who small {
+    font-size: 0.85rem;
+  }
+
+  .gw-voice-piece {
+    width: 4rem;
+    height: 4rem;
   }
 
   .gw-signup-copy {
@@ -1649,9 +1846,7 @@ html[data-template='glow'] .shop-checkout .shop-button {
   }
 
   .gw-signup-form {
-    max-width: 31rem;
-    margin: 0 auto;
-    gap: 1rem 0.6rem;
+    max-width: 30rem;
   }
 
   html[data-template='glow'] .gw-signup input,

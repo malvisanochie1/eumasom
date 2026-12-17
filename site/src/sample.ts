@@ -87,6 +87,8 @@ export const sampleSchema = z.object({
     gallery: z.array(mediaKey).max(24),
     /** What each gallery photo shows, from the photo check. Missing on older samples. */
     kinds: z.array(z.string().max(20)).max(24).optional(),
+    /** Whether each gallery photo is free of prices or writing laid over it. */
+    clean: z.array(z.boolean()).max(24).optional(),
     /** Phone-sized copies (hero-sm.webp, photo-N-sm.webp) sit beside the full photos. */
     small: z.boolean().optional(),
   }),

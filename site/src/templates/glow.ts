@@ -14,6 +14,14 @@ export interface GlowProduct {
   flag?: string;
 }
 
+/** One customer's words; `piece` is what they bought, shown with its photo. */
+export interface GlowReview {
+  quote: string;
+  who: string;
+  avatar?: string;
+  piece?: { name: string; photo: string };
+}
+
 interface Story {
   photo: string;
   title: string;
@@ -39,12 +47,17 @@ export interface GlowContent {
   products: GlowProduct[];
   /** Products shown before "View all". */
   firstRow: number;
-  storyOne: Story & { compare: string[] };
+  storyOne: Story;
   storyTwo: Story;
   banner: Story;
   collections: { label: string; photo: string }[];
-  reviews: { quote: string; who: string; avatar?: string }[];
-  reviewsNote?: string;
+  reviews: {
+    title: string;
+    /** The shop's own rating, shown beside the heading when it has one. */
+    rating?: { score: string; count: string };
+    items: GlowReview[];
+    note?: string;
+  };
   signup: { photo: string; title: string; text: string };
   row: string[];
   offer: { heading: string; title: string; text: string; photo: string };
@@ -64,6 +77,89 @@ export interface GlowContent {
     sampleNote: SafeHtml;
   };
   loading: 'lazy' | 'eager';
+}
+
+const stars = (label: string) =>
+  html`<span class="gw-stars" role="img" aria-label="${label}"
+    >${icons.star}${icons.star}${icons.star}${icons.star}${icons.star}</span
+  >`;
+
+/**
+ * Testimonials as a slider of cards: one at a time on a phone, two side by side from a tablet
+ * up, moving on by itself every few seconds and by swipe, drag, arrows or dots.
+ */
+function reviewsSection(content: GlowContent, pick: (photo: string) => number | undefined) {
+  const { reviews } = content;
+  return html`<section
+    class="gw-voices"
+    id="reviews"
+    aria-labelledby="reviews-title"
+    data-carousel-root
+  >
+    <div class="gw-voices-head">
+      <h2 id="reviews-title">${reviews.title}</h2>
+      ${
+        reviews.rating
+          ? html`<p class="gw-voices-score">
+              <strong>${reviews.rating.score}</strong>
+              <span
+                >${stars(`Rated ${reviews.rating.score} out of 5`)}<small
+                  >${reviews.rating.count}</small
+                ></span
+              >
+            </p>`
+          : ''
+      }
+      <div class="gw-voices-arrows">
+        <button type="button" data-carousel-step="-1" aria-label="Previous review">
+          ${icons.chevronLeft}
+        </button>
+        <button type="button" data-carousel-step="1" aria-label="Next review">
+          ${icons.chevronRight}
+        </button>
+      </div>
+    </div>
+    <div class="gw-voices-track" data-carousel tabindex="0" aria-label="Customer reviews">
+      ${reviews.items.map(
+        (review) =>
+          html`<figure class="gw-voice">
+            ${stars('5 out of 5')}
+            <blockquote>${review.quote}</blockquote>
+            <figcaption>
+              ${
+                review.avatar
+                  ? html`<img
+                      class="gw-avatar"
+                      src="${review.avatar}"
+                      alt=""
+                      loading="${content.loading}"
+                    />`
+                  : html`<span class="gw-avatar" aria-hidden="true"
+                      >${review.who.slice(0, 1)}</span
+                    >`
+              }
+              <span class="gw-voice-who"
+                ><strong>${review.who}</strong
+                >${review.piece ? html`<small>Bought the ${review.piece.name}</small>` : ''}</span
+              >
+              ${
+                review.piece
+                  ? html`<button
+                      class="gw-voice-piece"
+                      type="button"
+                      ${viewButton(pick(review.piece.photo), review.piece.name)}
+                    >
+                      <img src="${review.piece.photo}" alt="" loading="${content.loading}" />
+                    </button>`
+                  : ''
+              }
+            </figcaption>
+          </figure>`,
+      )}
+    </div>
+    <div class="gw-voices-dots" data-carousel-dots></div>
+    ${reviews.note ? html`<p class="gw-example">${reviews.note}</p>` : ''}
+  </section>`;
 }
 
 const viewButton = (index: number | undefined, label: string) =>
@@ -190,15 +286,6 @@ export function glowMarkup(content: GlowContent): SafeHtml {
       <section class="gw-half" aria-labelledby="story-one-title">
         <div class="gw-half-photo">
           <img src="${content.storyOne.photo}" alt="" loading="${lazy}" />
-          ${
-            content.storyOne.compare.length > 0
-              ? html`<div class="gw-compare">
-                  ${content.storyOne.compare.map(
-                    (photo) => html`<span><img src="${photo}" alt="" loading="${lazy}" /></span>`,
-                  )}
-                </div>`
-              : ''
-          }
         </div>
         <div class="gw-half-copy">
           <h2 id="story-one-title">${content.storyOne.title}</h2>
@@ -267,45 +354,16 @@ export function glowMarkup(content: GlowContent): SafeHtml {
         </div>
       </section>
 
-      <section class="gw-reviews" id="reviews" aria-labelledby="reviews-title">
-        <h2 class="gw-heading" id="reviews-title">Testimonials</h2>
-        <div class="gw-quotes">
-          ${content.reviews.map(
-            (review) =>
-              html`<figure>
-                ${
-                  review.avatar
-                    ? html`<img
-                        class="gw-avatar"
-                        src="${review.avatar}"
-                        alt=""
-                        loading="${lazy}"
-                      />`
-                    : html`<span class="gw-avatar" aria-hidden="true"
-                        >${review.who.slice(0, 1)}</span
-                      >`
-                }
-                <blockquote>"${review.quote}"</blockquote>
-                <figcaption>— ${review.who}</figcaption>
-              </figure>`,
-          )}
-        </div>
-        ${content.reviewsNote ? html`<p class="gw-example">${content.reviewsNote}</p>` : ''}
-        <span class="gw-dot is-dark" aria-hidden="true"></span>
-      </section>
+      ${reviewsSection(content, pick)}
 
       <section class="gw-signup" aria-labelledby="signup-title">
         <img src="${content.signup.photo}" alt="" loading="${lazy}" />
         <div class="gw-signup-copy">
           <h2 id="signup-title">${content.signup.title}</h2>
           <p>${content.signup.text}</p>
-          <form class="gw-signup-form" data-preview-form>
-            <input type="text" placeholder="First name" aria-label="First name" />
-            <input type="text" placeholder="Last name" aria-label="Last name" />
-            <span class="gw-joined">
-              <input type="email" placeholder="Email here" aria-label="Email" />
-              <button type="submit">Sign up</button>
-            </span>
+          <form class="gw-joined gw-signup-form" data-preview-form>
+            <input type="email" placeholder="Email here" aria-label="Email" />
+            <button type="submit">Sign up</button>
           </form>
         </div>
       </section>
@@ -448,6 +506,76 @@ export function glowMarkup(content: GlowContent): SafeHtml {
 }
 
 /**
+ * Each collection shows a clean photo of a piece whose name fits it ("Tops" shows a top), no
+ * photo twice; a collection with no matching piece takes the next unused clean photo.
+ */
+function collectionTiles(
+  labels: string[],
+  pieces: { name: string; photo: string }[],
+  scene: (index: number) => string,
+): { label: string; photo: string }[] {
+  const used = new Set<string>();
+  const stem = (word: string) => word.toLowerCase().replace(/(es|s)$/, '');
+  const tiles = labels.map((label) => {
+    const words = label
+      .split(/\W+/)
+      .filter((word) => word.length > 2)
+      .map(stem);
+    const match = pieces.find(
+      (piece) =>
+        !used.has(piece.photo) &&
+        piece.name
+          .split(/\W+/)
+          .map(stem)
+          .some((word) => words.includes(word)),
+    );
+    if (match) used.add(match.photo);
+    return { label, photo: match?.photo };
+  });
+  let next = 2;
+  return tiles.map(({ label, photo }) => {
+    if (photo) return { label, photo };
+    while (used.has(scene(next)) && next < 2 + pieces.length) next += 1;
+    const chosen = scene(next);
+    used.add(chosen);
+    next += 1;
+    return { label, photo: chosen };
+  });
+}
+
+/** Example reviews for a sample, each written about the piece shown beside it. */
+function sampleReviews(name: string, hair: boolean): { quote: string; who: string }[] {
+  return [
+    {
+      quote: hair
+        ? `The quality is unreal. Soft, full and it still looks new after weeks. ${name} is my plug now.`
+        : `It fits exactly like the picture and the quality is even better in person. ${name} is my plug now.`,
+      who: 'Sandra',
+    },
+    {
+      quote: `I asked about my size at midnight and got an answer at once. Paid by card, order confirmed, delivered in two days.`,
+      who: 'Grace',
+    },
+    {
+      quote: hair
+        ? `Everyone keeps asking where I got my hair. Install was easy and it blends so well.`
+        : `I have bought three times already. Everything comes neatly packed and true to size.`,
+      who: 'Debby',
+    },
+    {
+      quote: `Paying was so easy and I got my confirmation straight away, no back and forth.`,
+      who: 'Amaka',
+    },
+    {
+      quote: hair
+        ? `Lovely texture, no shedding, and the colour is exactly what I wanted.`
+        : `The colour has not faded at all after many washes. Worth every naira.`,
+      who: 'Tolu',
+    },
+  ];
+}
+
+/**
  * A vendor's sample in the Glow layout: their name, words, products and photos in every slot.
  * The wide banner uses the shop's chosen hero photo (a clean, worn piece), so the wide crop
  * always shows a whole look, never a stray close-up.
@@ -457,6 +585,12 @@ export function glowPage(view: DemoView): SafeHtml {
   const hair = demo.niche === 'hair';
   const items = shopItems(view);
   const at = (index: number) => items[index % items.length]!;
+  // Decorative spots (stories, banner, tiles, photo row) only take photos with no price or
+  // writing laid over them, each used once where the shop has enough.
+  const clean = demo.photos.clean;
+  const plain = items.filter((_, index) => clean?.[index] !== false);
+  const scenery = plain.length >= 4 ? plain : items;
+  const scene = (index: number) => scenery[index % scenery.length]!.photo;
   const name = demo.business.name;
   const handle = demo.business.instagramHandle;
   const about = demo.copy.about;
@@ -489,16 +623,15 @@ export function glowPage(view: DemoView): SafeHtml {
     products: items.map((item) => ({ name: item.name, price: price(item), photo: item.photo })),
     firstRow: 4,
     storyOne: {
-      photo: at(0).photo,
+      photo: scene(0),
       title: hair
         ? 'Hair care products that will transform your locks'
         : 'Pieces that will transform your look',
       text: `Shop our selection: ${demo.copy.highlights.slice(0, 3).join(', ').toLowerCase()}, and more.`,
       button: 'Shop now',
-      compare: [at(1).photo, at(2).photo],
     },
     storyTwo: {
-      photo: at(3).photo,
+      photo: scene(1),
       title: hair ? 'Get your hair care goals' : 'Get your style goals',
       text: `Ask us anything about prices, ${hair ? 'lengths and textures' : 'sizes and colours'} or delivery. You get an answer on WhatsApp and Instagram at once, day or night.`,
       button: 'Shop now',
@@ -511,33 +644,33 @@ export function glowPage(view: DemoView): SafeHtml {
         : 'Shop our wide selection to find the perfect fit for your style and size',
       button: 'Order now',
     },
-    collections: labels.map((label, index) => ({ label, photo: at(index + 5).photo })),
-    reviews: [
-      {
-        quote: `I've been shopping at ${name} for a while now, and I highly recommend them to anyone looking for quality and excellent customer service.`,
-        who: 'Sandra',
-      },
-      {
-        quote: `I'm so glad I found ${name}! ${hair ? 'My hair has never looked better.' : 'Everything fits exactly like the picture.'} I paid by card and my order was confirmed at once.`,
-        who: 'Grace',
-      },
-      {
-        quote: `I love shopping at ${name}. They answered my question at midnight, delivery was quick, and I highly recommend them.`,
-        who: 'Debby',
-      },
-    ],
-    reviewsNote: "Example reviews: your customers' real reviews appear here.",
+    collections: collectionTiles(labels, scenery, scene),
+    reviews: {
+      title: 'Loved by our customers',
+      rating:
+        demo.business.rating && demo.business.reviewCount
+          ? {
+              score: demo.business.rating.toFixed(1),
+              count: `from ${demo.business.reviewCount} reviews`,
+            }
+          : undefined,
+      items: sampleReviews(name, hair).map((review, index) => ({
+        ...review,
+        piece: { name: at(index).name, photo: at(index).photo },
+      })),
+      note: "Example reviews: your customers' real reviews appear here.",
+    },
     signup: {
-      photo: at(6).photo,
+      photo: scene(6),
       title: 'Sign up for our new arrivals',
       text: 'Sign up now to get the latest news, deals and more.',
     },
-    row: [at(7).photo, at(8).photo, at(9).photo],
+    row: [scene(7), scene(8), scene(9)],
     offer: {
       heading: 'Something for you',
       title: 'Extra, extra! Your shop on your phone',
       text: 'Every order, payment and item in stock in one place. Snap a new piece, add its price, and it is in your shop in seconds. Payment is confirmed by the bank itself, never a screenshot.',
-      photo: at(10).photo,
+      photo: scene(10),
     },
     footer: {
       about,
@@ -632,7 +765,6 @@ export function glowReference(): SafeHtml {
       title: 'Hair care products that will transform your locks',
       text: 'Shop our wide selection of high-quality shampoos, conditioners, styling products, and more.',
       button: 'Shop now',
-      compare: [],
     },
     storyTwo: {
       photo: photo('split2'),
@@ -652,26 +784,29 @@ export function glowReference(): SafeHtml {
       { label: 'Shampoo', photo: photo('c3') },
       { label: 'Combs & brushes', photo: photo('c4') },
     ],
-    reviews: [
-      {
-        quote:
-          "I've been shopping at Glamore Glows for my hair care products for years, and I highly recommend Glamore Glows to anyone looking for high-quality hair care products and excellent customer service.",
-        who: 'Sandra',
-        avatar: photo('av1'),
-      },
-      {
-        quote:
-          "I'm so glad I found Glamore Glows! I have curly hair, and it can be difficult to find products that work well for me, but with Glamore Glows, I was able to find a routine that is perfect for my hair. My curls are now more defined and manageable than ever before. I'm so grateful for their help.",
-        who: 'Grace',
-        avatar: photo('av2'),
-      },
-      {
-        quote:
-          'I love shopping at Glamore Glows for my hair care products! They have a wide selection of products to choose from. I especially appreciate that they carry a variety of natural and organic hair care products. I highly recommend them to anyone looking for high-quality hair care products',
-        who: 'Debby',
-        avatar: photo('av3'),
-      },
-    ],
+    reviews: {
+      title: 'Testimonials',
+      items: [
+        {
+          quote:
+            "I've been shopping at Glamore Glows for my hair care products for years, and I highly recommend Glamore Glows to anyone looking for high-quality hair care products and excellent customer service.",
+          who: 'Sandra',
+          avatar: photo('av1'),
+        },
+        {
+          quote:
+            "I'm so glad I found Glamore Glows! I have curly hair, and it can be difficult to find products that work well for me, but with Glamore Glows, I was able to find a routine that is perfect for my hair. My curls are now more defined and manageable than ever before. I'm so grateful for their help.",
+          who: 'Grace',
+          avatar: photo('av2'),
+        },
+        {
+          quote:
+            'I love shopping at Glamore Glows for my hair care products! They have a wide selection of products to choose from. I especially appreciate that they carry a variety of natural and organic hair care products. I highly recommend them to anyone looking for high-quality hair care products',
+          who: 'Debby',
+          avatar: photo('av3'),
+        },
+      ],
+    },
     signup: {
       photo: photo('signup'),
       title: 'Sign up & save 15% off your first order',

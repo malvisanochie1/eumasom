@@ -1,5 +1,140 @@
 // The sample shop's bag, checkout and chat. Everything runs in the visitor's browser; nothing
 // typed in the checkout is sent anywhere.
+// Sliders ([data-carousel]): whole cards snap into place; arrows, dots, swipe and mouse drag
+// move them, and they move on by themselves every few seconds until the visitor takes over.
+(() => {
+  'use strict';
+
+  const still =
+    document.documentElement.hasAttribute('data-capture') ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('[data-carousel]').forEach((track) => {
+    const root = track.closest('[data-carousel-root]') || track.parentElement;
+    const cards = [...track.children];
+    const dots = root.querySelector('[data-carousel-dots]');
+    if (cards.length === 0) return;
+
+    const stride = () => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return cards[0].getBoundingClientRect().width + gap;
+    };
+    const stops = () =>
+      Math.max(1, cards.length - Math.round((track.clientWidth + 1) / stride()) + 1);
+    const current = () => Math.min(stops() - 1, Math.round(track.scrollLeft / stride()));
+    const go = (index) => {
+      const count = stops();
+      const target = ((index % count) + count) % count;
+      track.scrollTo({ left: target * stride(), behavior: still ? 'auto' : 'smooth' });
+    };
+
+    function drawDots() {
+      if (!dots) return;
+      const count = stops();
+      dots.hidden = count < 2;
+      if (dots.children.length !== count) {
+        dots.replaceChildren(
+          ...Array.from({ length: count }, (_, index) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', `Show review ${index + 1}`);
+            dot.addEventListener('click', () => go(index));
+            return dot;
+          }),
+        );
+      }
+      const active = current();
+      [...dots.children].forEach((dot, index) =>
+        dot.setAttribute('aria-current', String(index === active)),
+      );
+    }
+
+    root
+      .querySelectorAll('[data-carousel-step]')
+      .forEach((button) =>
+        button.addEventListener('click', () => go(current() + Number(button.dataset.carouselStep))),
+      );
+    track.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        go(current() + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    let frame = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(drawDots);
+    });
+    addEventListener('resize', drawDots);
+    drawDots();
+
+    // Mouse drag, like swiping on a phone; snapping settles on the nearest card afterwards.
+    let down = null;
+    track.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      down = { x: event.clientX, left: track.scrollLeft, moved: false };
+    });
+    track.addEventListener('pointermove', (event) => {
+      if (!down) return;
+      const shift = event.clientX - down.x;
+      if (!down.moved && Math.abs(shift) < 6) return;
+      if (!down.moved) {
+        down.moved = true;
+        track.classList.add('is-dragging');
+        track.setPointerCapture(event.pointerId);
+      }
+      track.scrollLeft = down.left - shift;
+    });
+    const release = () => {
+      if (!down) return;
+      const { moved, left } = down;
+      down = null;
+      track.classList.remove('is-dragging');
+      if (moved) {
+        const shift = track.scrollLeft - left;
+        const base = Math.round(left / stride());
+        go(Math.abs(shift) > stride() * 0.15 ? base + Math.sign(shift) : base);
+      }
+    };
+    track.addEventListener('pointerup', release);
+    track.addEventListener('pointercancel', release);
+    track.addEventListener('lostpointercapture', release);
+    // A drag never counts as a click on the piece's photo.
+    track.addEventListener(
+      'click',
+      (event) => {
+        if (track.dataset.dragged === 'yes') event.stopPropagation();
+      },
+      true,
+    );
+    track.addEventListener('pointerdown', () => (track.dataset.dragged = 'no'));
+    track.addEventListener('pointermove', () => {
+      if (track.classList.contains('is-dragging')) track.dataset.dragged = 'yes';
+    });
+
+    if (still) return;
+    let held = false;
+    const hold = () => (held = true);
+    const free = () => (held = false);
+    root.addEventListener('pointerenter', hold);
+    root.addEventListener('pointerleave', free);
+    root.addEventListener('focusin', hold);
+    root.addEventListener('focusout', free);
+    track.addEventListener('touchstart', hold, { passive: true });
+    track.addEventListener('touchend', () => setTimeout(free, 4000), { passive: true });
+    let seen = false;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => (seen = entries[0].isIntersecting), {
+        threshold: 0.4,
+      }).observe(track);
+    }
+    setInterval(() => {
+      if (held || !seen || document.hidden || stops() < 2) return;
+      go(current() + 1);
+    }, 6000);
+  });
+})();
+
 (() => {
   'use strict';
 

@@ -198,6 +198,8 @@ def shop_photos(
         "gallery": gallery,
         "small": True,
         "kinds": [kind or "product" for _image, kind in images[: len(gallery)]],
+        # Which photos carry no price or writing, so pages keep those for decorative spots.
+        **({"clean": [bool(flag) for flag in flags[: len(gallery)]]} if any(flags) else {}),
         # Which of the draft's photos made it, so each product keeps its own picture.
         "kept": kept[: len(gallery)],
     }
@@ -406,6 +408,7 @@ def showcase_pages(
     shop = pick_shop_showcase(storage, live)
     if shop:
         out = root / "showcase" / "shop"
+        shop = with_clean_flags(shop)
         for design in SHOP_DESIGNS:
             build_page(
                 config.site_cli,
@@ -423,6 +426,20 @@ def showcase_pages(
     if choice != chosen:
         storage.put_json(SHOWCASE_KEY, choice)
     return files
+
+
+def with_clean_flags(sample: dict) -> dict:
+    """Samples made before photos carried a clean flag still hold the photo check's writing
+    flags; when those line up with the gallery, they say which photos are clean."""
+    photos = sample.get("photos") or {}
+    text = sample.get("photoText")
+    gallery = photos.get("gallery") or []
+    if "clean" in photos or not isinstance(text, list) or len(text) < len(gallery):
+        return sample
+    clean = [not bool(flag) for flag in text[: len(gallery)]]
+    if all(clean) or not any(clean):
+        return sample
+    return {**sample, "photos": {**photos, "clean": clean}}
 
 
 def pick_shop_showcase(storage: Storage, live: set[str]) -> dict | None:
