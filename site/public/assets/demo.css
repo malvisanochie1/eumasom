@@ -1744,11 +1744,11 @@ html[data-template='folio'] .booking-dialog {
   touch-action: pan-y;
 }
 .lightbox-stage img {
-  max-width: 100%;
-  max-height: calc(100dvh - 2 * clamp(56px, 8vh, 80px));
+  /* Every photo fills the screen it can, small ones included, keeping its shape. */
+  width: 100%;
+  height: calc(100dvh - 2 * clamp(56px, 8vh, 80px));
   object-fit: contain;
-  border-radius: 12px;
-  box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.8);
+  filter: drop-shadow(0 30px 60px rgb(0 0 0 / 0.6));
   user-select: none;
   -webkit-user-drag: none;
   animation: lightbox-photo 0.45s var(--ease-out);

@@ -522,18 +522,33 @@
     };
 
     galleries.forEach((gallery) => {
-      gallery.addEventListener('click', (event) => {
-        const image = event.target.closest('img');
-        if (!image || gallery.dataset.dragged === 'true') return;
-        // The viewer always shows full-size photos, including ones the grid leaves out.
-        const listed = (gallery.dataset.photos || '').split(' ').filter(Boolean);
-        const images = [...gallery.querySelectorAll('img')].map((item) => item.getAttribute('src'));
-        photos = listed.length > 0 ? listed : images;
-        const start = photos.indexOf(image.getAttribute('src'));
-        show(start < 0 ? 0 : start);
-        box.showModal();
-      });
+      // Caught on the way down, so a photo inside a link opens in full instead of following it;
+      // the link's words still go where they point.
+      gallery.addEventListener(
+        'click',
+        (event) => {
+          // A caption laid over its photo counts as the photo.
+          const image =
+            event.target.closest('img') || event.target.closest('figure')?.querySelector('img');
+          if (!image || !gallery.contains(image)) return;
+          if (['true', 'yes'].includes(gallery.dataset.dragged)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          open(gallery, image);
+        },
+        true,
+      );
     });
+
+    function open(gallery, image) {
+      // The viewer always shows full-size photos, including ones the grid leaves out.
+      const listed = (gallery.dataset.photos || '').split(' ').filter(Boolean);
+      const images = [...gallery.querySelectorAll('img')].map((item) => item.getAttribute('src'));
+      photos = listed.length > 0 ? listed : images;
+      const start = photos.indexOf(image.getAttribute('src'));
+      show(start < 0 ? 0 : start);
+      box.showModal();
+    }
 
     document.querySelectorAll('[data-see-all]').forEach((button) => {
       button.addEventListener('click', () => {

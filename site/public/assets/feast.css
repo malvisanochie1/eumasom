@@ -503,6 +503,9 @@ html[data-template='feast'] body {
 }
 
 .fs-card-view {
+  /* Pinned to the frame, so a tall photo can't stretch the tap area past what is shown. */
+  position: absolute;
+  inset: 0;
   display: block;
   padding: 0;
   border: 0;

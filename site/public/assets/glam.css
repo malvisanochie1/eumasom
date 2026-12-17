@@ -1781,9 +1781,9 @@ html[data-template='glam'] .shop-checkout .shop-button {
 
 /* The full-picture viewer --------------------------------------------------- */
 .glam-viewer {
-  width: min(100vw, 64rem);
+  width: 100vw;
   max-width: 100vw;
-  height: min(100dvh, 52rem);
+  height: 100dvh;
   max-height: 100dvh;
   padding: 0;
   border: 0;
@@ -1823,7 +1823,7 @@ html[data-template='glam'] .shop-checkout .shop-button {
   padding: 3.4rem 0 1rem;
   min-width: 0;
   justify-self: center;
-  width: min(100%, 38rem);
+  width: min(100%, 90rem);
 }
 
 .glam-viewer img {

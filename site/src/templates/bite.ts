@@ -211,7 +211,7 @@ export function biteMarkup(content: BiteContent): SafeHtml {
         <section class="bt-about" id="about">
           <img class="bt-art bt-chef" src="${art}chef1.webp" alt="" loading="${lazy}" />
           <div class="bt-about-inner">
-            <div class="bt-polaroids">
+            <div class="bt-polaroids" data-lightbox>
               <img src="${content.about.photos[0]}" alt="" loading="${lazy}" />
               <img src="${content.about.photos[1]}" alt="" loading="${lazy}" />
             </div>
@@ -242,7 +242,7 @@ export function biteMarkup(content: BiteContent): SafeHtml {
                 html`<article class="bt-card">
                   ${
                     card.item === undefined
-                      ? html`<a class="bt-card-photo" href="${content.order.href}">
+                      ? html`<a class="bt-card-photo" href="${content.order.href}" data-lightbox>
                           <img src="${card.photo}" alt="" loading="${lazy}" />
                           <span class="bt-card-go" aria-hidden="true">${icons.arrowUpRight}</span>
                         </a>`
@@ -373,7 +373,7 @@ export function biteMarkup(content: BiteContent): SafeHtml {
                   <p>${tab.text}</p>
                   <p class="bt-strong">${tab.last}</p>
                 </div>
-                <div class="bt-dish-photos">
+                <div class="bt-dish-photos" data-lightbox>
                   ${tab.photos.map((photo) => html`<img src="${photo}" alt="" loading="${lazy}" />`)}
                 </div>
               </div>`,
@@ -417,7 +417,7 @@ export function biteMarkup(content: BiteContent): SafeHtml {
             <h2>${content.social.title}</h2>
             <p>${content.social.lead}</p>
           </div>
-          <div class="bt-mosaic">
+          <div class="bt-mosaic" data-lightbox>
             ${content.social.photos.map((photo, index) =>
               index === 1 && shop
                 ? html`<div class="bt-mosaic-chat">
@@ -476,7 +476,13 @@ export function biteMarkup(content: BiteContent): SafeHtml {
                   <div class="bt-stores-bar" aria-hidden="true">
                     <span data-carousel-progress></span>
                   </div>
-                  <div class="bt-stores" data-carousel tabindex="0" aria-label="Our restaurants">
+                  <div
+                    class="bt-stores"
+                    data-carousel
+                    data-lightbox
+                    tabindex="0"
+                    aria-label="Our restaurants"
+                  >
                     ${content.contact.stores.map(
                       (store) =>
                         html`<figure class="bt-store">

@@ -115,7 +115,7 @@ const stars = (label: string) =>
 function productCard(product: FeastProduct, rowId: string, lazy: string) {
   const testid = rowId === 'arrivals' && product.item !== undefined && product.item < 2;
   return html`<article class="fs-card">
-    <div class="fs-card-photo">
+    <div class="fs-card-photo" ${product.item === undefined ? html`data-lightbox` : ''}>
       ${
         product.item === undefined
           ? html`<img src="${product.photo}" alt="" loading="${lazy}" />`
@@ -255,7 +255,7 @@ export function feastMarkup(content: FeastContent): SafeHtml {
               <h2>${content.categories.title}</h2>
               <p>${content.categories.lead}</p>
             </div>
-            <ul class="fs-chips">
+            <ul class="fs-chips" data-lightbox>
               ${content.categories.items.map(
                 (item) =>
                   html`<li>
@@ -299,7 +299,7 @@ export function feastMarkup(content: FeastContent): SafeHtml {
               <h2>${content.cravings.title}</h2>
               <p>${content.cravings.lead}</p>
             </div>
-            <ul class="fs-craving-list">
+            <ul class="fs-craving-list" data-lightbox>
               ${content.cravings.items.map(
                 (item) =>
                   html`<li>
@@ -373,7 +373,7 @@ export function feastMarkup(content: FeastContent): SafeHtml {
               </h2>
               <p>${content.social.lead}</p>
             </div>
-            <div class="fs-grid">
+            <div class="fs-grid" data-lightbox>
               ${content.social.photos.map((photo) => html`<img src="${photo}" alt="" loading="${lazy}" />`)}
             </div>
           </div>
