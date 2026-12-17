@@ -18,6 +18,7 @@ export interface DemoView {
   heroUrl: string;
   /** The hero's subject on a clear background, published beside the page; absent if none. */
   cutoutUrl?: string;
+  offerCutUrl?: string;
   galleryUrls: string[];
   /** A photo for each offering card, matched to what the offering is where possible. */
   offeringUrls: string[];
@@ -32,6 +33,12 @@ function fileName(key: string): string {
 }
 
 /** Turns a stored sample into everything the templates need. */
+/** A photo published beside the page, or under the given base when the page sits elsewhere. */
+function besidePage(key: string | undefined, base?: string): string | undefined {
+  if (!key) return undefined;
+  return base ? `${base.replace(/\/$/, '')}/${fileName(key)}` : fileName(key);
+}
+
 export function buildView(demo: DemoPayload, options: ViewOptions): DemoView {
   const words = demo.business.name
     .replace(/[^A-Za-z0-9 ]/g, ' ')
@@ -54,11 +61,8 @@ export function buildView(demo: DemoPayload, options: ViewOptions): DemoView {
     heroUrl: options.heroBase
       ? `${options.heroBase.replace(/\/$/, '')}/${fileName(demo.photos.hero)}`
       : fileName(demo.photos.hero),
-    cutoutUrl: demo.photos.cutout
-      ? options.heroBase
-        ? `${options.heroBase.replace(/\/$/, '')}/${fileName(demo.photos.cutout)}`
-        : fileName(demo.photos.cutout)
-      : undefined,
+    cutoutUrl: besidePage(demo.photos.cutout, options.heroBase),
+    offerCutUrl: besidePage(demo.photos.offerCutout, options.heroBase),
     galleryUrls,
     offeringUrls: matchOfferingPhotos(
       demo,

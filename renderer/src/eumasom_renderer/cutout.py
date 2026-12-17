@@ -148,12 +148,21 @@ def to_rgba(image: np.ndarray, mask: np.ndarray, pad: float = 0.03) -> np.ndarra
     return rgba[top:bottom, left:right]
 
 
-def best_cutout(images: list[np.ndarray], min_score: float = MIN_SCORE) -> Cutout | None:
-    """Tries each photo and keeps the one whose subject separates best, if any is good enough."""
-    best: Cutout | None = None
+def ranked_cutouts(
+    images: list[np.ndarray], keep: int = 1, min_score: float = MIN_SCORE
+) -> list[Cutout]:
+    """Tries each photo and returns the cleanest cutouts, best first, that are good enough."""
+    found: list[Cutout] = []
     for index, image in enumerate(images[:MAX_CANDIDATES]):
         mask = subject_mask(image)
         score = cut_score(mask)
-        if score >= min_score and (best is None or score > best.score):
-            best = Cutout(index, score, to_rgba(image, mask))
-    return best
+        if score >= min_score:
+            found.append(Cutout(index, score, to_rgba(image, mask)))
+    found.sort(key=lambda cut: cut.score, reverse=True)
+    return found[:keep]
+
+
+def best_cutout(images: list[np.ndarray], min_score: float = MIN_SCORE) -> Cutout | None:
+    """The one photo whose subject separates best, if any is good enough."""
+    ranked = ranked_cutouts(images, 1, min_score)
+    return ranked[0] if ranked else None

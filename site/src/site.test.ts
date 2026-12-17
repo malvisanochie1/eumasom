@@ -262,6 +262,59 @@ describe('Bite, the restaurant design', () => {
   });
 });
 
+describe('Feast, the food delivery design', () => {
+  const food = sampleSchema.parse({
+    ...sample,
+    slug: 'mama-kitchen-lagos-abcde',
+    niche: 'boutique',
+    template: 'feast',
+    business: { ...sample.business, name: 'Mama <b>Kitchen</b>', state: 'Lagos' },
+    products: [
+      { name: 'Suya Platter', price: 6500 },
+      { name: 'Chicken Shawarma', price: 4500 },
+    ],
+    photos: {
+      hero: 'media/mama-kitchen-lagos-abcde/hero.webp',
+      cutout: 'media/mama-kitchen-lagos-abcde/hero-cut.webp',
+      offerCutout: 'media/mama-kitchen-lagos-abcde/offer-cut.webp',
+      gallery: [
+        'media/mama-kitchen-lagos-abcde/photo-1.webp',
+        'media/mama-kitchen-lagos-abcde/photo-2.webp',
+      ],
+    },
+  });
+
+  it('publishes its reference page with every in-page link going somewhere', () => {
+    const page = renderStaticPages()['designs/feast/reference/index.html']!;
+    expect(page).toContain('data-template="feast"');
+    expect(page).toContain('/feast.css?v=');
+    expect(page).toContain('Foodly');
+    for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
+      expect(page).toContain(`id="${target}"`);
+  });
+
+  it("builds a business's page: two cutouts, shop features, no invented claims", () => {
+    const page = renderSample(food, options)['index.html'];
+    expect(page).toContain('src="hero-cut.webp"');
+    expect(page).toContain('src="offer-cut.webp"');
+    expect(page).toContain('fs-hero-art is-dish');
+    for (const hook of ['hero-shop', 'add-0', 'add-1', 'cart-open', 'chat-demo', 'owner-view'])
+      expect(page).toContain(`data-testid="${hook}"`);
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-viewer');
+    expect(page).toContain('Example reviews');
+    for (const claim of ['®', '30%', '28 min', 'Foodly', '<b>Kitchen</b>', 'sizes S to XL'])
+      expect(page, claim).not.toContain(claim);
+  });
+
+  it('falls back to the plain hero photo when no clean cutout was made', () => {
+    const { cutout: _a, offerCutout: _b, ...photos } = food.photos;
+    const page = renderSample({ ...food, photos }, options)['index.html'];
+    expect(page).toContain('fs-hero-art is-photo');
+    expect(page).not.toContain('-cut.webp');
+  });
+});
+
 describe('static pages', () => {
   it('keeps samples out of search engines', () => {
     expect(renderStaticPages()['robots.txt']).toContain('Disallow: /d/');

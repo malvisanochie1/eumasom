@@ -29,6 +29,7 @@ export const sampleSchema = z.object({
     'glam',
     'glow',
     'bite',
+    'feast',
   ]),
   business: z.object({
     name: shortText(80),
@@ -87,6 +88,8 @@ export const sampleSchema = z.object({
     hero: mediaKey,
     /** The hero's subject with its background removed, for designs that float one dish. */
     cutout: mediaKey.optional(),
+    /** A second cutout, for designs with a featured dish further down. */
+    offerCutout: mediaKey.optional(),
     gallery: z.array(mediaKey).max(24),
     /** What each gallery photo shows, from the photo check. Missing on older samples. */
     kinds: z.array(z.string().max(20)).max(24).optional(),

@@ -145,3 +145,24 @@ def test_a_cutout_is_cropped_to_its_subject_and_fades_where_the_frame_cuts_it():
     assert rgba.shape[2] == 4 and rgba.shape[0] < 200
     edge = to_rgba(image, np.ones((200, 200), "float32"))
     assert edge[0, 100, 3] == 0 and edge[100, 100, 3] == 255
+
+
+def test_cutouts_are_ranked_best_first_and_weak_ones_are_left_out(monkeypatch):
+    import numpy as np
+
+    from eumasom_renderer import cutout
+
+    def mask(size):
+        plate = np.zeros((200, 200), "float32")
+        plate[100 - size : 100 + size, 100 - size : 100 + size] = 1.0
+        return plate
+
+    masks = {0: np.zeros((200, 200), "float32"), 1: mask(40), 2: mask(70)}
+    monkeypatch.setattr(cutout, "subject_mask", lambda image: masks[int(image[0, 0, 0])])
+    images = [np.full((200, 200, 3), index, "uint8") for index in range(3)]
+
+    ranked = cutout.ranked_cutouts(images, keep=2)
+    assert len(ranked) == 2
+    assert ranked[0].score >= ranked[1].score
+    assert 0 not in {cut.index for cut in ranked}
+    assert cutout.best_cutout(images).index == ranked[0].index

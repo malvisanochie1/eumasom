@@ -1,0 +1,1531 @@
+/* Feast: a bright food-delivery page on warm cream with white cards and an orange-red accent.
+   Phone first. From 1100px wide the page scales with the screen (1rem is 16px at 1440px), so it
+   keeps the reference's proportions on every laptop. */
+
+html[data-template='feast'] {
+  --fs-cream: #f2eee9;
+  --fs-paper: #f8f7f3;
+  --fs-card: #fff;
+  --fs-ink: #15130f;
+  --fs-text: #6b6560;
+  --fs-muted: #9a948d;
+  --fs-line: #e8e3dc;
+  --fs-orange: #c7491e;
+  --fs-orange-dark: #a93b16;
+  --fs-red: #a01820;
+  --fs-gold: #dba452;
+  --fs-star: #c7491e;
+  --fs-serif: 'DM Serif Display', Georgia, serif;
+  --fs-sans: 'Inter', system-ui, sans-serif;
+  --fs-edge: 1.1rem;
+  --fs-width: 81.25rem;
+  --fs-radius: 0.9rem;
+  --fs-shadow: 0 1px 2px rgb(21 19 15 / 0.04), 0 8px 24px rgb(21 19 15 / 0.04);
+  --fs-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  background: var(--fs-paper);
+  scroll-behavior: smooth;
+}
+
+html[data-template='feast'] body {
+  margin: 0;
+  background: var(--fs-paper);
+  color: var(--fs-ink);
+  font: 400 1rem/1.5 var(--fs-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.fs-page {
+  position: relative;
+  overflow-x: clip;
+}
+
+.fs-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.fs-page a {
+  color: inherit;
+}
+
+.fs-page h1,
+.fs-page h2,
+.fs-page h3,
+.fs-page p {
+  margin: 0;
+}
+
+.fs-wrap {
+  max-width: var(--fs-width);
+  margin: 0 auto;
+  padding: 0 var(--fs-edge);
+}
+
+/* Buttons ------------------------------------------------------------------------------- */
+.fs-button {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fs-orange);
+  color: #fff !important;
+  font: 600 0.92rem var(--fs-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--fs-ease);
+}
+
+.fs-button:hover {
+  background: var(--fs-orange-dark);
+}
+
+.fs-button:active,
+.fs-outline:active {
+  transform: translateY(1px);
+}
+
+.fs-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 1.6rem;
+  border: 1.5px solid var(--fs-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fs-ink);
+  font: 600 0.8rem var(--fs-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.fs-outline:hover {
+  background: var(--fs-ink);
+  color: #fff;
+}
+
+.fs-outline-big {
+  min-height: 3rem;
+  font-size: 0.92rem;
+}
+
+/* Header ------------------------------------------------------------------------------- */
+.fs-head {
+  background: var(--fs-cream);
+}
+
+.fs-head-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.3rem;
+}
+
+.fs-page .fs-logo {
+  display: inline-grid;
+  justify-items: end;
+  color: var(--fs-red);
+  line-height: 0.9;
+  text-decoration: none;
+}
+
+.fs-logo-name {
+  font:
+    400 1.75rem/0.95 'Lilita One',
+    var(--fs-serif);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* Long business names keep the logo on one line at a sensible size. */
+.fs-logo.is-long .fs-logo-name {
+  font-size: 1.2rem;
+}
+
+.fs-logo-note {
+  margin-top: 0.1rem;
+  padding-top: 0.12rem;
+  border-top: 1.5px solid currentColor;
+  color: var(--fs-ink);
+  font: 700 0.42rem var(--fs-sans);
+  letter-spacing: 0.08em;
+}
+
+.fs-nav {
+  display: none;
+}
+
+.fs-nav a {
+  color: var(--fs-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.fs-nav a:first-child,
+.fs-nav a:hover {
+  color: var(--fs-ink);
+  font-weight: 600;
+}
+
+.fs-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.fs-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--fs-ink);
+  box-shadow: 0 1px 3px rgb(21 19 15 / 0.08);
+  cursor: pointer;
+}
+
+.fs-tool svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.fs-tools > .fs-tool:not(button) {
+  display: none;
+}
+
+.fs-count {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  min-width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: var(--fs-orange);
+  color: #fff;
+  font: 700 0.58rem/1rem var(--fs-sans);
+  text-align: center;
+}
+
+.fs-count[data-cart-count]:not(.is-on) {
+  transform: scale(0);
+}
+
+.fs-count {
+  transition: transform 0.3s var(--fs-ease);
+}
+
+.fs-order {
+  display: none;
+}
+
+/* Hero ---------------------------------------------------------------------------------- */
+.fs-hero {
+  background: var(--fs-cream);
+}
+
+.fs-hero-inner {
+  display: grid;
+  gap: 1.6rem;
+  padding-top: 1.4rem;
+}
+
+.fs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--fs-text);
+  font-size: 0.72rem;
+}
+
+.fs-pill span {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #f2b632;
+}
+
+.fs-hero h1 {
+  margin-top: 1.4rem;
+  font: 400 3.1rem/1.08 var(--fs-serif);
+  letter-spacing: -0.01em;
+}
+
+.fs-hero h1 em {
+  display: block;
+  color: var(--fs-red);
+  font-style: italic;
+}
+
+.fs-hero-lead {
+  max-width: 28rem;
+  margin-top: 1.1rem !important;
+  color: var(--fs-text);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.fs-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 1.6rem !important;
+}
+
+.fs-proof {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2.2rem !important;
+}
+
+.fs-proof img {
+  height: 2.9rem;
+}
+
+.fs-proof > span {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.fs-proof-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fs-proof-score strong {
+  font-size: 1.05rem;
+}
+
+.fs-proof small {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.fs-stars {
+  display: inline-flex;
+  gap: 0.08rem;
+  color: var(--fs-star);
+}
+
+.fs-stars svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.fs-hero-art {
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 30rem);
+}
+
+.fs-hero-art.is-photo img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 1.4rem 3rem rgb(21 19 15 / 0.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-capture]) .fs-hero-art img {
+    animation: fs-rise 1s var(--fs-ease) both;
+  }
+
+  html:not([data-capture]) .fs-hero-copy > * {
+    animation: fs-rise 0.8s var(--fs-ease) both;
+  }
+
+  html:not([data-capture]) .fs-hero-copy > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  html:not([data-capture]) .fs-hero-copy > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  html:not([data-capture]) .fs-hero-copy > :nth-child(n + 4) {
+    animation-delay: 0.24s;
+  }
+}
+
+@keyframes fs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+/* Section titles ------------------------------------------------------------------------ */
+.fs-title {
+  text-align: center;
+}
+
+.fs-title h2,
+.fs-row-head h2 {
+  font: 400 1.75rem/1.1 var(--fs-serif);
+}
+
+.fs-title h2 a {
+  text-decoration: none;
+}
+
+.fs-title p,
+.fs-row-head p {
+  margin-top: 0.35rem !important;
+  color: var(--fs-muted);
+  font-size: 0.78rem;
+}
+
+/* Categories ---------------------------------------------------------------------------- */
+.fs-categories {
+  padding: 3rem 0 2rem;
+}
+
+.fs-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 1.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-chips a {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 1.2rem 0.4rem 1rem;
+  border-radius: var(--fs-radius);
+  background: var(--fs-card);
+  box-shadow: var(--fs-shadow);
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.3s var(--fs-ease);
+}
+
+.fs-chips a:hover {
+  transform: translateY(-3px);
+}
+
+.fs-chips img {
+  width: 3.4rem;
+  height: 3.4rem;
+  margin-bottom: 0.7rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fs-chips strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.fs-chips small {
+  color: var(--fs-muted);
+  font-size: 0.68rem;
+}
+
+/* Product rows -------------------------------------------------------------------------- */
+.fs-row {
+  padding: 2.4rem 0;
+}
+
+.fs-row.is-tinted {
+  background: var(--fs-cream);
+}
+
+.fs-row-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fs-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+.fs-card {
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr;
+  padding: 0.75rem;
+  border-radius: var(--fs-radius);
+  background: var(--fs-card);
+  box-shadow: var(--fs-shadow);
+}
+
+.fs-card-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 290 / 177;
+  overflow: hidden;
+  border-radius: 0.6rem;
+}
+
+.fs-card-photo img,
+.fs-card-view {
+  width: 100%;
+  height: 100%;
+}
+
+.fs-card-photo img {
+  object-fit: contain;
+  transition: transform 0.6s var(--fs-ease);
+}
+
+.fs-card:hover .fs-card-photo img {
+  transform: scale(1.05);
+}
+
+.fs-card-view {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* A business's own photos are full photos, so they fill the frame instead. */
+.fs-card-view img {
+  object-fit: cover;
+}
+
+.fs-badge {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  background: var(--fs-orange);
+  color: #fff;
+  font: 700 0.52rem var(--fs-sans);
+  letter-spacing: 0.04em;
+}
+
+.fs-heart {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #4a4540;
+  cursor: pointer;
+}
+
+.fs-heart svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.fs-heart[aria-pressed='true'] {
+  color: var(--fs-orange);
+}
+
+.fs-heart[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.fs-card h3 {
+  margin-top: 0.9rem;
+  font: 600 0.88rem/1.3 var(--fs-sans);
+}
+
+.fs-card-text {
+  min-height: 1.1em;
+  margin-top: 0.25rem !important;
+  overflow: hidden;
+  color: var(--fs-muted);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.6rem !important;
+  color: var(--fs-muted);
+  font-size: 0.66rem;
+}
+
+.fs-card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.fs-rate svg {
+  width: 0.72rem;
+  height: 0.72rem;
+  color: var(--fs-star);
+}
+
+.fs-rate strong {
+  color: var(--fs-ink);
+  font-weight: 600;
+}
+
+.fs-time svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.fs-card-foot {
+  display: flex;
+  align-self: end;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.9rem !important;
+}
+
+.fs-card-foot strong {
+  font-size: 0.95rem;
+}
+
+.fs-plus {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fs-orange);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--fs-ease);
+}
+
+.fs-plus:hover {
+  background: var(--fs-orange-dark);
+  transform: scale(1.08);
+}
+
+.fs-plus svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2.4;
+}
+
+/* Special offer ------------------------------------------------------------------------- */
+.fs-offer {
+  position: relative;
+  overflow: hidden;
+  padding: 2.6rem 0 2.2rem;
+  background:
+    radial-gradient(120% 60% at 30% 118%, #ece7e0 0 48%, transparent 48.4%), var(--fs-paper);
+}
+
+.fs-offer-inner {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+}
+
+.fs-offer h2 {
+  font: 400 2.5rem/1.05 var(--fs-serif);
+}
+
+.fs-offer-copy p {
+  margin: 0.6rem 0 1.4rem !important;
+  color: var(--fs-text);
+  font-size: 0.9rem;
+}
+
+.fs-offer-art {
+  position: relative;
+  width: min(100%, 24rem);
+  justify-self: end;
+}
+
+.fs-doodle {
+  position: absolute;
+  top: -4%;
+  left: -2%;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  width: 58%;
+  aspect-ratio: 277 / 173;
+  padding-left: 18%;
+  box-sizing: border-box;
+  color: var(--fs-gold);
+  font:
+    500 2rem/0.78 'Caveat',
+    cursive;
+  transform: rotate(-10deg);
+}
+
+.fs-doodle::before {
+  content: '';
+  position: absolute;
+  inset: 4% 2%;
+  border: 2.5px solid currentColor;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+}
+
+.fs-doodle span:last-child {
+  margin-left: 0.9em;
+}
+
+.fs-leaf {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.fs-leaf.is-left {
+  left: 1.5%;
+  width: 4.5rem;
+}
+
+.fs-leaf.is-right {
+  right: 0;
+  width: 6rem;
+}
+
+/* Order by craving ---------------------------------------------------------------------- */
+.fs-cravings {
+  padding: 3rem 0 1.5rem;
+}
+
+.fs-craving-list,
+.fs-perk-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-craving-list a {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.6rem 0.5rem 1.4rem;
+  border-radius: var(--fs-radius);
+  background: var(--fs-card);
+  box-shadow: var(--fs-shadow);
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.3s var(--fs-ease);
+}
+
+.fs-craving-list a:hover {
+  transform: translateY(-3px);
+}
+
+.fs-craving-list img {
+  width: 4.4rem;
+  height: 4.4rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fs-craving-list strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.fs-craving-list small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--fs-muted);
+  font-size: 0.68rem;
+}
+
+.fs-craving-list small svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+/* Why choose ---------------------------------------------------------------------------- */
+.fs-perks {
+  padding: 3rem 0 3.6rem;
+}
+
+.fs-perk-list li {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  min-height: 9rem;
+  padding: 1rem;
+  border-radius: var(--fs-radius);
+  background: var(--fs-card);
+  box-shadow: var(--fs-shadow);
+}
+
+.fs-perk-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-bottom: 1.1rem;
+  border-radius: 50%;
+  background: var(--fs-orange);
+  color: #fff;
+}
+
+.fs-perk-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.fs-perk-list strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.fs-perk-list small {
+  color: var(--fs-muted);
+  font-size: 0.7rem;
+}
+
+/* Reviews and social -------------------------------------------------------------------- */
+.fs-reviews {
+  padding: 3.4rem 0 2.4rem;
+  background: var(--fs-cream);
+}
+
+/* One whole review at a time on a phone, sliding sideways. */
+.fs-review-list {
+  display: grid;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  gap: var(--fs-edge);
+  margin-top: 1.8rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.fs-review-list::-webkit-scrollbar {
+  display: none;
+}
+
+.fs-review {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.6rem 1.5rem;
+  border-radius: var(--fs-radius);
+  background: var(--fs-card);
+  scroll-snap-align: start;
+}
+
+.fs-review blockquote {
+  max-width: 17rem;
+  margin: 0;
+  color: #34302b;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.fs-review figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.6rem;
+}
+
+.fs-review figcaption img,
+.fs-initial {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fs-initial {
+  display: grid;
+  place-items: center;
+  background: var(--fs-orange);
+  color: #fff;
+  font-weight: 600;
+}
+
+.fs-review figcaption span {
+  display: grid;
+}
+
+.fs-review strong {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.fs-review small {
+  color: var(--fs-muted);
+  font-size: 0.68rem;
+}
+
+.fs-note {
+  margin-top: 1rem !important;
+  color: var(--fs-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.fs-social {
+  padding: 2rem 0 3.4rem;
+  background: var(--fs-cream);
+}
+
+.fs-social .fs-title h2 {
+  font-size: 1.55rem;
+}
+
+.fs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.fs-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+/* Chat and owner view, on a business's own page ----------------------------------------- */
+.fs-helpers {
+  padding: 3rem 0;
+  background: var(--fs-paper);
+}
+
+.fs-helpers-inner {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.fs-chat,
+.fs-owner {
+  padding: 1.1rem;
+  border-radius: var(--fs-radius);
+  background: var(--fs-card);
+  box-shadow: var(--fs-shadow);
+}
+
+.fs-chat-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem !important;
+}
+
+.fs-chat-top > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--fs-orange);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.fs-chat-top strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.fs-chat-top small {
+  color: var(--fs-muted);
+  font-size: 0.72rem;
+}
+
+.fs-chat ol {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+
+.fs-chat .shop-bubble.is-them {
+  background: var(--fs-cream);
+  color: var(--fs-ink);
+}
+
+.fs-chat .shop-bubble.is-shop {
+  background: var(--fs-orange);
+  color: #fff;
+}
+
+.fs-owner-title {
+  margin-bottom: 0.8rem !important;
+  font: 400 1.25rem var(--fs-serif);
+}
+
+.fs-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.fs-owner-stats p {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem;
+  border-radius: 0.55rem;
+  background: var(--fs-cream);
+}
+
+.fs-owner-stats span {
+  color: var(--fs-muted);
+  font-size: 0.72rem;
+}
+
+.fs-owner-stats strong {
+  font-size: 1.05rem;
+}
+
+.fs-owner ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-owner li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.fs-owner li img {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.45rem;
+  object-fit: cover;
+}
+
+.fs-owner li span {
+  display: grid;
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-owner li small {
+  color: var(--fs-muted);
+  font-size: 0.72rem;
+}
+
+.fs-owner li em {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(199 73 30 / 0.12);
+  color: var(--fs-orange);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Footer -------------------------------------------------------------------------------- */
+.fs-foot {
+  padding: 1.6rem 0 1.8rem;
+  border-top: 1px solid var(--fs-line);
+  background: var(--fs-paper);
+}
+
+.fs-foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  color: var(--fs-muted);
+  font-size: 0.78rem;
+}
+
+/* Tablets ------------------------------------------------------------------------------- */
+@media (min-width: 640px) {
+  html[data-template='feast'] {
+    --fs-edge: 2rem;
+  }
+
+  .fs-tools > .fs-tool:not(button),
+  .fs-order {
+    display: grid;
+  }
+
+  .fs-order {
+    display: inline-flex;
+  }
+
+  .fs-chips {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .fs-chips li {
+    flex: 0 1 calc((100% - 5 * 0.7rem) / 6);
+  }
+
+  .fs-cards,
+  .fs-craving-list,
+  .fs-perk-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fs-review-list {
+    grid-auto-columns: calc((100% - 2 * var(--fs-edge)) / 3);
+  }
+
+  .fs-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .fs-offer-inner,
+  .fs-helpers-inner {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+
+/* Laptops: the reference's own layout, scaled with the screen ---------------------------- */
+@media (min-width: 1100px) {
+  html[data-template='feast'] {
+    --fs-edge: 0rem;
+    font-size: calc(100vw / 90);
+  }
+
+  .fs-head-inner {
+    min-height: 6.6rem;
+    padding-top: 0.4rem;
+  }
+
+  .fs-logo-name {
+    font-size: 2.35rem;
+  }
+
+  .fs-logo-note {
+    font-size: 0.5rem;
+  }
+
+  .fs-nav {
+    display: flex;
+    gap: 2.6rem;
+    margin-left: 13rem;
+  }
+
+  .fs-nav a {
+    font-size: 0.9rem;
+  }
+
+  .fs-tools {
+    gap: 0.9rem;
+  }
+
+  .fs-tool {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  .fs-order {
+    min-height: 2.75rem;
+    margin-left: 1.2rem;
+    padding: 0 3.6rem;
+    font-size: 0.88rem;
+  }
+
+  .fs-hero-inner {
+    position: relative;
+    display: block;
+    height: 43.75rem;
+    padding: 0;
+  }
+
+  .fs-hero-copy {
+    position: absolute;
+    top: 6.5rem;
+    left: 0;
+    width: 36rem;
+  }
+
+  .fs-pill {
+    padding: 0.55rem 1.05rem;
+    font-size: 0.76rem;
+  }
+
+  .fs-hero h1 {
+    margin-top: 1.95rem;
+    font-size: 5rem;
+    line-height: 1.075;
+  }
+
+  .fs-hero-lead {
+    max-width: 28rem;
+    margin-top: 1.5rem !important;
+    font-size: 1.07rem;
+    line-height: 1.75;
+  }
+
+  .fs-hero-actions {
+    gap: 1rem;
+    margin-top: 2.85rem !important;
+  }
+
+  .fs-hero-actions .fs-button,
+  .fs-outline-big {
+    min-height: 3.4rem;
+    font-size: 0.95rem;
+  }
+
+  .fs-hero-actions .fs-button {
+    padding: 0 3.6rem;
+  }
+
+  .fs-outline-big {
+    padding: 0 2.8rem;
+  }
+
+  .fs-proof {
+    margin-top: 5.4rem !important;
+  }
+
+  .fs-proof img {
+    height: 3.7rem;
+  }
+
+  .fs-proof-score strong {
+    font-size: 1.15rem;
+  }
+
+  .fs-hero-art {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0;
+    width: 45.75rem;
+  }
+
+  .fs-hero-art.is-photo {
+    right: 3rem;
+    bottom: 3rem;
+    width: 36rem;
+  }
+
+  .fs-hero-art.is-dish {
+    top: 50%;
+    right: 1rem;
+    bottom: auto;
+    width: 40rem;
+    transform: translateY(-46%);
+  }
+
+  .fs-logo.is-long .fs-logo-name {
+    font-size: 1.9rem;
+  }
+
+  /* A long name takes the room the reference left before the menu. */
+  .fs-logo.is-long + .fs-nav {
+    margin-left: auto;
+    margin-right: 1.5rem;
+  }
+
+  .fs-title h2,
+  .fs-row-head h2 {
+    font-size: 2.2rem;
+  }
+
+  .fs-title p,
+  .fs-row-head p {
+    font-size: 0.8rem;
+  }
+
+  .fs-categories {
+    padding: 5.3rem 0 4rem;
+  }
+
+  .fs-chips {
+    gap: 1.6rem;
+    margin-top: 2.1rem;
+  }
+
+  .fs-chips li {
+    flex: 0 0 11.6rem;
+  }
+
+  .fs-chips a {
+    height: 11.45rem;
+    box-sizing: border-box;
+    padding: 2.25rem 0.5rem 0;
+    align-content: start;
+  }
+
+  .fs-chips img {
+    width: 3.9rem;
+    height: 3.9rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .fs-chips strong {
+    font-size: 0.88rem;
+  }
+
+  .fs-row {
+    padding: 2.4rem 0 5.6rem;
+  }
+
+  .fs-row.is-tinted {
+    padding-top: 6rem;
+  }
+
+  .fs-outline {
+    min-height: 2.75rem;
+    padding: 0 3rem;
+    font-size: 0.8rem;
+  }
+
+  .fs-cards {
+    gap: 2.06rem;
+    margin-top: 3.1rem;
+  }
+
+  .fs-card {
+    min-height: 22rem;
+    box-sizing: border-box;
+    padding: 1.05rem 1.4rem 1.3rem;
+  }
+
+  .fs-card-photo {
+    aspect-ratio: auto;
+    height: 11.05rem;
+  }
+
+  .fs-badge {
+    top: 0.35rem;
+    left: 0;
+    padding: 0.28rem 0.65rem;
+    font-size: 0.58rem;
+  }
+
+  .fs-heart {
+    top: 0.2rem;
+    right: -0.4rem;
+  }
+
+  .fs-card h3 {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  .fs-card-text {
+    font-size: 0.72rem;
+  }
+
+  .fs-card-meta {
+    margin-top: 0.75rem !important;
+    font-size: 0.7rem;
+  }
+
+  .fs-card-foot strong {
+    font-size: 1.05rem;
+  }
+
+  .fs-plus {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  .fs-offer {
+    height: 26rem;
+    box-sizing: border-box;
+    padding: 0;
+  }
+
+  .fs-offer-inner {
+    display: block;
+    height: 100%;
+  }
+
+  .fs-offer-copy {
+    position: absolute;
+    top: 5.4rem;
+    left: 2.5rem;
+  }
+
+  .fs-offer h2 {
+    font-size: 3.75rem;
+  }
+
+  .fs-offer-copy p {
+    margin: 1rem 0 2.35rem !important;
+    font-size: 0.95rem;
+  }
+
+  .fs-offer-copy .fs-button {
+    min-height: 3.35rem;
+    padding: 0 3.6rem;
+  }
+
+  .fs-offer-art {
+    position: absolute;
+    top: 1.05rem;
+    left: 54.9rem;
+    width: 29.25rem;
+  }
+
+  .fs-doodle {
+    top: -0.2rem;
+    left: -10.9rem;
+    width: 17.3rem;
+    font-size: 3.9rem;
+  }
+
+  .fs-leaf.is-left {
+    left: 1.45rem;
+    width: 5.8rem;
+  }
+
+  .fs-leaf.is-right {
+    width: 8.7rem;
+  }
+
+  .fs-cravings {
+    padding: 4.7rem 0 3rem;
+  }
+
+  .fs-craving-list {
+    grid-template-columns: repeat(4, 18.8rem);
+    justify-content: center;
+    gap: 1.55rem;
+    margin-top: 2.4rem;
+  }
+
+  .fs-craving-list a {
+    height: 14.5rem;
+    box-sizing: border-box;
+    padding: 3.05rem 0.5rem 0;
+    align-content: start;
+  }
+
+  .fs-craving-list img {
+    width: 5.6rem;
+    height: 5.6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .fs-perks {
+    padding: 4.6rem 0 5.6rem;
+  }
+
+  .fs-perk-list {
+    grid-template-columns: repeat(4, 18.95rem);
+    justify-content: center;
+    gap: 1.7rem;
+    margin-top: 3.1rem;
+  }
+
+  .fs-perk-list li {
+    min-height: 12.45rem;
+    padding: 1.45rem 1.1rem;
+  }
+
+  .fs-perk-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: 1.45rem;
+  }
+
+  .fs-perk-list strong {
+    font-size: 0.88rem;
+  }
+
+  .fs-reviews {
+    padding: 5.8rem 0 3rem;
+  }
+
+  .fs-review-list {
+    grid-auto-columns: 25.55rem;
+    justify-content: center;
+    gap: 2.05rem;
+    margin-top: 3.3rem;
+    overflow: visible;
+  }
+
+  .fs-review {
+    height: 14.25rem;
+    box-sizing: border-box;
+    padding: 2.1rem 1.6rem;
+    gap: 1.25rem;
+  }
+
+  .fs-review blockquote {
+    max-width: 16.5rem;
+    font-size: 0.82rem;
+  }
+
+  .fs-review figcaption {
+    margin-top: 1rem;
+  }
+
+  .fs-social {
+    padding: 3.5rem 0 4rem;
+  }
+
+  .fs-social .fs-title h2 {
+    font-size: 1.65rem;
+  }
+
+  .fs-grid {
+    grid-template-columns: repeat(6, 11.85rem);
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 2.1rem;
+  }
+
+  .fs-helpers-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    max-width: 64rem;
+  }
+}
