@@ -21,7 +21,7 @@ class Business(BaseModel):
 class Draft(BaseModel, extra="allow"):
     version: Literal[1]
     slug: str
-    niche: Literal["boutique", "hair", "shortlet", "event_centre"]
+    niche: Literal["hair", "beauty", "boutique", "food", "shortlet", "event_centre"]
     template: Literal[
         "haven",
         "venue",
@@ -59,7 +59,7 @@ class Draft(BaseModel, extra="allow"):
         return value
 
 
-SHOP_NICHES = ("boutique", "hair")
+SHOP_NICHES = ("hair", "beauty", "boutique", "food")
 
 
 class RenderJob(BaseModel):

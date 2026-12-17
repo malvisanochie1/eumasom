@@ -45,6 +45,8 @@ export function templateFor(demo: DemoPayload): PageTemplate {
   if (demo.template === 'bite') return 'bite';
   if (demo.template === 'feast') return 'feast';
   if (demo.template === 'crown') return 'crown';
+  if (demo.niche === 'beauty' && demo.template !== 'glam') return 'glow';
+  if (demo.niche === 'food' && demo.template !== 'glam') return 'feast';
   if (demo.template === 'glam' || demo.niche === 'boutique' || demo.niche === 'hair') return 'glam';
   if (PICKED.includes(demo.template)) return demo.template as PageTemplate;
   return demo.niche === 'event_centre' ? 'classic' : 'nest';

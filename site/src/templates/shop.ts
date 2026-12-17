@@ -18,12 +18,16 @@ export interface ShopItem {
 const EXAMPLE_PRICES = {
   boutique: [28_000, 18_500, 35_000, 22_000, 45_000, 15_000],
   hair: [185_000, 145_000, 230_000, 120_000, 260_000, 98_000],
+  beauty: [12_500, 8_000, 18_000, 6_500, 25_000, 9_500],
+  food: [6_500, 4_500, 12_000, 3_500, 25_000, 5_000],
 } as const;
+
+type PriceNiche = keyof typeof EXAMPLE_PRICES;
 
 /** The shop's items with a photo and a price each, in the order of their posts. */
 export function shopItems(view: DemoView): ShopItem[] {
   const { demo } = view;
-  const niche = demo.niche === 'hair' ? 'hair' : 'boutique';
+  const niche: PriceNiche = demo.niche in EXAMPLE_PRICES ? (demo.niche as PriceNiche) : 'boutique';
   const photos = view.galleryUrls.length > 0 ? view.galleryUrls : [view.heroUrl];
   const source =
     demo.products && demo.products.length > 0
@@ -65,13 +69,17 @@ export function chatScript(
   view: DemoView,
   item: ShopItem,
 ): { from: 'them' | 'shop'; text: string }[] {
-  const hair = view.demo.niche === 'hair';
+  const stock: Record<string, string> = {
+    hair: 'in stock in 18 to 26 inches',
+    beauty: 'in stock right now',
+    food: 'made fresh when you order',
+  };
   const area = view.demo.business.city === 'Lagos' ? 'Lekki' : view.demo.business.city;
   return [
     { from: 'them', text: `Hi, how much is the ${item.name}?` },
     {
       from: 'shop',
-      text: `Hi! The ${item.name} is ${formatNaira(item.price)}, and it's in stock ${hair ? 'in 18 to 26 inches' : 'in sizes S to XL'}. Shall I send you a link to pay?`,
+      text: `Hi! The ${item.name} is ${formatNaira(item.price)}, and it's ${stock[view.demo.niche] ?? 'in stock in sizes S to XL'}. Shall I send you a link to pay?`,
     },
     { from: 'them', text: `Yes please. Delivery to ${area}` },
     {
