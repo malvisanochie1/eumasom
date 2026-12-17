@@ -8,6 +8,7 @@ dependencies = [
   "filelock>=4.3",
   "google-auth>=2.40",
   "numpy>=2.1",
+  "onnxruntime>=1.20",
   "opencv-python-headless>=4.12",
   "pillow>=11.3",
   "playwright>=1.55",

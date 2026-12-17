@@ -15,9 +15,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import cv2
+import requests
 from pydantic import ValidationError
 
 from .config import Config, load_config
+from .cutout import best_cutout
 from .film.capture import capture, capture_shop
 from .film.compose import VOICEOVER, render_film
 from .jobs import SHOP_NICHES, RenderJob
@@ -36,6 +38,9 @@ from .publish.pages import build_page, build_static, files_under, serve
 from .storage import Storage
 
 HERO_WIDTH = 1600
+# Designs that float one dish, cut from its background, on their own backdrop.
+CUTOUT_TEMPLATES = frozenset({"bite"})
+CUTOUT_WIDTH = 1400
 GALLERY_WIDTH = 1200
 # Phones load these smaller copies, published beside the full photos.
 SMALL_WIDTH = 900
@@ -118,7 +123,15 @@ def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[d
     if job.draft.niche in SHOP_NICHES:
         text = job.draft.photoText or []
         clean = [index < len(text) and not text[index] for index in kept]
-        return shop_photos(storage, job.slug, images, kept, media_dir, clean)
+        return shop_photos(
+            storage,
+            job.slug,
+            images,
+            kept,
+            media_dir,
+            clean,
+            cutout=job.draft.template in CUTOUT_TEMPLATES,
+        )
 
     def hero_rank(entry: tuple[object, str | None]) -> tuple[int, float]:
         kind = entry[1]
@@ -166,6 +179,7 @@ def shop_photos(
     kept: list[int],
     media_dir: Path,
     clean: list[bool] | None = None,
+    cutout: bool = False,
 ) -> tuple[dict, dict, bytes]:
     """A shop's photos stay in posting order, so photo N is product N. The hero is the
     sharpest clean photo, with no price or writing laid over it, preferring the item being
@@ -193,8 +207,11 @@ def shop_photos(
         storage.put_bytes(f"media/{slug}/photo-{index}.webp", data, "image/webp")
         gallery.append(f"media/{slug}/photo-{index}.webp")
 
+    cut = hero_cutout(storage, slug, pool, media_dir) if cutout else None
+
     photos: dict = {
         "hero": f"media/{slug}/hero.webp",
+        **({"cutout": cut} if cut else {}),
         "gallery": gallery,
         "small": True,
         "kinds": [kind or "product" for _image, kind in images[: len(gallery)]],
@@ -204,6 +221,31 @@ def shop_photos(
         "kept": kept[: len(gallery)],
     }
     return photos, build_palette([entry[0] for entry in images[:4]]), cover_image(hero)
+
+
+def hero_cutout(
+    storage: Storage, slug: str, pool: list[tuple[object, str | None]], media_dir: Path
+) -> str | None:
+    """The clean photo whose subject separates best, with its background removed, for designs
+    that float one dish on their own background. Any problem leaves the ordinary hero in place."""
+    try:
+        ranked = sorted(pool, key=lambda entry: quality_score(entry[0]), reverse=True)
+        best = best_cutout([entry[0] for entry in ranked])
+        if best is None:
+            log("Cutout: no photo separated cleanly; the page keeps its hero")
+            return None
+        rgba = fit_width(best.rgba, CUTOUT_WIDTH)
+        ok, buffer = cv2.imencode(".webp", rgba, [cv2.IMWRITE_WEBP_QUALITY, 86])
+        if not ok:
+            return None
+        data = buffer.tobytes()
+        (media_dir / "hero-cut.webp").write_bytes(data)
+        storage.put_bytes(f"media/{slug}/hero-cut.webp", data, "image/webp")
+        log(f"Cutout: photo chosen with score {best.score}")
+        return f"media/{slug}/hero-cut.webp"
+    except (RuntimeError, OSError, ValueError, requests.RequestException) as error:
+        log(f"Cutout skipped: {type(error).__name__}")
+        return None
 
 
 def process_job(
@@ -227,7 +269,9 @@ def process_job(
     build_page(
         config.site_cli, sample, local_page, f"{config.samples_url}/d/{slug}/", "/media", True
     )
-    shutil.copy(local_site / "media" / slug / "hero.webp", local_page / "hero.webp")
+    for name in ("hero.webp", "hero-cut.webp"):
+        if (local_site / "media" / slug / name).exists():
+            shutil.copy(local_site / "media" / slug / name, local_page / name)
     with serve(local_site) as address:
         shoot = capture_shop if job.draft.niche in SHOP_NICHES else capture
         screens = shoot(f"{address}/d/{slug}/", os.environ.get("CHROME_PATH") or None)

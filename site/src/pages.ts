@@ -8,6 +8,7 @@ import { nestPage } from './templates/nest';
 import { regentPage } from './templates/regent';
 import { galaPage } from './templates/gala';
 import { glamPage } from './templates/glam';
+import { bitePage, biteReference } from './templates/bite';
 import { glowPage, glowReference } from './templates/glow';
 import { shopPage } from './templates/shop';
 import { layout } from './templates/layout';
@@ -15,7 +16,7 @@ import { notFoundPage, studioPage } from './templates/studio';
 import { buildView, type DemoView, type ViewOptions } from './templates/view';
 
 type PageTemplate =
-  'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest' | 'shop' | 'glam' | 'glow';
+  'classic' | 'gala' | 'folio' | 'atlas' | 'regent' | 'nest' | 'shop' | 'glam' | 'glow' | 'bite';
 
 const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent', 'nest'];
 
@@ -28,6 +29,7 @@ export function templateFor(demo: DemoPayload): PageTemplate {
   // the default; Shop and Glow can be picked.
   if (demo.template === 'shop') return 'shop';
   if (demo.template === 'glow') return 'glow';
+  if (demo.template === 'bite') return 'bite';
   if (demo.template === 'glam' || demo.niche === 'boutique' || demo.niche === 'hair') return 'glam';
   if (PICKED.includes(demo.template)) return demo.template as PageTemplate;
   return demo.niche === 'event_centre' ? 'classic' : 'nest';
@@ -43,6 +45,7 @@ const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
   shop: shopPage,
   glam: glamPage,
   glow: glowPage,
+  bite: bitePage,
 };
 
 export interface SampleFiles {
@@ -105,7 +108,7 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
  * preview. Every address in them is absolute, so a copy also works as a /designs/ showcase.
  */
 export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<string, string> {
-  if (['shop', 'glam', 'glow'].includes(templateFor(demo))) return {};
+  if (['shop', 'glam', 'glow', 'bite'].includes(templateFor(demo))) return {};
   const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
   const view = buildView(demo, { ...options, heroBase: base });
   const files: Record<string, string> = {};
@@ -154,6 +157,13 @@ export function renderStaticPages(): Record<string, string> {
       description: 'The reference design for the Glow shop template.',
       template: 'glow',
       body: glowReference(),
+    }).value,
+    // The design Bite was built from, with its own words and photos.
+    'designs/bite/reference/index.html': layout({
+      title: 'Bite · design reference',
+      description: 'The reference design for the Bite restaurant template.',
+      template: 'bite',
+      body: biteReference(),
     }).value,
     // Every colour theme as its own sheet, so a preview can switch colours instantly.
     ...Object.fromEntries(

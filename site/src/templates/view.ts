@@ -16,6 +16,8 @@ export interface DemoView {
   capture: boolean;
   loading: 'lazy' | 'eager';
   heroUrl: string;
+  /** The hero's subject on a clear background, published beside the page; absent if none. */
+  cutoutUrl?: string;
   galleryUrls: string[];
   /** A photo for each offering card, matched to what the offering is where possible. */
   offeringUrls: string[];
@@ -52,6 +54,11 @@ export function buildView(demo: DemoPayload, options: ViewOptions): DemoView {
     heroUrl: options.heroBase
       ? `${options.heroBase.replace(/\/$/, '')}/${fileName(demo.photos.hero)}`
       : fileName(demo.photos.hero),
+    cutoutUrl: demo.photos.cutout
+      ? options.heroBase
+        ? `${options.heroBase.replace(/\/$/, '')}/${fileName(demo.photos.cutout)}`
+        : fileName(demo.photos.cutout)
+      : undefined,
     galleryUrls,
     offeringUrls: matchOfferingPhotos(
       demo,

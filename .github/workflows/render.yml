@@ -155,6 +155,15 @@ jobs:
             renderer/fonts
           key: render-assets-v1
 
+      # The cutout model (for designs that float one dish on their own background) is fetched on
+      # first use by the renderer, checked against its fingerprint, and kept here between runs.
+      - name: Restore the cutout model
+        if: needs.check.outputs.jobs != '0'
+        uses: actions/cache@v4
+        with:
+          path: renderer/models/cutout
+          key: cutout-isnet-60920e99
+
       - name: Fetch and verify model and fonts
         if: needs.check.outputs.jobs != '0'
         run: |
@@ -173,6 +182,7 @@ jobs:
 
       - name: Render and publish
         env:
+          RENDER_MODEL_DIR: ${{ github.workspace }}/renderer/models/cutout
           SAMPLES_URL: https://${{ vars.FIREBASE_SAMPLES_SITE }}.web.app
           MEDIA_BASE_URL: ${{ vars.SUPABASE_URL }}/functions/v1/ops/media
           DASHBOARD_URL: https://${{ vars.FIREBASE_DASHBOARD_SITE }}.web.app

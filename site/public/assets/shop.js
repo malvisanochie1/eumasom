@@ -1,5 +1,33 @@
 // The sample shop's bag, checkout and chat. Everything runs in the visitor's browser; nothing
 // typed in the checkout is sent anywhere.
+// Tabs ([data-tabs]): each tab shows its own panel; arrow keys move between tabs.
+(() => {
+  'use strict';
+  document.querySelectorAll('[data-tabs]').forEach((list) => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const select = (chosen) => {
+      tabs.forEach((tab) => {
+        const on = tab === chosen;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const next =
+          tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+  });
+})();
+
 // Sliders ([data-carousel]): whole cards snap into place; arrows, dots, swipe and mouse drag
 // move them, and they move on by themselves every few seconds until the visitor takes over.
 (() => {
@@ -65,8 +93,30 @@
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(drawDots);
     });
+    // A bar under the row shows how far along it is (the restaurant's stores row).
+    const progress = root.querySelector('[data-carousel-progress]');
+    function drawProgress() {
+      if (!progress) return;
+      const room = track.scrollWidth - track.clientWidth;
+      // A row that fits keeps the bar's own resting mark.
+      if (room <= 1) {
+        progress.style.removeProperty('width');
+        progress.style.removeProperty('transform');
+        return;
+      }
+      const share = Math.min(1, track.clientWidth / track.scrollWidth);
+      progress.style.width = `${share * 100}%`;
+      progress.style.transform = `translateX(${room > 0 ? (track.scrollLeft / room) * ((1 - share) / share) * 100 : 0}%)`;
+    }
+    track.addEventListener('scroll', () => requestAnimationFrame(drawProgress), { passive: true });
     addEventListener('resize', drawDots);
+    addEventListener('resize', drawProgress);
     drawDots();
+    drawProgress();
+    // On a wide screen a row can open on a later card, so the cards on either side peek in.
+    if (track.dataset.carouselStart && matchMedia('(min-width: 1100px)').matches) {
+      track.scrollLeft = Number(track.dataset.carouselStart) * stride();
+    }
 
     // Mouse drag, like swiping on a phone; snapping settles on the nearest card afterwards.
     let down = null;
@@ -112,7 +162,8 @@
       if (track.classList.contains('is-dragging')) track.dataset.dragged = 'yes';
     });
 
-    if (still) return;
+    // Only rows with dots move on by themselves.
+    if (still || !dots) return;
     let held = false;
     const hold = () => (held = true);
     const free = () => (held = false);

@@ -28,6 +28,7 @@ export const sampleSchema = z.object({
     'shop',
     'glam',
     'glow',
+    'bite',
   ]),
   business: z.object({
     name: shortText(80),
@@ -84,6 +85,8 @@ export const sampleSchema = z.object({
   palette: z.object({ accent: hexColour, accentInk: hexColour, surface: hexColour }),
   photos: z.object({
     hero: mediaKey,
+    /** The hero's subject with its background removed, for designs that float one dish. */
+    cutout: mediaKey.optional(),
     gallery: z.array(mediaKey).max(24),
     /** What each gallery photo shows, from the photo check. Missing on older samples. */
     kinds: z.array(z.string().max(20)).max(24).optional(),

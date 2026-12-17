@@ -206,6 +206,62 @@ describe('product page', () => {
   });
 });
 
+describe('Bite, the restaurant design', () => {
+  const food = sampleSchema.parse({
+    ...sample,
+    slug: 'mama-kitchen-lagos-abcde',
+    niche: 'boutique',
+    template: 'bite',
+    business: { ...sample.business, name: 'Mama <b>Kitchen</b>', state: 'Lagos' },
+    products: [
+      { name: 'Suya Platter', price: 6500 },
+      { name: 'Chicken Shawarma', price: 4500 },
+    ],
+    photos: {
+      hero: 'media/mama-kitchen-lagos-abcde/hero.webp',
+      cutout: 'media/mama-kitchen-lagos-abcde/hero-cut.webp',
+      gallery: [
+        'media/mama-kitchen-lagos-abcde/photo-1.webp',
+        'media/mama-kitchen-lagos-abcde/photo-2.webp',
+      ],
+    },
+  });
+
+  it('publishes its reference page with every in-page link going somewhere', () => {
+    const page = renderStaticPages()['designs/bite/reference/index.html']!;
+    expect(page).toContain('data-template="bite"');
+    expect(page).toContain('/bite.css?v=');
+    expect(page).toContain('HotBite');
+    expect(page).toContain('Join Our Team!');
+    for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
+      expect(page).toContain(`id="${target}"`);
+  });
+
+  it("builds a restaurant's page: cutout hero, its own map pin, shop features, no invented claims", () => {
+    const page = renderSample(food, options)['index.html'];
+    expect(page).toContain('src="hero-cut.webp"');
+    expect(page).toContain('/designs/bite/art/smoke.webp');
+    expect(page).toContain('/designs/bite/art/nigeria.svg');
+    expect(page).toContain('left: 7.5%; top: 76.7%');
+    for (const hook of ['hero-shop', 'add-0', 'add-1', 'cart-open', 'chat-demo', 'owner-view'])
+      expect(page).toContain(`data-testid="${hook}"`);
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-viewer');
+    expect(page).not.toContain('®');
+    expect(page).not.toContain('Join Our Team!');
+    expect(page).not.toContain('<b>Kitchen</b>');
+    expect(page).not.toContain('sizes S to XL');
+  });
+
+  it('falls back to the plain hero photo when no clean cutout was made', () => {
+    const { cutout: _unused, ...photos } = food.photos;
+    const page = renderSample({ ...food, photos }, options)['index.html'];
+    expect(page).toContain('bt-hero-dish is-photo');
+    expect(page).toContain('src="hero.webp"');
+    expect(page).not.toContain('smoke.webp');
+  });
+});
+
 describe('static pages', () => {
   it('keeps samples out of search engines', () => {
     expect(renderStaticPages()['robots.txt']).toContain('Disallow: /d/');

@@ -110,3 +110,38 @@ def test_showcase_hero_points_at_the_sample_in_src_and_srcset():
         b'srcset="/d/shop-x/hero-sm.webp 1100w, /d/shop-x/hero.webp 1600w" sizes="100vw" />'
     )
     assert point_hero_home(fixed, "shop-x") == fixed
+
+
+def _disc(size: int, radius: int, centre: tuple[int, int]) -> "np.ndarray":
+    import numpy as np
+
+    ys, xs = np.mgrid[0:size, 0:size]
+    return (((xs - centre[0]) ** 2 + (ys - centre[1]) ** 2) <= radius**2).astype("float32")
+
+
+def test_a_whole_crisp_subject_scores_high_and_noise_scores_low():
+    import numpy as np
+
+    from eumasom_renderer.cutout import MIN_SCORE, cut_score
+
+    whole = _disc(200, 70, (100, 100))
+    assert cut_score(whole) > 0.85
+    # Cut off by the frame: the same dish pushed against the edge.
+    cut_off = _disc(200, 70, (20, 100))
+    assert cut_score(cut_off) < cut_score(whole)
+    # A busy scene: unsure everywhere and touching every edge.
+    busy = np.random.default_rng(1).uniform(0.3, 0.7, (200, 200)).astype("float32")
+    assert cut_score(busy) < MIN_SCORE
+    assert cut_score(np.zeros((200, 200), "float32")) == 0.0
+
+
+def test_a_cutout_is_cropped_to_its_subject_and_fades_where_the_frame_cuts_it():
+    import numpy as np
+
+    from eumasom_renderer.cutout import to_rgba
+
+    image = np.full((200, 200, 3), 128, np.uint8)
+    rgba = to_rgba(image, _disc(200, 40, (100, 100)))
+    assert rgba.shape[2] == 4 and rgba.shape[0] < 200
+    edge = to_rgba(image, np.ones((200, 200), "float32"))
+    assert edge[0, 100, 3] == 0 and edge[100, 100, 3] == 255
