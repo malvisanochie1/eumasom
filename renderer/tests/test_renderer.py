@@ -166,3 +166,39 @@ def test_cutouts_are_ranked_best_first_and_weak_ones_are_left_out(monkeypatch):
     assert ranked[0].score >= ranked[1].score
     assert 0 not in {cut.index for cut in ranked}
     assert cutout.best_cutout(images).index == ranked[0].index
+
+
+def test_the_shop_film_draws_every_scene_with_the_business_web_address(tmp_path):
+    from PIL import Image
+
+    from eumasom_renderer.film.capture import ShopScreens
+    from eumasom_renderer.film.screens import SCREEN_KINDS
+    from eumasom_renderer.film.shop_film import (
+        DURATION,
+        END_CARD,
+        SCENES,
+        ShopFilmRenderer,
+        web_address,
+    )
+
+    assert web_address("Ziva Women's Wear") == "zivawomenswear.com.ng"
+    starts = [scene.start for scene in SCENES]
+    assert starts == sorted(starts) and starts[-1] < END_CARD < DURATION
+
+    screen = Image.new("RGB", (780, 1688), (240, 230, 220))
+    screens = ShopScreens(
+        page=Image.new("RGB", (780, 5200), (250, 245, 240)),
+        chat=screen,
+        owner=screen,
+        bag=screen,
+        pay=screen,
+        confirmed=screen,
+        catalog=screen,
+        viewer=screen,
+        extras={kind: screen for kind in SCREEN_KINDS},
+    )
+    renderer = ShopFilmRenderer(
+        screens, "Ziva Women's Wear", {"surface": "#f6ecef", "accent": "#e2588c"}, tmp_path
+    )
+    for t in (1.0, *(scene.start + 1.0 for scene in SCENES), DURATION - 1):
+        assert renderer.frame(t).size == (720, 1280)

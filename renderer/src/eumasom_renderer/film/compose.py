@@ -1,7 +1,7 @@
 """The preview films: title, a scroll through the site, its key steps, end card.
 
-Booking sites get a 24-second film; shops get a 32-second one with the assistant, the bag,
-payment, the confirmed order and the owner's view (see SHOP below).
+Booking sites get the 24-second film drawn here; shops get a longer advert covering every
+feature of their package (see shop_film.py), built on the same drawing helpers.
 
 Every film carries the same narration (film/voiceover.m4a, Kokoro voice af_heart at 0.92 speed),
 written to fit any shortlet or event centre and timed to the film's scenes:
@@ -12,14 +12,19 @@ import contextlib
 import subprocess  # noqa: S404 (runs the ffmpeg binary with fixed arguments)
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .capture import Screens, ShopScreens
 
+if TYPE_CHECKING:
+    from .shop_film import ShopFilmRenderer
+
 WIDTH, HEIGHT, FPS = 720, 1280, 30
 DURATION = 24.0
 MAX_BYTES = 3_000_000
+SHOP_MAX_BYTES = 6_000_000
 VOICEOVER = Path(__file__).with_name("voiceover.m4a")
 
 SCREEN_W = 404
@@ -179,28 +184,6 @@ BOOKING = FilmScript(
     voiceover=VOICEOVER,
 )
 
-# Narration: film/voiceover-shop.m4a, Kokoro voice af_heart at 0.92 speed, lines starting at
-# 0.35 title, 3.1 shop, 6.9 prices, 10.7 assistant, 14.5 bag, 17.7 pay, 20.9 confirmed,
-# 24.1 owner, 28.5 end card.
-SHOP = FilmScript(
-    subtitle="Your online shop, a first look",
-    captions=(
-        ("site", "Your own online shop", 3.0, 6.6),
-        ("prices", "Every piece, with its price", 6.8, 10.4),
-        ("chat", "Every \u201chow much?\u201d answered", 10.6, 14.2),
-        ("bag", "Customers fill their bag", 14.4, 17.4),
-        ("pay", "Card or transfer at checkout", 17.6, 20.6),
-        ("confirmed", "Confirmed by the bank", 20.8, 23.8),
-        ("owner", "Every order, on your phone", 24.0, 27.4),
-    ),
-    step_starts=(10.6, 14.4, 17.6, 20.8, 24.0),
-    scroll_end=10.2,
-    phone_leaves=27.4,
-    end_card=28.4,
-    duration=32.0,
-    voiceover=Path(__file__).with_name("voiceover-shop.m4a"),
-)
-
 
 class FilmRenderer:
     def __init__(
@@ -298,7 +281,7 @@ class FilmRenderer:
         return frame.convert("RGB")
 
 
-def _encode(renderer: FilmRenderer, output: Path, crf: int) -> None:
+def _encode(renderer: "FilmRenderer | ShopFilmRenderer", output: Path, crf: int) -> None:
     # The narration goes in when it ships with the package; the film is silent otherwise.
     voiceover = renderer.script.voiceover
     duration = renderer.script.duration
@@ -332,17 +315,22 @@ def render_film(
     font_dir: Path,
     workdir: Path,
 ) -> tuple[Path, Path]:
-    """Renders film.mp4 (under 3 MB) and poster.jpg into workdir."""
+    """Renders film.mp4 and poster.jpg into workdir: under 3 MB for a booking site, under
+    6 MB for a shop's longer advert."""
+    limit = MAX_BYTES
     if isinstance(screens, ShopScreens):
-        steps = [screens.chat, screens.bag, screens.pay, screens.confirmed, screens.owner]
-        renderer = FilmRenderer(screens.page, steps, name, palette, font_dir, SHOP)
+        # Imported here: the shop film builds on this module's drawing helpers.
+        from .shop_film import ShopFilmRenderer
+
+        renderer = ShopFilmRenderer(screens, name, palette, font_dir)
+        limit = SHOP_MAX_BYTES
     else:
         steps = [screens.choose, screens.pay, screens.confirmed]
         renderer = FilmRenderer(screens.page, steps, name, palette, font_dir)
     video = workdir / "film.mp4"
     for crf in (26, 30, 34):
         _encode(renderer, video, crf)
-        if video.stat().st_size <= MAX_BYTES:
+        if video.stat().st_size <= limit:
             break
 
     poster = workdir / "poster.jpg"

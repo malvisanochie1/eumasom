@@ -54,6 +54,11 @@ STYLE_KEY = "site/style.json"
 # Films that already carry the narration; older silent films get it a few at a time.
 VOICED_PREFIX = "film-voice/v1/"
 VOICE_PER_RUN = int(os.environ.get("RENDER_VOICE_PER_RUN", "6"))
+# Shops whose film is the full advert (every feature of their package); older ones are remade.
+SHOP_FILM_PREFIX = "film-shop/v2/"
+REFILM_PER_RUN = int(os.environ.get("RENDER_REFILM_PER_RUN", "3"))
+# Page files a film needs beside the page, fetched from the live site rather than storage.
+PAGE_PHOTOS = ("hero.webp", "hero-sm.webp", "hero-cut.webp", "offer-cut.webp")
 # The rebuild marker that asks for every page, not one business's.
 ALL_PAGES = "_all"
 # Shortlets show at /designs/<layout>/, event centres at /designs/<layout>/venue/.
@@ -296,6 +301,8 @@ def process_job(
     video, poster = render_film(screens, job.draft.business.name, palette, font_dir, workdir)
     storage.put_bytes(f"media/{slug}/film.mp4", video.read_bytes(), "video/mp4")
     storage.put_json(f"{VOICED_PREFIX}{slug}.json", {"voicedAt": time.time()})
+    if job.draft.niche in SHOP_NICHES:
+        storage.put_json(f"{SHOP_FILM_PREFIX}{slug}.json", {"filmedAt": time.time()})
     storage.put_bytes(f"media/{slug}/poster.jpg", poster.read_bytes(), "image/jpeg")
 
     # The public page: finished HTML, its colours, its photos and the link-preview cover.
@@ -613,6 +620,61 @@ def voice_old_films(storage: Storage, root: Path) -> None:
         log(f"Narration added to {done} older films")
 
 
+def refilm_shop_films(storage: Storage, config: Config, root: Path, font_dir: Path) -> None:
+    """Remakes older shop films as the full advert, a few each run. Each page is rebuilt from its
+    stored sample with animations off, its photos read from the live site, and filmed again.
+    Every sample is marked once looked at, so none is read or filmed twice."""
+    if not shutil.which("ffmpeg"):
+        return
+    marked = {
+        key.removeprefix(SHOP_FILM_PREFIX).removesuffix(".json")
+        for key, _ in storage.list_keys(SHOP_FILM_PREFIX)
+    }
+    published: dict[str, str] = storage.get_json_or("site/manifest.json", {})
+    site = root / "refilm"
+    built = False
+    done = 0
+    for key, _ in storage.list_keys("demos/"):
+        if done >= REFILM_PER_RUN:
+            break
+        slug = key.removeprefix("demos/").removesuffix(".json")
+        if slug in marked:
+            continue
+        mark = f"{SHOP_FILM_PREFIX}{slug}.json"
+        try:
+            sample = storage.get_json(key)
+            if sample.get("niche") not in SHOP_NICHES or f"/d/{slug}/index.html" not in published:
+                storage.put_json(mark, {"skipped": True})
+                continue
+            done += 1
+            if not built:
+                build_static(config.site_cli, site)
+                built = True
+            live = f"{config.samples_url}/d/{slug}/"
+            page_dir = site / "d" / slug
+            build_page(config.site_cli, sample, page_dir, live, f"{config.samples_url}/d", True)
+            for name in PAGE_PHOTOS:
+                response = requests.get(live + name, timeout=30)
+                if response.ok:
+                    (page_dir / name).write_bytes(response.content)
+            with serve(site) as address:
+                screens = capture_shop(
+                    f"{address}/d/{slug}/", os.environ.get("CHROME_PATH") or None
+                )
+            workdir = root / "refilm-out" / slug
+            workdir.mkdir(parents=True, exist_ok=True)
+            name = sample["business"]["name"]
+            video, poster = render_film(screens, name, sample["palette"], font_dir, workdir)
+            storage.put_bytes(f"media/{slug}/film.mp4", video.read_bytes(), "video/mp4")
+            storage.put_bytes(f"media/{slug}/poster.jpg", poster.read_bytes(), "image/jpeg")
+            storage.put_json(mark, {"filmedAt": time.time()})
+        except Exception as error:  # noqa: BLE001 (one old film must not stop the rest)
+            log(f"Film remake skipped for one shop ({type(error).__name__})")
+            storage.put_json(mark, {"failed": True})
+    if done:
+        log(f"Shop films remade: {done}")
+
+
 def run() -> None:
     config = load_config()
     storage = Storage(config)
@@ -627,6 +689,7 @@ def run() -> None:
         root = Path(temp)
         state = run_jobs(storage, config, root, font_dir)
         voice_old_films(storage, root)
+        refilm_shop_films(storage, config, root, font_dir)
 
         first_release = not storage.list_keys("site/manifest.json")
         rebuild = os.environ.get("REBUILD_PAGES", "").strip().lower() == "true"

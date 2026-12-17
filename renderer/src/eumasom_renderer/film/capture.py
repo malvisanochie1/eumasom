@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from .screens import SCREEN_KINDS, SCREEN_SCRIPT
+
 VIEWPORT = {"width": 390, "height": 844}
 MAX_PAGE_HEIGHT_PX = 5200
 
@@ -63,6 +65,11 @@ class ShopScreens:
     bag: Image.Image
     pay: Image.Image
     confirmed: Image.Image
+    #: The product page and one photo opened in full.
+    catalog: Image.Image | None = None
+    viewer: Image.Image | None = None
+    #: Phone screens for the sales and owner scenes, by kind (see screens.SCREEN_KINDS).
+    extras: dict[str, Image.Image] | None = None
 
 
 def _screen_at_section(page, test_id: str) -> Image.Image:  # noqa: ANN001 (a Playwright page)
@@ -121,5 +128,36 @@ def capture_shop(url: str, chrome_path: str | None = None) -> ShopScreens:
         page.wait_for_timeout(150)
         confirmed = _image(page.screenshot())
 
+        # The product page, then one photo opened in full, on a fresh copy of the page.
+        page.reload(wait_until="networkidle")
+        page.evaluate("document.fonts.ready")
+        page.evaluate("document.querySelector('[data-catalog-open]')?.click()")
+        page.wait_for_timeout(900)
+        catalog = _image(page.screenshot())
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(400)
+        page.evaluate("document.querySelector('[data-view]')?.click()")
+        page.wait_for_timeout(900)
+        viewer = _image(page.screenshot())
+        page.keyboard.press("Escape")
+
+        # The sales and owner screens, drawn inside the page with its own products and fonts.
+        page.add_script_tag(content=SCREEN_SCRIPT)
+        extras: dict[str, Image.Image] = {}
+        for kind in SCREEN_KINDS:
+            page.evaluate("(kind) => window.filmScreen(kind)", kind)
+            page.wait_for_timeout(350)
+            extras[kind] = _image(page.screenshot())
+
         browser.close()
-    return ShopScreens(page=full, chat=chat, owner=owner, bag=bag, pay=pay, confirmed=confirmed)
+    return ShopScreens(
+        page=full,
+        chat=chat,
+        owner=owner,
+        bag=bag,
+        pay=pay,
+        confirmed=confirmed,
+        catalog=catalog,
+        viewer=viewer,
+        extras=extras,
+    )
