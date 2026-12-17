@@ -30,6 +30,7 @@ export const sampleSchema = z.object({
     'glow',
     'bite',
     'feast',
+    'crown',
   ]),
   business: z.object({
     name: shortText(80),

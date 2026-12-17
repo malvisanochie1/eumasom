@@ -85,7 +85,7 @@
    */
   const main = document.querySelector('main');
   // Glam has its own motion and look, so the shared life layer stays off there.
-  const ownMotion = ['glam', 'glow', 'bite', 'feast'].includes(
+  const ownMotion = ['glam', 'glow', 'bite', 'feast', 'crown'].includes(
     document.documentElement.dataset.template,
   );
   if (main && !isCapture && !ownMotion) {

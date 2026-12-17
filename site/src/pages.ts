@@ -9,6 +9,7 @@ import { regentPage } from './templates/regent';
 import { galaPage } from './templates/gala';
 import { glamPage } from './templates/glam';
 import { bitePage, biteReference } from './templates/bite';
+import { crownPage, crownReference } from './templates/crown';
 import { feastPage, feastReference } from './templates/feast';
 import { glowPage, glowReference } from './templates/glow';
 import { shopPage } from './templates/shop';
@@ -27,7 +28,8 @@ type PageTemplate =
   | 'glam'
   | 'glow'
   | 'bite'
-  | 'feast';
+  | 'feast'
+  | 'crown';
 
 const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent', 'nest'];
 
@@ -42,6 +44,7 @@ export function templateFor(demo: DemoPayload): PageTemplate {
   if (demo.template === 'glow') return 'glow';
   if (demo.template === 'bite') return 'bite';
   if (demo.template === 'feast') return 'feast';
+  if (demo.template === 'crown') return 'crown';
   if (demo.template === 'glam' || demo.niche === 'boutique' || demo.niche === 'hair') return 'glam';
   if (PICKED.includes(demo.template)) return demo.template as PageTemplate;
   return demo.niche === 'event_centre' ? 'classic' : 'nest';
@@ -59,6 +62,7 @@ const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
   glow: glowPage,
   bite: bitePage,
   feast: feastPage,
+  crown: crownPage,
 };
 
 export interface SampleFiles {
@@ -121,7 +125,7 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
  * preview. Every address in them is absolute, so a copy also works as a /designs/ showcase.
  */
 export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<string, string> {
-  if (['shop', 'glam', 'glow', 'bite', 'feast'].includes(templateFor(demo))) return {};
+  if (['shop', 'glam', 'glow', 'bite', 'feast', 'crown'].includes(templateFor(demo))) return {};
   const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
   const view = buildView(demo, { ...options, heroBase: base });
   const files: Record<string, string> = {};
@@ -184,6 +188,13 @@ export function renderStaticPages(): Record<string, string> {
       description: 'The reference design for the Feast food template.',
       template: 'feast',
       body: feastReference(),
+    }).value,
+    // The design Crown was built from, with its own words and photos.
+    'designs/crown/reference/index.html': layout({
+      title: 'Crown · design reference',
+      description: 'The reference design for the Crown hair and wig shop template.',
+      template: 'crown',
+      body: crownReference(),
     }).value,
     // Every colour theme as its own sheet, so a preview can switch colours instantly.
     ...Object.fromEntries(

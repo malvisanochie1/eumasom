@@ -39,7 +39,7 @@ from .storage import Storage
 
 HERO_WIDTH = 1600
 # Designs that float one dish, cut from its background, on their own backdrop.
-CUTOUT_TEMPLATES = frozenset({"bite", "feast"})
+CUTOUT_TEMPLATES = frozenset({"bite", "feast", "crown"})
 # Designs that also feature a second dish further down the page.
 SECOND_CUTOUT_TEMPLATES = frozenset({"feast"})
 CUTOUT_WIDTH = 1400
@@ -60,7 +60,7 @@ ALL_PAGES = "_all"
 SHOWCASE_FOLDERS = {"shortlet": "", "event_centre": "venue/"}
 # Shop designs show at /designs/<design>/shop/, always with the approved Denim City sample while
 # it is live, so the dashboard's shop templates never change under you.
-SHOP_DESIGNS = ("glam", "shop", "glow")
+SHOP_DESIGNS = ("glam", "shop", "glow", "crown")
 SHOP_SHOWCASE = os.environ.get("RENDER_SHOP_SHOWCASE", "the-denimcity-lagos-cvsvt")
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3

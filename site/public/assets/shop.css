@@ -984,6 +984,21 @@ html[data-template='feast'] .catalog {
   --c-radius: 1rem;
 }
 
+html[data-template='crown'] .catalog {
+  --c-bg: #fdf0d7;
+  --c-ink: #2b2a2a;
+  --c-muted: #7d776f;
+  --c-line: #eadcc0;
+  --c-accent: #c4a163;
+  --c-accent-ink: #222021;
+  --c-card: #fff;
+  --c-price: #a8874d;
+  --c-display: 'Gilda Display', Georgia, serif;
+  --c-body: 'Quicksand', system-ui, sans-serif;
+  --c-title-weight: 400;
+  --c-radius: 0;
+}
+
 .catalog::backdrop {
   background: rgb(0 0 0 / 0.3);
 }

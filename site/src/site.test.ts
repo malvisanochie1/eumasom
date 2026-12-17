@@ -323,6 +323,50 @@ describe('Feast, the food delivery design', () => {
   });
 });
 
+describe('Crown, the gold hair and wig shop design', () => {
+  const shop = sampleSchema.parse({
+    ...sample,
+    slug: 'royal-hair-lagos-abcde',
+    niche: 'hair',
+    template: 'crown',
+    business: { ...sample.business, name: 'Royal <b>Hair</b>', state: 'Lagos' },
+    products: [
+      { name: 'Body Wave Wig', price: 185000 },
+      { name: 'Bone Straight Bundle', price: 145000 },
+    ],
+    photos: {
+      hero: 'media/royal-hair-lagos-abcde/hero.webp',
+      gallery: [
+        'media/royal-hair-lagos-abcde/photo-1.webp',
+        'media/royal-hair-lagos-abcde/photo-2.webp',
+      ],
+    },
+  });
+
+  it('publishes its reference page with the product page and every in-page link going somewhere', () => {
+    const page = renderStaticPages()['designs/crown/reference/index.html']!;
+    expect(page).toContain('data-template="crown"');
+    expect(page).toContain('/crown.css?v=');
+    expect(page).toContain('Look Great with');
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-add="7"');
+    expect(page).toContain('"currency":"USD"');
+    for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
+      expect(page).toContain(`id="${target}"`);
+  });
+
+  it("builds a seller's page with shop features and no invented sales or ratings", () => {
+    const page = renderSample(shop, options)['index.html'];
+    for (const hook of ['hero-shop', 'add-0', 'add-1', 'cart-open', 'chat-demo', 'owner-view'])
+      expect(page).toContain(`data-testid="${hook}"`);
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-viewer');
+    expect(page).toContain('cr-story-art is-framed');
+    for (const claim of ['cr-sale', 'cr-stars', '<s>', 'Ninchi', '100% Human Hair', '<b>Hair</b>'])
+      expect(page, claim).not.toContain(claim);
+  });
+});
+
 describe('static pages', () => {
   it('keeps samples out of search engines', () => {
     expect(renderStaticPages()['robots.txt']).toContain('Disallow: /d/');
