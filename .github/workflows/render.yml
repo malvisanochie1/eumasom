@@ -148,7 +148,7 @@ jobs:
 
       - name: Restore model and fonts
         if: needs.check.outputs.jobs != '0'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             renderer/models
@@ -159,7 +159,7 @@ jobs:
       # first use by the renderer, checked against its fingerprint, and kept here between runs.
       - name: Restore the cutout model
         if: needs.check.outputs.jobs != '0'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: renderer/models/cutout
           key: cutout-isnet-60920e99
