@@ -367,6 +367,35 @@ describe('Crown, the gold hair and wig shop design', () => {
   });
 });
 
+describe('the link page', () => {
+  it('gives every shop and food sample a link page for its bio, with working addresses', () => {
+    for (const template of ['glam', 'glow', 'shop', 'crown', 'bite', 'feast'] as const) {
+      const files = renderSample(
+        sampleSchema.parse({ ...sample, niche: 'boutique', template }),
+        options,
+      );
+      const page = files['links/index.html']!;
+      expect(page, template).toContain('class="lk"');
+      expect(page).toContain('Shop on our website');
+      expect(page).toContain('#all-products');
+      expect((page.match(/class="lk-link"/g) ?? []).length).toBeGreaterThanOrEqual(3);
+      // Addresses are absolute, so the page works from its own folder.
+      expect(page).not.toMatch(/src="(?:hero|photo-\d+)\.webp"/);
+    }
+  });
+
+  it('is not made for booking sites', () => {
+    const files = renderSample(sample, options);
+    expect(files['links/index.html']).toBeUndefined();
+  });
+
+  it('comes with each design reference', () => {
+    const pages = renderStaticPages();
+    for (const design of ['glow', 'bite', 'feast', 'crown'])
+      expect(pages[`designs/${design}/reference/links/index.html`], design).toContain('class="lk"');
+  });
+});
+
 describe('static pages', () => {
   it('keeps samples out of search engines', () => {
     expect(renderStaticPages()['robots.txt']).toContain('Disallow: /d/');

@@ -70,6 +70,8 @@ class ShopScreens:
     viewer: Image.Image | None = None
     #: Phone screens for the sales and owner scenes, by kind (see screens.SCREEN_KINDS).
     extras: dict[str, Image.Image] | None = None
+    #: The business's link page for its Instagram bio.
+    links: Image.Image | None = None
 
 
 def _screen_at_section(page, test_id: str) -> Image.Image:  # noqa: ANN001 (a Playwright page)
@@ -149,6 +151,14 @@ def capture_shop(url: str, chrome_path: str | None = None) -> ShopScreens:
             page.wait_for_timeout(350)
             extras[kind] = _image(page.screenshot())
 
+        # The link page, beside the sample at links/.
+        links: Image.Image | None = None
+        response = page.goto(url.rstrip("/") + "/links/", wait_until="networkidle")
+        if response is not None and response.ok:
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(500)
+            links = _image(page.screenshot())
+
         browser.close()
     return ShopScreens(
         page=full,
@@ -160,4 +170,5 @@ def capture_shop(url: str, chrome_path: str | None = None) -> ShopScreens:
         catalog=catalog,
         viewer=viewer,
         extras=extras,
+        links=links,
     )

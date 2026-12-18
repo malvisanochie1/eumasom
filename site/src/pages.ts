@@ -10,6 +10,7 @@ import { galaPage } from './templates/gala';
 import { glamPage } from './templates/glam';
 import { bitePage, biteReference } from './templates/bite';
 import { crownPage, crownReference } from './templates/crown';
+import { linksMarkup, linksPage, type LinksContent } from './templates/links';
 import { feastPage, feastReference } from './templates/feast';
 import { glowPage, glowReference } from './templates/glow';
 import { shopPage } from './templates/shop';
@@ -70,6 +71,8 @@ const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
 export interface SampleFiles {
   'index.html': string;
   'theme.css': string;
+  /** The link page, for shop and food designs. */
+  'links/index.html'?: string;
 }
 
 const PHOTO_SRC = /<img src="([^"]*?)((?:hero|photo-\d+)\.webp)"/g;
@@ -116,9 +119,93 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
     capture: options.capture,
     body,
   });
-  return {
+  const files: SampleFiles = {
     'index.html': finishPhotos(page.value, view),
     'theme.css': themeCss(theme),
+  };
+  if (SHOP_TEMPLATES.includes(template)) {
+    // The business's link page for its Instagram bio, beside the sample at links/.
+    const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
+    const absolute = buildView(demo, { ...options, heroBase: base });
+    files['links/index.html'] = layout({
+      title: `${demo.business.name} · links`,
+      description: demo.copy.tagline,
+      template,
+      canonicalUrl: `${options.pageUrl.replace(/\/$/, '')}/links/`,
+      previewImage: `${options.pageUrl.replace(/\/$/, '')}/cover.jpg`,
+      themeStylesheet: '../theme.css',
+      themeColor: theme.bg,
+      capture: options.capture,
+      body: linksPage(absolute, template, base),
+    }).value;
+  }
+  return files;
+}
+
+/** The shop and food designs: each business on one of these also gets a link page. */
+const SHOP_TEMPLATES: PageTemplate[] = ['shop', 'glam', 'glow', 'bite', 'feast', 'crown'];
+
+/** Link pages for the reference copies, with each design's own name and photos. */
+const REFERENCE_LINKS: Record<'glow' | 'bite' | 'feast' | 'crown', LinksContent> = {
+  glow: referenceLinks(
+    'glow',
+    'Glamoreglows',
+    'Hair and beauty, made to glow',
+    'jpg',
+    ['hero', 'p1', 'p2', 'split1'],
+    '#contact',
+  ),
+  bite: referenceLinks(
+    'bite',
+    'HotBite',
+    'Burgers, grills and more, made fresh',
+    'jpg',
+    ['p1', 's3', 'p2', 'p3'],
+    '#contact',
+  ),
+  feast: referenceLinks(
+    'feast',
+    'Foodly',
+    'Your favourite food, delivered',
+    'jpg',
+    ['c1', 'c2', 'c3', 'c4'],
+    '#contact',
+  ),
+  crown: referenceLinks(
+    'crown',
+    'Ninchi',
+    'Premium hair, wigs and beauty',
+    'webp',
+    ['hero', 'c1', 'c2', 'c3'],
+    '#questions',
+  ),
+};
+
+function referenceLinks(
+  design: string,
+  name: string,
+  line: string,
+  extension: string,
+  photos: [string, string, string, string],
+  contact: string,
+): LinksContent {
+  const home = `/designs/${design}/reference/`;
+  const photo = (file: string) => `${home}${file}.${extension}`;
+  return {
+    name,
+    handle: name.toLowerCase(),
+    line,
+    photo: photo(photos[0]),
+    links: [
+      { label: 'Shop on our website', href: home, photo: photo(photos[0]) },
+      {
+        label: 'See every product and price',
+        href: `${home}#all-products`,
+        photo: photo(photos[1]),
+      },
+      { label: 'Chat with us', href: `${home}${contact}`, photo: photo(photos[2]) },
+      { label: 'Where to find us', href: `${home}${contact}`, photo: photo(photos[3]) },
+    ],
   };
 }
 
@@ -198,6 +285,18 @@ export function renderStaticPages(): Record<string, string> {
       template: 'crown',
       body: crownReference(),
     }).value,
+    // Each design's reference link page.
+    ...Object.fromEntries(
+      Object.entries(REFERENCE_LINKS).map(([design, content]) => [
+        `designs/${design}/reference/links/index.html`,
+        layout({
+          title: `${content.name} · links`,
+          description: content.line,
+          template: design as PageTemplate,
+          body: linksMarkup(content),
+        }).value,
+      ]),
+    ),
     // Every colour theme as its own sheet, so a preview can switch colours instantly.
     ...Object.fromEntries(
       THEMES.map((theme) => [`designs/themes/${theme.id}.css`, themeCss(theme)]),

@@ -1,11 +1,12 @@
 """The shop film: the advert every shop sample carries.
 
-About 87 seconds, scene by scene: the website made for the business on its own web address,
-every piece with its price, a photo opened in full, the AI assistant answering "how much?" by
-itself on WhatsApp, Instagram and Telegram from the shop's own details, order tracking in the
-chat, the bag, card or transfer, the bank's confirmation, the cart reminder email, discount codes,
-the owner's day on their phone, low-stock warnings, downloading customers and orders,
-snap-and-save, sold-in-shop, 0% commission, then the end card.
+About 95 seconds, scene by scene: the website made for the business on its own web address,
+its own link page for its Instagram bio, every piece with its price, a photo opened in full,
+the AI assistant answering "how much?" by itself on WhatsApp, Instagram and Telegram from the
+shop's own details, order tracking in the chat, the bag, card or transfer, the bank's
+confirmation, the cart reminder email, discount codes, the owner's day on their phone,
+low-stock warnings, downloading customers and orders, snap-and-save, sold-in-shop,
+0% commission, then the end card.
 
 Narration: film/voiceover-shop.m4a, Kokoro voice af_heart at 0.92 speed, one line per scene,
 each starting at the time in SCENES. Its words never name the platform underneath.
@@ -40,7 +41,7 @@ PHONE_TOP = 214
 CAPTION_Y = 92
 SUB_Y = 146
 FADE = 0.45
-DURATION = 86.9
+DURATION = 95.4
 VOICEOVER = Path(__file__).with_name("voiceover-shop.m4a")
 
 
@@ -57,33 +58,39 @@ SCENES: tuple[Scene, ...] = (
     Scene(
         "site", 3.5, "A website made just for you", "Your name, your style, your own web address"
     ),
-    Scene("catalog", 9.31, "Every piece, with its price", "Your whole shop, always up to date"),
-    Scene("viewer", 11.71, "Tap any photo to see it in full"),
+    Scene(
+        "links",
+        9.31,
+        "Your own link page",
+        "One tap to your shop, products and chat",
+    ),
+    Scene("catalog", 17.75, "Every piece, with its price", "Your whole shop, always up to date"),
+    Scene("viewer", 20.15, "Tap any photo to see it in full"),
     Scene(
         "chat",
-        15.52,
+        23.96,
         "Every \u201chow much?\u201d answered for you",
         "Your AI assistant on WhatsApp, Instagram and Telegram",
     ),
-    Scene("track", 27.59, "Customers track their order", "Right there in the chat, any time"),
-    Scene("bag", 31.78, "Customers fill their bag"),
-    Scene("pay", 34.18, "Card or bank transfer", "Paid in seconds at checkout"),
-    Scene("confirmed", 36.58, "Confirmed by the bank", "No more fake payment alerts"),
-    Scene("reminder", 41.7, "Left without paying?", "They get an email to come back"),
-    Scene("coupon", 48.1, "Run a sale any time", "With your own discount codes"),
-    Scene("owner", 52.33, "Everything on your phone", "Orders, sales and customers in one place"),
-    Scene("stock", 57.08, "Know before you run out", "A warning when stock runs low"),
+    Scene("track", 36.03, "Customers track their order", "Right there in the chat, any time"),
+    Scene("bag", 40.22, "Customers fill their bag"),
+    Scene("pay", 42.62, "Card or bank transfer", "Paid in seconds at checkout"),
+    Scene("confirmed", 45.02, "Confirmed by the bank", "No more fake payment alerts"),
+    Scene("reminder", 50.14, "Left without paying?", "They get an email to come back"),
+    Scene("coupon", 56.54, "Run a sale any time", "With your own discount codes"),
+    Scene("owner", 60.77, "Everything on your phone", "Orders, sales and customers in one place"),
+    Scene("stock", 65.52, "Know before you run out", "A warning when stock runs low"),
     Scene(
         "export",
-        60.09,
+        68.53,
         "Download your records any time",
         "Customers and orders, for your next move",
     ),
-    Scene("snap", 65.25, "Snap a photo, add a price", "New pieces go straight into your shop"),
-    Scene("sold", 71.24, "Sold in person? Two taps", "Your stock always stays right"),
-    Scene("commission", 76.43, "0% commission", "Apart from card fees, every naira is yours"),
+    Scene("snap", 73.69, "Snap a photo, add a price", "New pieces go straight into your shop"),
+    Scene("sold", 79.68, "Sold in person? Two taps", "Your stock always stays right"),
+    Scene("commission", 84.87, "0% commission", "Apart from card fees, every naira is yours"),
 )
-END_CARD = 82.75
+END_CARD = 91.19
 
 
 @dataclass(frozen=True)
@@ -141,6 +148,7 @@ class ShopFilmRenderer:
         self.page = fit(screens.page)
         self.scroll_limit = max(0, min(self.page.height - SCREEN_H, 2600))
         found = {
+            "links": screens.links or screens.page,
             "catalog": screens.catalog or screens.page,
             "viewer": screens.viewer or screens.page,
             "chat": screens.chat,

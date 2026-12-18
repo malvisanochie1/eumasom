@@ -55,7 +55,7 @@ STYLE_KEY = "site/style.json"
 VOICED_PREFIX = "film-voice/v1/"
 VOICE_PER_RUN = int(os.environ.get("RENDER_VOICE_PER_RUN", "6"))
 # Shops whose film is the full advert (every feature of their package); older ones are remade.
-SHOP_FILM_PREFIX = "film-shop/v3/"
+SHOP_FILM_PREFIX = "film-shop/v4/"
 REFILM_PER_RUN = int(os.environ.get("RENDER_REFILM_PER_RUN", "3"))
 # Page files a film needs beside the page, fetched from the live site rather than storage.
 PAGE_PHOTOS = ("hero.webp", "hero-sm.webp", "hero-cut.webp", "offer-cut.webp")
@@ -487,6 +487,10 @@ def showcase_pages(
             )
             page = (out / design / "index.html").read_bytes()
             files[f"/designs/{design}/shop/index.html"] = point_hero_home(page, shop["slug"])
+            links = out / design / "links" / "index.html"
+            if links.exists():
+                # Its addresses are absolute, pointing at the sample's own page and photos.
+                files[f"/designs/{design}/shop/links/index.html"] = links.read_bytes()
 
     choice = {niche: sample["slug"] for niche, sample in picked.items()}
     if choice != chosen:
