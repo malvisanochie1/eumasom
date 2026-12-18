@@ -168,31 +168,39 @@ jobs:
           done
           exit 1
 
-      - name: Grant the owner admin access
+      # ADMIN_EMAIL may list several people, separated by commas: each gets full access with
+      # their own account, password and authenticator app. Nobody shares a login.
+      - name: Grant admin access
         if: steps.ready.outputs.ok == 'true' && env.ADMIN_EMAIL != ''
         run: |
-          if ! printf '%s' "$ADMIN_EMAIL" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,24}$'; then
-            echo "ADMIN_EMAIL is not a valid address"; exit 1
-          fi
-          email=$(printf '%s' "$ADMIN_EMAIL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
-          query="
-            insert into public.admins (user_id)
-              select id from auth.users where lower(email) = '${email}'
-              on conflict do nothing;
-            select count(*)::int as granted
-              from public.admins a join auth.users u on u.id = a.user_id
-              where lower(u.email) = '${email}';"
-          body=$(jq -n --arg query "$query" '{query: $query}')
-          result=$(curl -sS -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
-            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' -d "$body")
-          granted=$(printf '%s' "$result" | jq -r 'if type == "array" then (.[0].granted // 0) else "error" end')
-          if [ "$granted" = "1" ]; then
-            echo "Admin access granted to the owner's account."
-          elif [ "$granted" = "0" ]; then
-            echo "No sign-in account uses ADMIN_EMAIL yet. Add it in Supabase Authentication, then run this again."; exit 1
-          else
-            echo "Could not grant admin access."; exit 1
-          fi
+          missing=0
+          for raw in $(printf '%s' "$ADMIN_EMAIL" | tr ',' ' '); do
+            email=$(printf '%s' "$raw" | tr '[:upper:]' '[:lower:]')
+            if ! printf '%s' "$email" | grep -Eq '^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,24}$'; then
+              echo "One address in ADMIN_EMAIL is not valid"; exit 1
+            fi
+            query="
+              insert into public.admins (user_id)
+                select id from auth.users where lower(email) = '${email}'
+                on conflict do nothing;
+              select count(*)::int as granted
+                from public.admins a join auth.users u on u.id = a.user_id
+                where lower(u.email) = '${email}';"
+            body=$(jq -n --arg query "$query" '{query: $query}')
+            result=$(curl -sS -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+              -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' -d "$body")
+            granted=$(printf '%s' "$result" | jq -r 'if type == "array" then (.[0].granted // 0) else "error" end')
+            masked="${email%%@*}"; masked="${masked:0:2}***@${email#*@}"
+            if [ "$granted" = "1" ]; then
+              echo "Admin access granted to ${masked}."
+            elif [ "$granted" = "0" ]; then
+              echo "No sign-in account uses ${masked} yet. Add it in Supabase Authentication, then run this again."
+              missing=1
+            else
+              echo "Could not grant admin access to ${masked}."; exit 1
+            fi
+          done
+          exit "$missing"
 
   ops:
     needs: [changes, migrate]
