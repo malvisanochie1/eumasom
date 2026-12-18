@@ -388,22 +388,26 @@ jobs:
           schedule daily '10 5 * * *'
           echo "Schedules set."
 
-      - name: Close sign-ups and set the sign-in address
+      # Anyone may create an account, but it opens nothing until an admin adds it from Settings,
+      # Team (the database also caps accounts waiting at 10). Built-in email can't reach outside
+      # addresses, so accounts are confirmed at once; access is what the admin grants.
+      - name: Open sign-ups and set the sign-in address
         if: steps.ready.outputs.ok == 'true'
         run: |
           allowed="$DASHBOARD_URL/**"
           if [ "$OWNER_DASHBOARD" = "on" ]; then allowed="$allowed,$OWNER_DASHBOARD_URL/**"; fi
           body=$(jq -n --arg site "$DASHBOARD_URL" --arg allowed "$allowed" \
-            '{site_url: $site, uri_allow_list: $allowed, disable_signup: true}')
+            '{site_url: $site, uri_allow_list: $allowed, disable_signup: false,
+              mailer_autoconfirm: true, password_min_length: 12}')
           response=$(curl -sS -w '\n%{http_code}' -X PATCH \
             "https://api.supabase.com/v1/projects/${PROJECT_REF}/config/auth" \
             -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' -d "$body")
           status=$(printf '%s' "$response" | tail -n1)
           if [ "$status" = "200" ]; then
-            echo "Sign-ups closed and sign-in address set."
+            echo "Sign-ups open (access only through Settings, Team) and sign-in address set."
           else
             reason=$(printf '%s' "$response" | sed '$d' | jq -r '.message // empty' 2>/dev/null | head -c 300)
-            echo "::warning::Could not update sign-in settings (HTTP $status${reason:+: $reason}). In Supabase, turn off 'Allow new users to sign up' and set Site URL to $DASHBOARD_URL."
+            echo "::warning::Could not update sign-in settings (HTTP $status${reason:+: $reason}). In Supabase Authentication, allow sign-ups, turn off email confirmation, and set Site URL to $DASHBOARD_URL."
           fi
 
   dashboard:
