@@ -22,6 +22,10 @@ env:
   SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
   DASHBOARD_URL: https://${{ vars.FIREBASE_DASHBOARD_SITE }}.web.app
   # The dashboard client shops sign in to; a separate site, so it shares nothing with the studio's.
+  # The owner dashboard is switched off: clients use the store platform's own dashboard and we
+  # build only their website. Its code stays in eumasom-core and is still checked on every run;
+  # set the repository variable OWNER_DASHBOARD to "on" to publish it again.
+  OWNER_DASHBOARD: ${{ vars.OWNER_DASHBOARD || 'off' }}
   FIREBASE_OWNER_SITE: ${{ vars.FIREBASE_OWNER_SITE || 'eumasom-owner' }}
   OWNER_DASHBOARD_URL: https://${{ vars.FIREBASE_OWNER_SITE || 'eumasom-owner' }}.web.app
 
@@ -231,7 +235,7 @@ jobs:
         if: steps.ready.outputs.ok == 'true'
         run: |
           pnpm --filter @eumasom/ops build
-          pnpm --filter @eumasom/owner-api build
+          if [ "$OWNER_DASHBOARD" = "on" ]; then pnpm --filter @eumasom/owner-api build; fi
 
       - name: Send secrets to the ops function
         if: steps.ready.outputs.ok == 'true'
@@ -299,9 +303,23 @@ jobs:
       # The owner function needs only the Supabase URL and key (both provided by Supabase), its
       # dashboard's address and SHOP_KEY_SECRET; it checks every caller itself.
       - name: Deploy the owner function
-        if: steps.ready.outputs.ok == 'true'
+        if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         working-directory: backend/database
         run: supabase functions deploy owner --yes --remote="$PROJECT_REF" --no-verify-jwt --use-api
+
+      # While the owner dashboard is off, its function is taken offline, so nothing unused is
+      # left answering on the internet. Deploying with the switch on brings it back.
+      - name: Take the owner function offline
+        if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD != 'on'
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+            "https://api.supabase.com/v1/projects/${PROJECT_REF}/functions/owner" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}")
+          case "$status" in
+            200|204) echo "Owner function taken offline." ;;
+            404) echo "Owner function is already offline." ;;
+            *) echo "Could not take the owner function offline (HTTP $status)"; exit 1 ;;
+          esac
 
       - name: Schedule the ops work
         if: steps.ready.outputs.ok == 'true'
@@ -365,8 +383,10 @@ jobs:
       - name: Close sign-ups and set the sign-in address
         if: steps.ready.outputs.ok == 'true'
         run: |
-          body=$(jq -n --arg site "$DASHBOARD_URL" --arg owner "$OWNER_DASHBOARD_URL" \
-            '{site_url: $site, uri_allow_list: ($site + "/**," + $owner + "/**"), disable_signup: true}')
+          allowed="$DASHBOARD_URL/**"
+          if [ "$OWNER_DASHBOARD" = "on" ]; then allowed="$allowed,$OWNER_DASHBOARD_URL/**"; fi
+          body=$(jq -n --arg site "$DASHBOARD_URL" --arg allowed "$allowed" \
+            '{site_url: $site, uri_allow_list: $allowed, disable_signup: true}')
           response=$(curl -sS -w '\n%{http_code}' -X PATCH \
             "https://api.supabase.com/v1/projects/${PROJECT_REF}/config/auth" \
             -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'content-type: application/json' -d "$body")
@@ -465,28 +485,44 @@ jobs:
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - if: steps.ready.outputs.ok == 'true'
+      - if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         uses: actions/checkout@v4
         with:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
           ref: ${{ needs.changes.outputs.sha }}
-      - if: steps.ready.outputs.ok == 'true'
+      - if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         uses: pnpm/action-setup@v4
-      - if: steps.ready.outputs.ok == 'true'
+      - if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-      - if: steps.ready.outputs.ok == 'true'
+      - if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         run: pnpm install --frozen-lockfile
 
       - name: Build the owner dashboard
-        if: steps.ready.outputs.ok == 'true'
+        if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         run: pnpm --filter @eumasom/owner build
 
+      - name: Take the owner site offline
+        if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD != 'on'
+        run: |
+          umask 077
+          credentials="$(mktemp)"
+          trap 'rm -f "$credentials"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials"
+          export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
+          firebase() { npx --yes firebase-tools@15.37.0 "$@" --project "$FIREBASE_PROJECT_ID" --non-interactive; }
+          if firebase hosting:sites:get "$FIREBASE_OWNER_SITE" > /dev/null 2>&1; then
+            firebase hosting:disable --site "$FIREBASE_OWNER_SITE" --force
+            echo "Owner site taken offline; publishing with the switch on brings it back."
+          else
+            echo "Owner site does not exist; nothing to take offline."
+          fi
+
       - name: Publish to Firebase Hosting
-        if: steps.ready.outputs.ok == 'true'
+        if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         working-directory: frontend/owner
         run: |
           umask 077
