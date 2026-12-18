@@ -523,9 +523,14 @@
 
   // Glam: blocks rise as they arrive, product rails slide in card by card, and the arrows
   // move each rail by one screen.
-  document
-    .querySelectorAll('[data-preview-form]')
-    .forEach((form) => form.addEventListener('submit', (event) => event.preventDefault()));
+  document.querySelectorAll('[data-preview-form]').forEach((form) =>
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.querySelector('[data-sent]')) return;
+      form.classList.add('is-sent');
+      form.reset();
+    }),
+  );
   document.querySelectorAll('[data-scroll]').forEach((button) =>
     button.addEventListener('click', () => {
       const rail = document.getElementById(button.dataset.scroll);

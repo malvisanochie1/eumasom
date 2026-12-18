@@ -410,9 +410,61 @@ describe('Silk, the warm tan hair and wig shop design', () => {
   });
 });
 
+describe('Blush, the pink hair and beauty studio design', () => {
+  const shop = sampleSchema.parse({
+    ...sample,
+    slug: 'pretty-hair-lagos-abcde',
+    niche: 'beauty',
+    template: 'blush',
+    business: { ...sample.business, name: 'Pretty <b>Hair</b>', state: 'Lagos' },
+    products: [
+      { name: 'Silk Press', price: 25000 },
+      { name: 'Frontal Wig', price: 210000 },
+    ],
+    photos: {
+      hero: 'media/pretty-hair-lagos-abcde/hero.webp',
+      gallery: [
+        'media/pretty-hair-lagos-abcde/photo-1.webp',
+        'media/pretty-hair-lagos-abcde/photo-2.webp',
+      ],
+    },
+  });
+
+  it('publishes its reference page with the product page and every in-page link going somewhere', () => {
+    const page = renderStaticPages()['designs/blush/reference/index.html']!;
+    expect(page).toContain('data-template="blush"');
+    expect(page).toContain('/blush.css?v=');
+    expect(page).toContain('Look &amp; Feel Your Best');
+    expect(page).toContain('Meet Our Talented');
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-sent');
+    for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
+      expect(page).toContain(`id="${target}"`);
+  });
+
+  it("builds a seller's page with shop features and none of the reference's people", () => {
+    const page = renderSample(shop, options)['index.html'];
+    for (const hook of ['hero-shop', 'add-0', 'add-1', 'cart-open', 'chat-demo', 'owner-view'])
+      expect(page).toContain(`data-testid="${hook}"`);
+    expect(page).toContain('id="all-products"');
+    expect(page).toContain('data-viewer');
+    for (const claim of ['Emily Sarker', 'Emma Styles', 'Glamour', '1-800', '<b>Hair</b>'])
+      expect(page, claim).not.toContain(claim);
+  });
+});
+
 describe('the link page', () => {
   it('gives every shop and food sample a link page for its bio, with working addresses', () => {
-    for (const template of ['glam', 'glow', 'shop', 'crown', 'silk', 'bite', 'feast'] as const) {
+    for (const template of [
+      'glam',
+      'glow',
+      'shop',
+      'crown',
+      'silk',
+      'blush',
+      'bite',
+      'feast',
+    ] as const) {
       const files = renderSample(
         sampleSchema.parse({ ...sample, niche: 'boutique', template }),
         options,
@@ -434,7 +486,7 @@ describe('the link page', () => {
 
   it('comes with each design reference', () => {
     const pages = renderStaticPages();
-    for (const design of ['glow', 'bite', 'feast', 'crown', 'silk'])
+    for (const design of ['glow', 'bite', 'feast', 'crown', 'silk', 'blush'])
       expect(pages[`designs/${design}/reference/links/index.html`], design).toContain('class="lk"');
   });
 });

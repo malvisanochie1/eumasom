@@ -20,7 +20,8 @@ export interface LayoutOptions {
     | 'bite'
     | 'feast'
     | 'crown'
-    | 'silk';
+    | 'silk'
+    | 'blush';
   /** Absolute URL of the link-preview image. */
   previewImage?: string;
   canonicalUrl?: string;
@@ -58,6 +59,8 @@ const FONTS: Record<LayoutOptions['template'], string> = {
   crown:
     'https://fonts.googleapis.com/css2?family=Gilda+Display&family=Quicksand:wght@400;500;600;700&display=swap',
   silk: 'https://fonts.googleapis.com/css2?family=Allura&family=Arvo:wght@400;700&family=Lato:wght@400;700&display=swap',
+  blush:
+    'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,500&family=Poppins:wght@400;500;600;700&display=swap',
 };
 
 /** The new templates each add their own stylesheet on top of the shared one. */
@@ -74,6 +77,7 @@ const TEMPLATE_CSS: Partial<Record<LayoutOptions['template'], string>> = {
   feast: 'feast.css',
   crown: 'crown.css',
   silk: 'silk.css',
+  blush: 'blush.css',
 };
 
 export function layout(options: LayoutOptions): SafeHtml {
@@ -116,16 +120,16 @@ export function layout(options: LayoutOptions): SafeHtml {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link rel="stylesheet" href="${FONTS[options.template]}" />
         <link rel="stylesheet" href="${asset('demo.css')}" />
-        ${['glow', 'bite', 'feast', 'crown', 'silk'].includes(options.template) ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
+        ${['glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
         ${
           TEMPLATE_CSS[options.template]
             ? html`<link rel="stylesheet" href="${asset(TEMPLATE_CSS[options.template]!)}" />`
             : ''
         }
         ${options.template === 'glam' ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
-        ${options.themeStylesheet && !['glam', 'glow', 'bite', 'feast', 'crown', 'silk'].includes(options.template) ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
+        ${options.themeStylesheet && !['glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
         <script src="${asset('demo.js')}" defer></script>
-        ${['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk'].includes(options.template) ? html`<script src="${asset('shop.js')}" defer></script>` : ''}
+        ${['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) ? html`<script src="${asset('shop.js')}" defer></script>` : ''}
       </head>
       <body>
         ${options.body}

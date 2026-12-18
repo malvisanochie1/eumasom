@@ -984,6 +984,21 @@ html[data-template='feast'] :is(.catalog, .lk) {
   --c-radius: 1rem;
 }
 
+html[data-template='blush'] :is(.catalog, .lk) {
+  --c-bg: #fdf0f4;
+  --c-ink: #2b2337;
+  --c-muted: #9a6f82;
+  --c-line: #f3d6e1;
+  --c-accent: #f0709c;
+  --c-accent-ink: #fff;
+  --c-card: #fff;
+  --c-price: #e2527f;
+  --c-display: 'Playfair Display', Georgia, serif;
+  --c-body: 'Poppins', system-ui, sans-serif;
+  --c-title-weight: 600;
+  --c-radius: 0.25rem;
+}
+
 html[data-template='silk'] :is(.catalog, .lk) {
   --c-bg: #f7efe8;
   --c-ink: #2a211c;

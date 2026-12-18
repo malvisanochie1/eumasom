@@ -1,0 +1,1361 @@
+/* Blush: a soft pink hair and beauty studio, built from its reference design. Phone first; from
+   1100px wide the page scales with the screen (root font-size 100vw/90) and follows the
+   reference. */
+
+html[data-template='blush'] {
+  --bl-pink: #f0709c;
+  --bl-pink-deep: #e2527f;
+  --bl-pink-soft: #fbe2eb;
+  --bl-blush: #fdf0f4;
+  --bl-ink: #2b2337;
+  --bl-text: #5b5165;
+  --bl-muted: #b9768f;
+  --bl-dark: #2a2c39;
+  --bl-night: #211f2c;
+  --bl-gold: #d6996b;
+  --bl-serif: 'Playfair Display', 'Didot', Georgia, serif;
+  --bl-sans: 'Poppins', system-ui, sans-serif;
+  --bl-edge: 1.25rem;
+  --bl-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  background: #fff;
+}
+
+html[data-template='blush'] body {
+  margin: 0;
+  background: #fff;
+  color: var(--bl-text);
+  font: 400 0.92rem/1.65 var(--bl-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.bl-page {
+  overflow-x: clip;
+}
+
+.bl-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.bl-page a {
+  color: inherit;
+}
+
+.bl-page :focus-visible {
+  outline: 2px solid var(--bl-pink-deep);
+  outline-offset: 3px;
+}
+
+.bl-wrap {
+  width: min(100% - 2 * var(--bl-edge), 72rem);
+  margin-inline: auto;
+}
+
+.bl-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bl-title {
+  margin: 0;
+  color: var(--bl-ink);
+  font: 600 1.75rem/1.2 var(--bl-serif);
+}
+
+.bl-title span {
+  color: var(--bl-pink);
+}
+
+.bl-eyebrow {
+  margin: 0 0 0.4rem;
+  color: var(--bl-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* Buttons */
+
+.bl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.2rem;
+  font: 600 0.8rem var(--bl-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    transform 0.25s var(--bl-ease),
+    box-shadow 0.25s ease;
+}
+
+.bl-button:hover {
+  transform: translateY(-2px);
+}
+
+.bl-button.is-pink {
+  background: var(--bl-pink);
+  color: #fff !important;
+  box-shadow: 0 0.6rem 1.2rem -0.8rem rgb(226 82 127 / 0.8);
+}
+
+.bl-button.is-pink:hover {
+  background: var(--bl-pink-deep);
+}
+
+.bl-button.is-dark {
+  background: rgb(42 44 57 / 0.92);
+  border-color: rgb(255 255 255 / 0.35);
+  color: #fff !important;
+}
+
+.bl-button.is-dark:hover {
+  background: var(--bl-dark);
+}
+
+.bl-button.is-small {
+  min-height: 2.4rem;
+  padding: 0 1.1rem;
+  font-size: 0.72rem;
+}
+
+/* Header */
+
+.bl-head {
+  background: var(--bl-blush);
+}
+
+.bl-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 4.6rem;
+}
+
+.bl-brand {
+  min-width: 0;
+  text-decoration: none;
+}
+
+.bl-logo {
+  display: grid;
+  line-height: 1;
+}
+
+.bl-logo-name {
+  overflow: hidden;
+  color: var(--bl-ink);
+  font: 400 1.55rem/1 var(--bl-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bl-logo.is-long .bl-logo-name {
+  font-size: 1.2rem;
+}
+
+.bl-logo-note {
+  margin-top: 0.1rem;
+  color: var(--bl-gold);
+  font: 400 1.25rem/1 var(--bl-serif);
+  letter-spacing: 0.12em;
+}
+
+.bl-nav {
+  display: none;
+}
+
+.bl-head-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.bl-phone {
+  display: none;
+}
+
+.bl-bag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--bl-ink);
+  cursor: pointer;
+}
+
+.bl-bag svg,
+.bl-phone svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.bl-bag span {
+  position: absolute;
+  top: -0.1rem;
+  right: -0.15rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: var(--bl-pink);
+  color: #fff;
+  font: 700 0.6rem/1.05rem var(--bl-sans);
+  text-align: center;
+}
+
+/* Hero: the dark salon photo with the headline over its left side. */
+
+.bl-hero {
+  position: relative;
+  display: grid;
+  min-height: 34rem;
+  overflow: hidden;
+  background: var(--bl-night);
+  color: #fff;
+}
+
+.bl-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 30%;
+}
+
+.bl-hero::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(25 22 32 / 0.15) 20%, rgb(25 22 32 / 0.85) 100%);
+  content: '';
+}
+
+.bl-hero-copy {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  padding: 2rem 0 2.4rem;
+}
+
+.bl-hero h1 {
+  max-width: 34rem;
+  margin: 0;
+  font: 600 2.2rem/1.15 var(--bl-serif);
+}
+
+.bl-hero p {
+  max-width: 24rem;
+  margin: 0.9rem 0 1.4rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 0.88rem;
+}
+
+.bl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+/* Services */
+
+.bl-services {
+  padding: 2.4rem 0 2.8rem;
+  background: var(--bl-blush);
+}
+
+.bl-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 1.6rem;
+  padding: 0.3rem 1rem 0.3rem 0.3rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--bl-ink);
+  font: 500 0.78rem var(--bl-serif);
+  font-style: italic;
+}
+
+.bl-pill > span {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--bl-pink);
+  color: #fff;
+}
+
+.bl-pill svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.bl-service-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-service {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.3rem 0.8rem 1.4rem;
+  border: 1px solid #f6cfdc;
+  background: var(--bl-pink-soft);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform 0.3s var(--bl-ease),
+    box-shadow 0.3s ease;
+}
+
+.bl-service:hover {
+  box-shadow: 0 1rem 2rem -1.4rem rgb(226 82 127 / 0.7);
+  transform: translateY(-3px);
+}
+
+.bl-service-icon {
+  color: var(--bl-pink-deep);
+}
+
+.bl-service-icon svg {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.bl-service strong {
+  color: var(--bl-ink);
+  font: 500 0.85rem/1.3 var(--bl-sans);
+}
+
+.bl-service-text {
+  color: var(--bl-muted);
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+/* Story: photo beside the owner's words */
+
+.bl-story {
+  display: grid;
+  background: #fff;
+}
+
+.bl-story-photo {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.bl-story-photo img,
+.bl-about-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+
+.bl-story-copy {
+  padding: 2rem var(--bl-edge) 2.4rem;
+}
+
+.bl-story-copy > p {
+  max-width: 34rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+}
+
+.bl-signed {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.4rem 0 0;
+}
+
+.bl-signed img,
+.bl-initials {
+  flex: none;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bl-initials {
+  display: grid;
+  place-items: center;
+  background: var(--bl-pink-soft);
+  color: var(--bl-pink-deep);
+  font: 600 0.9rem var(--bl-sans);
+}
+
+.bl-signed span {
+  display: grid;
+  color: var(--bl-muted);
+  font-size: 0.75rem;
+}
+
+.bl-signed strong {
+  color: var(--bl-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* People or best sellers */
+
+.bl-people {
+  padding: 2.8rem 0;
+  background: var(--bl-blush);
+  text-align: center;
+}
+
+.bl-people-row {
+  display: grid;
+  justify-items: center;
+  gap: 1.2rem;
+  margin-top: 1.6rem;
+}
+
+.bl-person {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 21rem);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1rem 2rem -1.5rem rgb(80 30 50 / 0.5);
+  text-align: left;
+}
+
+.bl-person-photo {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--bl-pink-soft);
+}
+
+.bl-person-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: transform 0.7s var(--bl-ease);
+}
+
+.bl-person:hover .bl-person-photo img {
+  transform: scale(1.04);
+}
+
+.bl-person-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.bl-person h3 {
+  margin: 0;
+  color: var(--bl-ink);
+  font: 600 0.95rem/1.3 var(--bl-sans);
+}
+
+.bl-person-role {
+  margin: 0.1rem 0 0;
+  color: var(--bl-muted);
+  font-size: 0.75rem;
+}
+
+.bl-person-text {
+  flex: 1;
+  margin: 0.6rem 0 1rem;
+  font-size: 0.75rem;
+}
+
+.bl-person .bl-button {
+  align-self: center;
+  width: 86%;
+}
+
+/* Signature pieces */
+
+.bl-pieces {
+  padding: 2.8rem 0;
+  background: #fff;
+  text-align: center;
+}
+
+.bl-piece-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+  text-align: left;
+}
+
+.bl-feature {
+  position: relative;
+  grid-column: 1 / -1;
+  min-height: 15rem;
+  overflow: hidden;
+  background: var(--bl-night);
+  color: #fff !important;
+  text-decoration: none;
+}
+
+.bl-feature img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--bl-ease);
+}
+
+.bl-feature:hover img {
+  transform: scale(1.04);
+}
+
+.bl-feature-copy {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  left: 0.8rem;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem;
+  background: rgb(33 31 44 / 0.82);
+}
+
+.bl-feature-copy strong {
+  font: 600 1.05rem var(--bl-serif);
+}
+
+.bl-feature-copy span {
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.72rem;
+}
+
+.bl-piece {
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem;
+  border: 1px solid #f3dbe4;
+  background: #fff;
+  box-shadow: 0 0.8rem 1.6rem -1.4rem rgb(80 30 50 / 0.45);
+}
+
+.bl-piece-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.bl-piece h3 {
+  margin: 0;
+  color: var(--bl-ink);
+  font: 600 0.78rem/1.35 var(--bl-sans);
+}
+
+.bl-tag {
+  flex: none;
+  margin: 0;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bl-pink-soft);
+  color: var(--bl-pink-deep);
+  font: 600 0.68rem/1.5 var(--bl-sans);
+}
+
+.bl-piece-text {
+  margin: 0.25rem 0 0.7rem;
+  color: var(--bl-muted);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.bl-piece-photo {
+  position: relative;
+  margin-top: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--bl-pink-soft);
+}
+
+.bl-piece-photo img,
+.bl-piece-view {
+  width: 100%;
+  height: 100%;
+}
+
+.bl-piece-photo img {
+  object-fit: cover;
+  transition: transform 0.7s var(--bl-ease);
+}
+
+.bl-piece:hover .bl-piece-photo img {
+  transform: scale(1.05);
+}
+
+.bl-piece-view {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.bl-add {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bl-pink);
+  color: #fff;
+  box-shadow: 0 0.5rem 1rem -0.5rem rgb(226 82 127 / 0.9);
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--bl-ease),
+    background 0.2s ease;
+}
+
+.bl-add:hover {
+  background: var(--bl-pink-deep);
+  transform: scale(1.07);
+}
+
+.bl-add.is-added {
+  background: var(--bl-ink);
+}
+
+.bl-add svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* About band */
+
+.bl-about {
+  display: grid;
+  background: var(--bl-blush);
+}
+
+.bl-about-copy {
+  padding: 2.4rem var(--bl-edge);
+}
+
+.bl-about-copy > p {
+  max-width: 34rem;
+  margin: 0.9rem 0 1rem;
+  font-size: 0.85rem;
+}
+
+.bl-about-copy ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-about-copy li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--bl-ink);
+  font-size: 0.82rem;
+}
+
+.bl-about-copy li span {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--bl-pink);
+}
+
+.bl-about-copy li svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.bl-about-photo {
+  margin: 0;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+}
+
+/* A business's own page: chat and owner view */
+
+.bl-helpers {
+  padding: 2.8rem 0;
+  background: #fff;
+}
+
+.bl-helpers-row {
+  display: grid;
+  gap: 1.2rem;
+  justify-items: center;
+}
+
+.bl-chat,
+.bl-owner {
+  width: min(100%, 26rem);
+  box-sizing: border-box;
+  padding: 1.1rem;
+  border: 1px solid #f3dbe4;
+  background: #fff;
+  box-shadow: 0 1rem 2.2rem -1.5rem rgb(80 30 50 / 0.45);
+}
+
+.bl-chat-top {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.9rem;
+}
+
+.bl-chat-top > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--bl-pink);
+  color: #fff;
+  font: 600 0.75rem var(--bl-sans);
+}
+
+.bl-chat-top strong {
+  display: block;
+  color: var(--bl-ink);
+  font-size: 0.88rem;
+}
+
+.bl-chat-top small {
+  color: var(--bl-muted);
+  font-size: 0.72rem;
+}
+
+.bl-chat ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-chat .shop-bubble {
+  max-width: 85%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.bl-chat .shop-bubble.is-them {
+  justify-self: end;
+  background: var(--bl-blush);
+  color: var(--bl-ink);
+}
+
+.bl-chat .shop-bubble.is-shop {
+  background: var(--bl-pink);
+  color: #fff;
+}
+
+.bl-owner-title {
+  margin: 0 0 0.8rem;
+  color: var(--bl-ink);
+  font: 600 1.1rem var(--bl-serif);
+}
+
+.bl-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.bl-owner-stats p {
+  margin: 0;
+  padding: 0.6rem;
+  background: var(--bl-blush);
+}
+
+.bl-owner-stats span {
+  display: block;
+  color: var(--bl-muted);
+  font-size: 0.68rem;
+}
+
+.bl-owner-stats strong {
+  color: var(--bl-ink);
+  font-size: 0.95rem;
+}
+
+.bl-owner ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-owner li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+}
+
+.bl-owner li img {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: cover;
+}
+
+.bl-owner li span {
+  flex: 1;
+  min-width: 0;
+  color: var(--bl-ink);
+}
+
+.bl-owner li small {
+  display: block;
+  color: var(--bl-muted);
+  font-size: 0.68rem;
+}
+
+.bl-owner li em {
+  padding: 0.2rem 0.5rem;
+  background: var(--bl-pink-soft);
+  color: var(--bl-pink-deep);
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Contact form */
+
+.bl-contact {
+  padding: 2.8rem 0;
+  background: var(--bl-pink-soft);
+}
+
+.bl-contact-row {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.bl-contact-copy {
+  text-align: center;
+}
+
+.bl-contact .bl-title i {
+  display: inline-block;
+  width: 1rem;
+  margin-left: 0.2rem;
+  color: var(--bl-pink);
+  vertical-align: 0.15em;
+}
+
+.bl-contact-copy p {
+  max-width: 28rem;
+  margin: 0.7rem auto 0;
+  font-size: 0.85rem;
+}
+
+.bl-form {
+  display: grid;
+  gap: 0.7rem;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+}
+
+.bl-form input,
+.bl-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #f1c7d6;
+  border-radius: 0.2rem;
+  background: #fff;
+  color: var(--bl-ink);
+  font: 400 0.85rem var(--bl-sans);
+  resize: vertical;
+}
+
+.bl-form input:focus,
+.bl-form textarea:focus {
+  border-color: var(--bl-pink);
+  outline: none;
+}
+
+.bl-form .bl-button {
+  justify-self: start;
+}
+
+.bl-sent {
+  display: none;
+  margin: 0;
+  color: var(--bl-pink-deep);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.bl-form.is-sent .bl-sent {
+  display: block;
+}
+
+/* Footer */
+
+.bl-foot {
+  padding: 2.8rem 0 1.4rem;
+  background: var(--bl-night);
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.8rem;
+}
+
+.bl-foot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.8rem 1.2rem;
+}
+
+.bl-foot-brand {
+  grid-column: 1 / -1;
+}
+
+.bl-foot .bl-logo-name {
+  color: #fff;
+}
+
+.bl-foot-brand p {
+  max-width: 22rem;
+  margin: 0.8rem 0 0;
+}
+
+.bl-foot-col {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+
+.bl-foot-col h3 {
+  margin: 0 0 0.3rem;
+  color: #fff;
+  font: 600 0.9rem var(--bl-serif);
+}
+
+.bl-foot-col p {
+  margin: 0;
+}
+
+.bl-foot-col a {
+  width: max-content;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.bl-foot-col a:hover {
+  color: var(--bl-pink);
+}
+
+.bl-social {
+  display: grid !important;
+  place-items: center;
+  width: 2.3rem !important;
+  height: 2.3rem;
+  margin-top: 0.3rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.bl-social svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.bl-foot-line {
+  margin-top: 2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  font-size: 0.72rem;
+}
+
+/* Tablets */
+
+@media (min-width: 640px) {
+  .bl-service-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bl-story,
+  .bl-about {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .bl-story-photo,
+  .bl-about-photo {
+    height: 100%;
+    min-height: 24rem;
+    aspect-ratio: auto;
+  }
+
+  .bl-story-copy {
+    padding: 2.4rem 2rem;
+  }
+
+  .bl-about-copy {
+    padding: 2.4rem 2rem;
+  }
+
+  .bl-people-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .bl-person {
+    width: auto;
+  }
+
+  .bl-piece-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .bl-feature {
+    grid-column: auto;
+    grid-row: span 1;
+    min-height: 0;
+  }
+
+  .bl-helpers-row {
+    grid-template-columns: repeat(2, minmax(0, 26rem));
+    justify-content: center;
+    align-items: start;
+  }
+
+  .bl-contact-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .bl-contact-copy {
+    text-align: left;
+  }
+
+  .bl-contact-copy p {
+    margin-left: 0;
+  }
+
+  .bl-foot-grid {
+    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  }
+
+  .bl-foot-brand {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .bl-nav {
+    display: flex;
+    gap: 1.8rem;
+  }
+
+  .bl-nav a {
+    color: var(--bl-ink);
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+
+  .bl-nav a:hover {
+    color: var(--bl-pink-deep);
+  }
+
+  .bl-phone {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--bl-ink);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 339px) {
+  .bl-head-cta {
+    display: none;
+  }
+}
+
+/* Laptops: the reference's measurements, scaling with the screen. */
+
+@media (min-width: 1100px) {
+  html[data-template='blush'] {
+    --bl-edge: 0rem;
+    font-size: calc(100vw / 90);
+  }
+
+  .bl-wrap {
+    width: 87%;
+  }
+
+  .bl-head-row {
+    min-height: 6.2rem;
+  }
+
+  .bl-logo-name {
+    font-size: 2.6rem;
+  }
+
+  .bl-logo-note {
+    font-size: 2.1rem;
+  }
+
+  .bl-logo.is-long .bl-logo-name {
+    font-size: 1.9rem;
+  }
+
+  .bl-nav {
+    gap: 2.6rem;
+  }
+
+  .bl-nav a {
+    font-size: 0.95rem;
+  }
+
+  .bl-head-end {
+    gap: 2rem;
+  }
+
+  .bl-head-cta {
+    min-height: 3.6rem;
+    padding: 0 2.2rem;
+    font-size: 0.95rem;
+  }
+
+  .bl-phone {
+    font-size: 0.95rem;
+  }
+
+  .bl-hero {
+    height: 43rem;
+    min-height: 0;
+    margin: 0 1.1%;
+  }
+
+  .bl-hero::after {
+    background: linear-gradient(90deg, rgb(25 22 32 / 0.55) 0%, rgb(25 22 32 / 0) 55%);
+  }
+
+  .bl-hero-copy {
+    align-self: center;
+    padding: 0;
+  }
+
+  .bl-hero h1 {
+    max-width: 42rem;
+    font-size: 4.3rem;
+    line-height: 1.17;
+  }
+
+  .bl-hero p {
+    max-width: 26rem;
+    margin: 2rem 0 2.6rem;
+    font-size: 1.05rem;
+  }
+
+  .bl-button {
+    min-height: 3.9rem;
+    padding: 0 3.6rem;
+    font-size: 0.95rem;
+  }
+
+  .bl-button.is-small {
+    min-height: 3rem;
+    padding: 0 1.4rem;
+    font-size: 0.85rem;
+  }
+
+  .bl-services {
+    padding: 2.6rem 0 4rem;
+  }
+
+  .bl-pill {
+    margin-bottom: 2rem;
+    font-size: 0.85rem;
+  }
+
+  .bl-service-row {
+    gap: 1.5rem;
+  }
+
+  .bl-service {
+    padding: 2.4rem 1.6rem 2.6rem;
+  }
+
+  .bl-service-icon svg {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .bl-service strong {
+    font-size: 1.05rem;
+  }
+
+  .bl-service-text {
+    font-size: 0.78rem;
+  }
+
+  .bl-story {
+    grid-template-columns: 49% 1fr;
+    margin-top: 2.2rem;
+  }
+
+  .bl-story-photo {
+    height: 34rem;
+    min-height: 0;
+    margin-left: 1.1%;
+  }
+
+  .bl-story-copy {
+    padding: 0 0 0 5.6rem;
+  }
+
+  .bl-title {
+    font-size: 2.55rem;
+  }
+
+  .bl-story .bl-title {
+    max-width: 24rem;
+    font-size: 2.85rem;
+  }
+
+  .bl-story-copy > p {
+    max-width: 36rem;
+    font-size: 0.95rem;
+  }
+
+  .bl-people,
+  .bl-pieces {
+    padding: 4.4rem 0;
+  }
+
+  .bl-eyebrow {
+    font-size: 0.85rem;
+  }
+
+  .bl-people-row {
+    gap: 2.9rem;
+    width: 87%;
+    margin: 3rem auto 0;
+  }
+
+  .bl-person h3 {
+    font-size: 1.15rem;
+  }
+
+  .bl-person-role,
+  .bl-person-text {
+    font-size: 0.9rem;
+  }
+
+  .bl-person-copy {
+    padding: 1.4rem 1.9rem 1.9rem;
+  }
+
+  .bl-piece-grid {
+    gap: 2.2rem;
+    width: 87%;
+    margin: 3rem auto 0;
+  }
+
+  .bl-piece {
+    padding: 1.4rem;
+  }
+
+  .bl-piece h3 {
+    font-size: 0.95rem;
+  }
+
+  .bl-tag {
+    font-size: 0.8rem;
+  }
+
+  .bl-piece-text {
+    font-size: 0.82rem;
+  }
+
+  .bl-about {
+    grid-template-columns: 1fr 45%;
+  }
+
+  .bl-about-copy {
+    padding: 4rem 4rem 4rem 6.5%;
+  }
+
+  .bl-about-photo {
+    height: 34rem;
+    min-height: 0;
+  }
+
+  .bl-about-copy > p,
+  .bl-about-copy li {
+    font-size: 0.95rem;
+  }
+
+  .bl-helpers,
+  .bl-contact {
+    padding: 4.4rem 0;
+  }
+
+  .bl-form input,
+  .bl-form textarea {
+    font-size: 0.95rem;
+  }
+
+  .bl-foot {
+    padding: 4rem 0 2rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-page * {
+    transition: none !important;
+  }
+}
