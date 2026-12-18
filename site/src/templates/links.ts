@@ -80,6 +80,7 @@ const CHAT_SECTION: Record<string, string> = {
   glow: '#ask',
   shop: '#ask',
   crown: '#ask',
+  silk: '#ask',
   feast: '#owner',
   bite: '#social',
 };

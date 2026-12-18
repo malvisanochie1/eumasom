@@ -984,6 +984,21 @@ html[data-template='feast'] :is(.catalog, .lk) {
   --c-radius: 1rem;
 }
 
+html[data-template='silk'] :is(.catalog, .lk) {
+  --c-bg: #f7efe8;
+  --c-ink: #2a211c;
+  --c-muted: #7c6b60;
+  --c-line: #e6d6c8;
+  --c-accent: #ac816b;
+  --c-accent-ink: #fff;
+  --c-card: #fff;
+  --c-price: #8a614c;
+  --c-display: 'Arvo', Georgia, serif;
+  --c-body: 'Lato', system-ui, sans-serif;
+  --c-title-weight: 400;
+  --c-radius: 0.25rem;
+}
+
 html[data-template='crown'] :is(.catalog, .lk) {
   --c-bg: #fdf0d7;
   --c-ink: #2b2a2a;

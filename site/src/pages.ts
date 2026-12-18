@@ -10,6 +10,7 @@ import { galaPage } from './templates/gala';
 import { glamPage } from './templates/glam';
 import { bitePage, biteReference } from './templates/bite';
 import { crownPage, crownReference } from './templates/crown';
+import { silkPage, silkReference } from './templates/silk';
 import { linksMarkup, linksPage, type LinksContent } from './templates/links';
 import { feastPage, feastReference } from './templates/feast';
 import { glowPage, glowReference } from './templates/glow';
@@ -30,7 +31,8 @@ type PageTemplate =
   | 'glow'
   | 'bite'
   | 'feast'
-  | 'crown';
+  | 'crown'
+  | 'silk';
 
 const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent', 'nest'];
 
@@ -46,6 +48,7 @@ export function templateFor(demo: DemoPayload): PageTemplate {
   if (demo.template === 'bite') return 'bite';
   if (demo.template === 'feast') return 'feast';
   if (demo.template === 'crown') return 'crown';
+  if (demo.template === 'silk') return 'silk';
   if (demo.niche === 'beauty' && demo.template !== 'glam') return 'glow';
   if (demo.niche === 'food' && demo.template !== 'glam') return 'feast';
   if (demo.template === 'glam' || demo.niche === 'boutique' || demo.niche === 'hair') return 'glam';
@@ -66,6 +69,7 @@ const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
   bite: bitePage,
   feast: feastPage,
   crown: crownPage,
+  silk: silkPage,
 };
 
 export interface SampleFiles {
@@ -143,10 +147,10 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
 }
 
 /** The shop and food designs: each business on one of these also gets a link page. */
-const SHOP_TEMPLATES: PageTemplate[] = ['shop', 'glam', 'glow', 'bite', 'feast', 'crown'];
+const SHOP_TEMPLATES: PageTemplate[] = ['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk'];
 
 /** Link pages for the reference copies, with each design's own name and photos. */
-const REFERENCE_LINKS: Record<'glow' | 'bite' | 'feast' | 'crown', LinksContent> = {
+const REFERENCE_LINKS: Record<'glow' | 'bite' | 'feast' | 'crown' | 'silk', LinksContent> = {
   glow: referenceLinks(
     'glow',
     'Glamoreglows',
@@ -169,6 +173,14 @@ const REFERENCE_LINKS: Record<'glow' | 'bite' | 'feast' | 'crown', LinksContent>
     'Your favourite food, delivered',
     'jpg',
     ['c1', 'c2', 'c3', 'c4'],
+    '#contact',
+  ),
+  silk: referenceLinks(
+    'silk',
+    'Boutique Hair',
+    'Premium hair wigs for every occasion',
+    'webp',
+    ['hero', 'p1', 'p2', 'k2'],
     '#contact',
   ),
   crown: referenceLinks(
@@ -214,7 +226,8 @@ function referenceLinks(
  * preview. Every address in them is absolute, so a copy also works as a /designs/ showcase.
  */
 export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<string, string> {
-  if (['shop', 'glam', 'glow', 'bite', 'feast', 'crown'].includes(templateFor(demo))) return {};
+  if (['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk'].includes(templateFor(demo)))
+    return {};
   const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
   const view = buildView(demo, { ...options, heroBase: base });
   const files: Record<string, string> = {};
@@ -277,6 +290,13 @@ export function renderStaticPages(): Record<string, string> {
       description: 'The reference design for the Feast food template.',
       template: 'feast',
       body: feastReference(),
+    }).value,
+    // The design Silk was built from, with its own words and photos.
+    'designs/silk/reference/index.html': layout({
+      title: 'Silk · design reference',
+      description: 'The reference design for the Silk hair and wig shop template.',
+      template: 'silk',
+      body: silkReference(),
     }).value,
     // The design Crown was built from, with its own words and photos.
     'designs/crown/reference/index.html': layout({

@@ -65,7 +65,7 @@ ALL_PAGES = "_all"
 SHOWCASE_FOLDERS = {"shortlet": "", "event_centre": "venue/"}
 # Shop designs show at /designs/<design>/shop/, always with the approved Denim City sample while
 # it is live, so the dashboard's shop templates never change under you.
-SHOP_DESIGNS = ("glam", "shop", "glow", "crown")
+SHOP_DESIGNS = ("glam", "shop", "glow", "crown", "silk")
 SHOP_SHOWCASE = os.environ.get("RENDER_SHOP_SHOWCASE", "the-denimcity-lagos-cvsvt")
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
