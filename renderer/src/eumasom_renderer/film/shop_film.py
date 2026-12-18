@@ -1,10 +1,11 @@
 """The shop film: the advert every shop sample carries.
 
-About 69 seconds, scene by scene: the website made for the business on its own web address,
+About 87 seconds, scene by scene: the website made for the business on its own web address,
 every piece with its price, a photo opened in full, the AI assistant answering "how much?" by
-itself from the shop's own details, the bag, card or transfer, the bank's confirmation, the cart
-reminder, discount codes, the owner's day on their phone, low-stock warnings, snap-and-save and
-sold-in-shop, then the end card.
+itself on WhatsApp, Instagram and Telegram from the shop's own details, order tracking in the
+chat, the bag, card or transfer, the bank's confirmation, the cart reminder email, discount codes,
+the owner's day on their phone, low-stock warnings, downloading customers and orders,
+snap-and-save, sold-in-shop, 0% commission, then the end card.
 
 Narration: film/voiceover-shop.m4a, Kokoro voice af_heart at 0.92 speed, one line per scene,
 each starting at the time in SCENES. Its words never name the platform underneath.
@@ -39,7 +40,7 @@ PHONE_TOP = 214
 CAPTION_Y = 92
 SUB_Y = 146
 FADE = 0.45
-DURATION = 69.0
+DURATION = 86.9
 VOICEOVER = Path(__file__).with_name("voiceover-shop.m4a")
 
 
@@ -62,19 +63,27 @@ SCENES: tuple[Scene, ...] = (
         "chat",
         15.52,
         "Every \u201chow much?\u201d answered for you",
-        "Your AI assistant replies instantly, from your shop",
+        "Your AI assistant on WhatsApp, Instagram and Telegram",
     ),
-    Scene("bag", 26.53, "Customers fill their bag"),
-    Scene("pay", 28.93, "Card or bank transfer", "Paid in seconds at checkout"),
-    Scene("confirmed", 31.33, "Confirmed by the bank", "No more fake payment alerts"),
-    Scene("reminder", 36.45, "Left without paying?", "They get a reminder to come back"),
-    Scene("coupon", 41.96, "Run a sale any time", "With your own discount codes"),
-    Scene("owner", 46.19, "Everything on your phone", "Orders, sales and customers in one place"),
-    Scene("stock", 50.94, "Know before you run out", "A warning when stock runs low"),
-    Scene("snap", 53.95, "Snap a photo, add a price", "New pieces go straight into your shop"),
-    Scene("sold", 59.94, "Sold in person? Two taps", "Your stock always stays right"),
+    Scene("track", 27.59, "Customers track their order", "Right there in the chat, any time"),
+    Scene("bag", 31.78, "Customers fill their bag"),
+    Scene("pay", 34.18, "Card or bank transfer", "Paid in seconds at checkout"),
+    Scene("confirmed", 36.58, "Confirmed by the bank", "No more fake payment alerts"),
+    Scene("reminder", 41.7, "Left without paying?", "They get an email to come back"),
+    Scene("coupon", 48.1, "Run a sale any time", "With your own discount codes"),
+    Scene("owner", 52.33, "Everything on your phone", "Orders, sales and customers in one place"),
+    Scene("stock", 57.08, "Know before you run out", "A warning when stock runs low"),
+    Scene(
+        "export",
+        60.09,
+        "Download your records any time",
+        "Customers and orders, for your next move",
+    ),
+    Scene("snap", 65.25, "Snap a photo, add a price", "New pieces go straight into your shop"),
+    Scene("sold", 71.24, "Sold in person? Two taps", "Your stock always stays right"),
+    Scene("commission", 76.43, "0% commission", "Apart from card fees, every naira is yours"),
 )
-END_CARD = 64.85
+END_CARD = 82.75
 
 
 @dataclass(frozen=True)
@@ -138,12 +147,15 @@ class ShopFilmRenderer:
             "bag": screens.bag,
             "pay": screens.pay,
             "confirmed": screens.confirmed,
+            "track": extras.get("track", screens.chat),
             "reminder": extras.get("reminder", screens.chat),
             "coupon": extras.get("coupon", screens.bag),
             "owner": extras.get("owner", screens.owner),
             "stock": extras.get("stock", screens.owner),
             "snap": extras.get("snap", screens.owner),
+            "export": extras.get("export", screens.owner),
             "sold": extras.get("sold", screens.owner),
+            "commission": extras.get("commission", screens.confirmed),
         }
         self.stills = {key: fit(image) for key, image in found.items()}
         self.chat_close = self._close_up(screens.chat, 1.3, 0.64)

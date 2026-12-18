@@ -6,7 +6,17 @@ sample page so they use its fonts, button colour, products, photos and prices.
 The products come from the page's own `shop-data`; nothing is fetched from anywhere else.
 """
 
-SCREEN_KINDS = ("reminder", "coupon", "owner", "stock", "snap", "sold")
+SCREEN_KINDS = (
+    "track",
+    "reminder",
+    "coupon",
+    "owner",
+    "stock",
+    "export",
+    "snap",
+    "sold",
+    "commission",
+)
 
 SCREEN_SCRIPT = r"""
 (() => {
@@ -77,28 +87,26 @@ SCREEN_SCRIPT = r"""
     `<div class="fm-row"><img src="${esc(item.photo)}" alt=""><span class="fm-grow"><b>${esc(item.name)}</b><small>${esc(sub)}</small></span>${side}</div>`;
 
   const screens = {
-    // What a customer who left sees on their phone a little later.
+    // The email a customer who left without paying gets a little later.
     reminder: () => {
       const item = at(0);
       return page(`
-        <div style="position:absolute;inset:0;background:url('${esc(item.photo)}') center/cover;filter:blur(18px) brightness(.55);transform:scale(1.2)"></div>
-        <div style="position:relative;padding:92px 18px 0;color:#fff;text-align:center">
-          <div style="font-size:18px;font-weight:600;opacity:.9">Saturday</div>
-          <div style="font-size:78px;font-weight:300;line-height:1.05;letter-spacing:-2px">10:42</div>
+        <div style="display:flex;align-items:center;gap:14px;padding:56px 20px 14px;background:#fff;border-bottom:1px solid #ece8e1">
+          <span style="font-size:24px;line-height:1">&#8592;</span><b style="font-size:18px">Inbox</b>
         </div>
-        <div style="position:relative;margin:70px 14px 0;display:grid;gap:10px">
-          <div style="background:rgb(255 255 255 / .9);backdrop-filter:blur(10px);border-radius:24px;padding:16px;display:flex;gap:12px;align-items:flex-start">
-            <span class="fm-badge" style="border-radius:12px">${esc(initials)}</span>
-            <span style="flex:1;min-width:0">
-              <span style="display:flex;justify-content:space-between;font-size:13px;color:#6b665e"><b style="color:#1d1b17">${esc(name)}</b>now</span>
-              <b style="display:block;font-size:16px;margin-top:3px">You left something in your bag</b>
-              <span style="display:block;font-size:14px;color:#3d3a34;margin-top:2px;line-height:1.35">Your ${esc(item.name)} is still waiting. Finish your order before it sells out.</span>
-            </span>
-            <img src="${esc(item.photo)}" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none">
+        <div style="background:#fff;padding:20px 20px 24px">
+          <h2 style="margin:0 0 16px;font-size:23px;line-height:1.25">You left something in your bag</h2>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="fm-badge">${esc(initials)}</span>
+            <span><b style="font-size:15px">${esc(name)}</b><small style="display:block;color:#7b766d;font-size:13px">to me · 10:42</small></span>
           </div>
-          <div style="background:rgb(255 255 255 / .72);border-radius:20px;padding:12px 16px;font-size:14px;color:#3d3a34;margin:0 10px">
-            <b style="color:#1d1b17">${esc(name)}</b> · Tap to go back to your bag
-          </div>
+        </div>
+        <div style="margin:16px 16px 0;background:#fff;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 24px -18px rgb(0 0 0 / .35)">
+          <p style="margin:0;font-size:16px;line-height:1.5;color:#3d3a34">Hi, your bag is still waiting. Finish your order before it sells out.</p>
+          <img src="${esc(item.photo)}" alt="" style="width:100%;height:250px;object-fit:cover;border-radius:16px;margin:18px 0 12px">
+          <b style="display:block;font-size:17px">${esc(item.name)}</b>
+          <span style="display:block;font-size:16px;color:#7b766d;margin-top:2px">${money(item.price)}</span>
+          <div class="fm-btn" style="margin-top:18px">Complete your order</div>
         </div>`);
     },
     // A sale with a discount code, and what it does to a customer's bag.
@@ -163,6 +171,53 @@ SCREEN_SCRIPT = r"""
             ${row(at(4), '<b>5</b>', money(at(4).price))}
           </div>
         </div>`),
+    // A customer asks where their order is, and the chat answers.
+    track: () => {
+      const item = at(0);
+      const bubble = (me, text) => `<div style="max-width:80%;justify-self:${me ? 'end' : 'start'};padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.4;${me ? 'background:#dcf8c6;border-bottom-right-radius:6px' : 'background:#fff;border-bottom-left-radius:6px'}">${text}</div>`;
+      return page(`${top(name, 'replies instantly')}
+        <div style="display:grid;align-content:start;gap:10px;padding:18px 14px;background:#efeae2;height:100%">
+          ${bubble(true, 'Hi, where is my order?')}
+          ${bubble(false, `Hi! Your order <b>#VSVT-1042</b> (${esc(item.name)}) left our shop this morning and is <b>out for delivery</b>. It reaches you today.`)}
+          <div style="background:#fff;border-radius:18px;padding:14px;display:grid;gap:12px;font-size:14px;max-width:88%">
+            ${[['Order confirmed', '9:02'], ['Packed', '9:40'], ['Out for delivery', '11:15'], ['Delivered', 'today']].map(([step, when], index) => `
+              <span style="display:flex;align-items:center;gap:10px;color:${index < 3 ? '#1d1b17' : '#9b958b'}">
+                <i style="width:22px;height:22px;border-radius:50%;flex:none;padding:4px;${index < 3 ? `background:${accent};color:${accentInk}` : 'border:2px solid #d8d2c8'}">${index < 3 ? icon.check : ''}</i>
+                <b style="flex:1;font-weight:${index === 2 ? 800 : 600}">${step}</b><small style="color:#7b766d">${when}</small>
+              </span>`).join('')}
+          </div>
+          ${bubble(true, 'Thank you!')}
+        </div>`);
+    },
+    // Customers and orders downloaded in one tap.
+    export: () => page(`${top('Customers', name)}
+        <div class="fm-body">
+          <div class="fm-card">
+            <p class="fm-h">48 CUSTOMERS</p>
+            ${['Amaka O.', 'Tolu A.', 'Chioma N.', 'Bisi K.'].map((person, index) => `
+              <div class="fm-row"><span class="fm-badge" style="width:40px;height:40px;font-size:13px;background:#ece7df;color:#3d3a34">${person.split(' ').map((w) => w[0]).join('')}</span>
+              <span class="fm-grow"><b>${person}</b><small>${[3, 1, 5, 2][index]} orders · ${money(at(index).price * [3, 1, 5, 2][index])}</small></span></div>`).join('')}
+          </div>
+          <div class="fm-btn"><span style="width:20px;height:20px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></span>Download customers and orders</div>
+        </div>
+        <div class="fm-toast"><i>${icon.check}</i><span>Downloaded<small>customers.csv and orders.csv are on your phone</small></span></div>`),
+    // What the shop keeps from its sales.
+    commission: () => {
+      const sales = at(0).price * 3 + at(1).price * 2 + at(2).price * 4;
+      return page(`${top('This week', name)}
+        <div class="fm-body">
+          <div class="fm-card" style="text-align:center;padding:28px 16px">
+            <p class="fm-h">COMMISSION ON YOUR SALES</p>
+            <b style="display:block;font-size:92px;line-height:1;color:${accent};letter-spacing:-2px">0%</b>
+            <p style="margin:12px 0 0;font-size:16px;color:#3d3a34">Your shop, your money</p>
+          </div>
+          <div class="fm-card" style="display:grid;gap:12px;font-size:16px">
+            <span style="display:flex;justify-content:space-between"><span>Sales this week</span><b>${money(sales)}</b></span>
+            <span style="display:flex;justify-content:space-between"><span>Commission</span><b style="color:#22713a">₦0</b></span>
+            <span style="display:flex;justify-content:space-between;color:#7b766d"><span>Card fees</span><span>Normal bank charges</span></span>
+          </div>
+        </div>`);
+    },
     // Snap a photo, type a price, and the piece is in the shop.
     snap: () => {
       const item = at(4);
@@ -178,7 +233,7 @@ SCREEN_SCRIPT = r"""
           </div>
           <div class="fm-btn"><span style="width:20px;height:20px">${icon.camera}</span>Save to shop</div>
         </div>
-        <div class="fm-toast"><i>${icon.check}</i><span>Added to your shop<small>${esc(item.name)} is live, with its name and description written for you</small></span></div>`);
+        <div class="fm-toast"><i>${icon.check}</i><span>Added to your shop<small>${esc(item.name)} is live in your shop</small></span></div>`);
     },
     // A walk-in sale recorded in two taps, so stock stays right.
     sold: () => {

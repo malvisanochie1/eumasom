@@ -55,7 +55,7 @@ STYLE_KEY = "site/style.json"
 VOICED_PREFIX = "film-voice/v1/"
 VOICE_PER_RUN = int(os.environ.get("RENDER_VOICE_PER_RUN", "6"))
 # Shops whose film is the full advert (every feature of their package); older ones are remade.
-SHOP_FILM_PREFIX = "film-shop/v2/"
+SHOP_FILM_PREFIX = "film-shop/v3/"
 REFILM_PER_RUN = int(os.environ.get("RENDER_REFILM_PER_RUN", "3"))
 # Page files a film needs beside the page, fetched from the live site rather than storage.
 PAGE_PHOTOS = ("hero.webp", "hero-sm.webp", "hero-cut.webp", "offer-cut.webp")
