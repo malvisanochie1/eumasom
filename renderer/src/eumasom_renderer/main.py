@@ -39,7 +39,7 @@ from .storage import Storage
 
 HERO_WIDTH = 1600
 # Designs that float one dish, cut from its background, on their own backdrop.
-CUTOUT_TEMPLATES = frozenset({"bite", "feast", "crown", "savor", "fern", "nova"})
+CUTOUT_TEMPLATES = frozenset({"bite", "feast", "crown", "savor", "fern", "nova", "chic"})
 # Designs that also feature a second dish further down the page.
 SECOND_CUTOUT_TEMPLATES = frozenset({"feast"})
 CUTOUT_WIDTH = 1400
@@ -80,6 +80,7 @@ SHOP_DESIGNS = (
     "fern",
     "pearl",
     "nova",
+    "chic",
 )
 SHOP_SHOWCASE = os.environ.get("RENDER_SHOP_SHOWCASE", "the-denimcity-lagos-cvsvt")
 COVER_SIZE = (1200, 630)

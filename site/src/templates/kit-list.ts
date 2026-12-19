@@ -13,6 +13,7 @@ export const KIT_TEMPLATES = [
   'fern',
   'pearl',
   'nova',
+  'chic',
 ] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
@@ -147,6 +148,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Trending products for modern lifestyles',
       extension: 'webp',
       photos: ['model', 'c1', 'n3', 'summer'],
+      contact: '#contact',
+    },
+  },
+  chic: {
+    title: 'Chic',
+    about: 'fashion shop',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap',
+    reference: {
+      name: 'ChicWove',
+      line: 'Wear your confidence',
+      extension: 'webp',
+      photos: ['model', 'c1', 'n2', 'rack'],
       contact: '#contact',
     },
   },

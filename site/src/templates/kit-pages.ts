@@ -9,6 +9,7 @@ import { lunaPage, lunaReference } from './luna';
 import { fernPage, fernReference } from './fern';
 import { pearlPage, pearlReference } from './pearl';
 import { novaPage, novaReference } from './nova';
+import { chicPage, chicReference } from './chic';
 import type { DemoView } from './view';
 
 /** Each newer design's business page and reference copy. */
@@ -25,4 +26,5 @@ export const KIT_PAGES: Record<
   fern: { page: fernPage, reference: fernReference },
   pearl: { page: pearlPage, reference: pearlReference },
   nova: { page: novaPage, reference: novaReference },
+  chic: { page: chicPage, reference: chicReference },
 };
