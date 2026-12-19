@@ -48,7 +48,13 @@ export function storeBlock(store: Store | undefined): SafeHtml {
 }
 
 /** The round + button that puts an item in the bag. The first two carry test hooks. */
-export function addButton(item: number, name: string, className: string, label = '') {
+export function addButton(
+  item: number,
+  name: string,
+  className: string,
+  label = '',
+  icon: SafeHtml = icons.plus,
+) {
   return html`<button
     class="${className}"
     type="button"
@@ -56,7 +62,7 @@ export function addButton(item: number, name: string, className: string, label =
     ${item < 2 ? html`data-testid="add-${item}"` : ''}
     aria-label="Add ${name} to bag"
   >
-    ${icons.plus}${label ? html`<span>${label}</span>` : ''}
+    ${icon}${label ? html`<span>${label}</span>` : ''}
   </button>`;
 }
 
