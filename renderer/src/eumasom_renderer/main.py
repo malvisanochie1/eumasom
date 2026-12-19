@@ -39,9 +39,12 @@ from .storage import Storage
 
 HERO_WIDTH = 1600
 # Designs that float one dish, cut from its background, on their own backdrop.
-CUTOUT_TEMPLATES = frozenset({"bite", "feast", "crown", "savor", "fern", "nova", "chic"})
+CUTOUT_TEMPLATES = frozenset({"bite", "feast", "crown", "savor", "bare", "fern", "nova", "chic"})
 # Designs that also feature a second dish further down the page.
 SECOND_CUTOUT_TEMPLATES = frozenset({"feast"})
+# Designs whose cut-out is a person standing on the design (a circle, a shape), so a photo of
+# the item being worn is cut out first.
+PERSON_CUTOUT_TEMPLATES = frozenset({"fern", "nova", "chic"})
 CUTOUT_WIDTH = 1400
 GALLERY_WIDTH = 1200
 # Phones load these smaller copies, published beside the full photos.
@@ -158,6 +161,7 @@ def prepare_photos(storage: Storage, job: RenderJob, media_dir: Path) -> tuple[d
                 if job.draft.template in CUTOUT_TEMPLATES
                 else 0
             ),
+            person=job.draft.template in PERSON_CUTOUT_TEMPLATES,
         )
 
     def hero_rank(entry: tuple[object, str | None]) -> tuple[int, float]:
@@ -207,6 +211,7 @@ def shop_photos(
     media_dir: Path,
     clean: list[bool] | None = None,
     cutouts: int = 0,
+    person: bool = False,
 ) -> tuple[dict, dict, bytes]:
     """A shop's photos stay in posting order, so photo N is product N. The hero is the
     sharpest clean photo, with no price or writing laid over it, preferring the item being
@@ -234,7 +239,9 @@ def shop_photos(
         storage.put_bytes(f"media/{slug}/photo-{index}.webp", data, "image/webp")
         gallery.append(f"media/{slug}/photo-{index}.webp")
 
-    cuts = hero_cutouts(storage, slug, pool, media_dir, cutouts) if cutouts else []
+    # A person stands on the design's shape, so a photo of the item being worn is cut out.
+    cut_pool = (worn or pool) if person else pool
+    cuts = hero_cutouts(storage, slug, cut_pool, media_dir, cutouts) if cutouts else []
 
     photos: dict = {
         "hero": f"media/{slug}/hero.webp",

@@ -202,3 +202,28 @@ def test_the_shop_film_draws_every_scene_with_the_business_web_address(tmp_path)
     )
     for t in (1.0, *(scene.start + 1.0 for scene in SCENES), DURATION - 1):
         assert renderer.frame(t).size == (720, 1280)
+
+
+def test_person_designs_cut_out_a_photo_of_the_item_being_worn(tmp_path, monkeypatch):
+    from eumasom_renderer import main
+
+    seen: list[list[str | None]] = []
+
+    def fake_cutouts(storage, slug, pool, media_dir, keep=1):
+        seen.append([kind for _image, kind in pool])
+        return []
+
+    class Storage:
+        def put_bytes(self, key, body, content_type) -> None:
+            pass
+
+    monkeypatch.setattr(main, "hero_cutouts", fake_cutouts)
+    rng = np.random.default_rng(3)
+    photo = lambda: rng.integers(0, 255, (700, 600, 3), dtype=np.uint8)  # noqa: E731
+    images = [(photo(), "product"), (photo(), "worn"), (photo(), "product")]
+    main.shop_photos(Storage(), "a-shop", images, [0, 1, 2], tmp_path / "a", cutouts=1, person=True)
+    main.shop_photos(Storage(), "a-shop", images, [0, 1, 2], tmp_path / "b", cutouts=1)
+    assert seen[0] == ["worn"]
+    assert seen[1] == ["product", "worn", "product"]
+    assert "bare" in main.CUTOUT_TEMPLATES
+    assert main.PERSON_CUTOUT_TEMPLATES <= main.CUTOUT_TEMPLATES
