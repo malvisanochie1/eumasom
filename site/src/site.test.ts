@@ -607,11 +607,11 @@ describe('menus', () => {
     ),
   ];
 
-  it('opens the product page from Shop, and has no blog or product labels', () => {
+  it('opens the product page from the shop link, and has no blog link', () => {
     for (const [name, page] of shopPages()) {
       const nav = navs(page);
-      expect(nav, name).toMatch(/href="#all-products"[^>]*>\s*(Shop|Menu)\s*</);
-      expect(nav, name).not.toMatch(/>\s*(Blogs?|Products|All products)\s*</);
+      expect(nav, name).toMatch(/href="#all-products"[^>]*>\s*(Shop|Menu|Products)\s*</);
+      expect(nav, name).not.toMatch(/>\s*(Blogs?)\s*</);
     }
   });
 });

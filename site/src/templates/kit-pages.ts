@@ -4,6 +4,7 @@ import { savorPage, savorReference } from './savor';
 import { velvetPage, velvetReference } from './velvet';
 import { barePage, bareReference } from './bare';
 import { blossomPage, blossomReference } from './blossom';
+import { amberPage, amberReference } from './amber';
 import type { DemoView } from './view';
 
 /** Each newer design's business page and reference copy. */
@@ -15,4 +16,5 @@ export const KIT_PAGES: Record<
   velvet: { page: velvetPage, reference: velvetReference },
   bare: { page: barePage, reference: bareReference },
   blossom: { page: blossomPage, reference: blossomReference },
+  amber: { page: amberPage, reference: amberReference },
 };

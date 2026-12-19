@@ -3,7 +3,7 @@
  * fonts, and the reference copy's link page. Adding a design here lists it everywhere.
  */
 
-export const KIT_TEMPLATES = ['savor', 'velvet', 'bare', 'blossom'] as const;
+export const KIT_TEMPLATES = ['savor', 'velvet', 'bare', 'blossom', 'amber'] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
 
@@ -72,6 +72,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Premium beauty and skincare for your natural glow',
       extension: 'webp',
       photos: ['hero', 'c1', 'p2', 'offer'],
+      contact: '#contact',
+    },
+  },
+  amber: {
+    title: 'Amber',
+    about: 'perfume shop',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap',
+    reference: {
+      name: 'Perfume Mode',
+      line: 'Refined fragrances for every day',
+      extension: 'webp',
+      photos: ['hero', 'c1', 'p2', 'story'],
       contact: '#contact',
     },
   },
