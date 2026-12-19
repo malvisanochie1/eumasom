@@ -3,7 +3,7 @@
  * fonts, and the reference copy's link page. Adding a design here lists it everywhere.
  */
 
-export const KIT_TEMPLATES = ['savor'] as const;
+export const KIT_TEMPLATES = ['savor', 'velvet'] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
 
@@ -33,6 +33,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Handmade noodles, stews and small plates',
       extension: 'webp',
       photos: ['hero', 'd1', 'd2', 'hero'],
+      contact: '#contact',
+    },
+  },
+  velvet: {
+    title: 'Velvet',
+    about: 'skincare shop',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap',
+    reference: {
+      name: 'Velvetique Beauty',
+      line: 'Thoughtful beauty for every skin, every day',
+      extension: 'webp',
+      photos: ['hero', 'c1', 'p2', 'offer'],
       contact: '#contact',
     },
   },

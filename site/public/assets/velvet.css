@@ -1,0 +1,1146 @@
+/* Velvet: a mauve skincare shop, built from its reference design. Phone first; from 1100px wide
+   the page scales with the screen (root font-size 100vw/90) and follows the reference. */
+
+html[data-template='velvet'] {
+  --vv-rose: #b8707f;
+  --vv-mauve: #a55565;
+  --vv-mauve-soft: #b06b79;
+  --vv-active: #c2627a;
+  --vv-blush: #f9e9ed;
+  --vv-oval: #f6e3e5;
+  --vv-plum: #5a2541;
+  --vv-pink: #e36b85;
+  --vv-ink: #2b1e24;
+  --vv-text: #5d5157;
+  --vv-line: #eee4e7;
+  --vv-serif: 'Lora', Georgia, serif;
+  --vv-sans: 'Montserrat', system-ui, sans-serif;
+  --vv-edge: 1.25rem;
+  --vv-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --kit-accent: var(--vv-mauve);
+  --kit-accent-ink: #fff;
+  --kit-ink: var(--vv-ink);
+  --kit-muted: var(--vv-text);
+  --kit-soft: var(--vv-blush);
+  --kit-card: #fff;
+  --kit-line: var(--vv-line);
+  --kit-display: var(--vv-serif);
+  --kit-body: var(--vv-sans);
+  --kit-radius: 0.4rem;
+  background: #fff;
+}
+
+html[data-template='velvet'] :is(.catalog, .lk) {
+  --c-bg: #fdf6f8;
+  --c-ink: #2b1e24;
+  --c-muted: #7d6a72;
+  --c-line: #eedde2;
+  --c-accent: #a55565;
+  --c-accent-ink: #fff;
+  --c-card: #fff;
+  --c-price: #a55565;
+  --c-display: 'Lora', Georgia, serif;
+  --c-body: 'Montserrat', system-ui, sans-serif;
+  --c-title-weight: 600;
+  --c-radius: 0.4rem;
+}
+
+html[data-template='velvet'] body {
+  margin: 0;
+  background: #fff;
+  color: var(--vv-text);
+  font: 400 0.9rem/1.6 var(--vv-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.vv-page {
+  overflow-x: clip;
+}
+
+.vv-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.vv-page a {
+  color: inherit;
+}
+
+.vv-page :focus-visible {
+  outline: 2px solid var(--vv-mauve);
+  outline-offset: 3px;
+}
+
+.vv-wrap {
+  width: min(100% - 2 * var(--vv-edge), 76rem);
+  margin-inline: auto;
+}
+
+.vv-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.vv-title {
+  margin: 0;
+  color: var(--vv-ink);
+  font: 600 1.15rem/1.3 var(--vv-serif);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.vv-eyebrow {
+  margin: 0 0 0.5rem;
+  font: 500 0.72rem var(--vv-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vv-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.8rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 0.15rem;
+  background: var(--vv-mauve);
+  color: #fff !important;
+  font: 600 0.72rem var(--vv-sans);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    transform 0.25s var(--vv-ease);
+}
+
+.vv-button:hover {
+  background: #8f4656;
+  transform: translateY(-2px);
+}
+
+.vv-button.is-white {
+  background: #fff;
+  color: var(--vv-mauve) !important;
+}
+
+.vv-button.is-white:hover {
+  background: var(--vv-blush);
+}
+
+.vv-button.is-small {
+  min-height: 2.3rem;
+  padding: 0 1rem;
+  font-size: 0.62rem;
+}
+
+.vv-button svg {
+  display: none;
+}
+
+/* Top bar and header */
+
+.vv-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 2.2rem;
+  margin: 0;
+  padding: 0.3rem 3rem;
+  background: var(--vv-rose);
+  color: #fff;
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.vv-bar-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vv-bar svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+
+.vv-bar-social {
+  position: absolute;
+  right: var(--vv-edge);
+  display: grid;
+  place-items: center;
+}
+
+.vv-head {
+  border-bottom: 1px solid var(--vv-line);
+  background: #fff;
+}
+
+.vv-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.6rem;
+}
+
+.vv-brand {
+  min-width: 0;
+  text-decoration: none;
+}
+
+.vv-logo {
+  display: grid;
+  justify-items: center;
+  color: var(--vv-ink);
+  line-height: 1;
+}
+
+.vv-flower {
+  width: 1.4rem;
+  margin-bottom: 0.15rem;
+  fill: var(--vv-mauve);
+}
+
+.vv-logo-name {
+  max-width: 11rem;
+  overflow: hidden;
+  font: 500 1.15rem/1 var(--vv-serif);
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vv-logo.is-long .vv-logo-name {
+  font-size: 0.9rem;
+}
+
+.vv-logo-note {
+  margin-top: 0.25rem;
+  font: 500 0.48rem var(--vv-sans);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.vv-nav {
+  display: none;
+}
+
+.vv-head-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.vv-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vv-ink);
+  cursor: pointer;
+}
+
+.vv-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.vv-account {
+  display: none;
+}
+
+/* Hero slider */
+
+.vv-hero {
+  position: relative;
+  background: #f1e4e4;
+}
+
+.vv-slides {
+  display: grid;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.vv-slides::-webkit-scrollbar {
+  display: none;
+}
+
+.vv-slide {
+  position: relative;
+  display: grid;
+  min-height: 30rem;
+  scroll-snap-align: start;
+}
+
+.vv-slide-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+
+.vv-slide::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(250 240 240 / 0) 30%, rgb(250 240 240 / 0.92) 75%);
+  content: '';
+}
+
+.vv-slide-copy {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  padding: 0 0 4.6rem;
+  color: var(--vv-ink);
+}
+
+.vv-slide h1,
+.vv-slide-title {
+  margin: 0;
+  font: 500 2.1rem/1.15 var(--vv-serif);
+}
+
+.vv-slide-copy > p:not(.vv-eyebrow) {
+  max-width: 20rem;
+  margin: 0.8rem 0 1.4rem;
+  font-size: 0.85rem;
+}
+
+.vv-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--vv-ink);
+  translate: 0 -50%;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.vv-arrow:hover {
+  background: #fff;
+}
+
+.vv-arrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.vv-arrow.is-prev {
+  left: 1.2%;
+}
+
+.vv-arrow.is-next {
+  right: 1.2%;
+}
+
+.vv-dots {
+  position: absolute;
+  bottom: 3.4rem;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 0.4rem;
+  translate: -50% 0;
+}
+
+.vv-dots button {
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(90 37 65 / 0.3);
+  cursor: pointer;
+}
+
+.vv-dots button[aria-current='true'] {
+  width: 1.4rem;
+  border-radius: 999px;
+  background: var(--vv-mauve);
+}
+
+/* Trust card overlapping the hero */
+
+.vv-trust {
+  position: relative;
+  z-index: 3;
+  margin-top: -2.2rem;
+}
+
+.vv-trust-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 0.6rem;
+  box-sizing: border-box;
+  margin-block: 0;
+  padding: 1rem;
+  border: 1px solid var(--vv-line);
+  border-radius: 0.3rem;
+  background: #fff;
+  box-shadow: 0 0.8rem 2rem -1.4rem rgb(90 37 65 / 0.35);
+  list-style: none;
+}
+
+.vv-trust-card li,
+.vv-perk-row li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.vv-trust-icon,
+.vv-perk-icon {
+  flex: none;
+  color: var(--vv-mauve);
+}
+
+.vv-trust-icon svg,
+.vv-perk-icon svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.vv-trust-card strong,
+.vv-perk-row strong {
+  display: block;
+  color: var(--vv-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.vv-trust-card li > span:last-child,
+.vv-perk-row li > span:last-child {
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+/* Categories: oval photos */
+
+.vv-categories {
+  padding: 2.4rem 0 2rem;
+}
+
+.vv-ovals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem 0.8rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vv-ovals a {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+
+.vv-oval {
+  display: block;
+  width: 100%;
+  aspect-ratio: 84 / 100;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--vv-oval);
+}
+
+.vv-oval img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--vv-ease);
+}
+
+.vv-ovals a:hover img {
+  transform: scale(1.06);
+}
+
+.vv-oval-label {
+  color: var(--vv-ink);
+  font: 600 0.66rem var(--vv-sans);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Offer band */
+
+.vv-offer {
+  padding: 1rem 0 1.6rem;
+}
+
+.vv-offer-row {
+  display: grid;
+}
+
+.vv-offer-panel {
+  padding: 2rem 1.6rem;
+  background: var(--vv-mauve-soft);
+  color: #fff;
+}
+
+.vv-offer-panel h2 {
+  margin: 0;
+  font: 500 1.8rem/1.2 var(--vv-serif);
+}
+
+.vv-offer-panel p:not(.vv-eyebrow) {
+  max-width: 16rem;
+  margin: 0.8rem 0 1.4rem;
+  font-size: 0.85rem;
+}
+
+.vv-offer-photo {
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.vv-offer-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+
+/* Best sellers */
+
+.vv-best {
+  padding: 1.4rem 0 2.4rem;
+}
+
+.vv-best-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+}
+
+.vv-best-head .vv-title {
+  font-family: var(--vv-sans);
+}
+
+.vv-view-all {
+  position: absolute;
+  right: 0;
+  color: var(--vv-active) !important;
+  font: 600 0.66rem var(--vv-sans);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.vv-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.vv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.7rem 0.7rem 0.9rem;
+  border: 1px solid var(--vv-line);
+  border-radius: 0.25rem;
+  background: #fff;
+  text-align: center;
+  transition: box-shadow 0.3s ease;
+}
+
+.vv-card:hover {
+  box-shadow: 0 1rem 2rem -1.4rem rgb(90 37 65 / 0.4);
+}
+
+.vv-card-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
+.vv-card-photo img {
+  object-fit: contain !important;
+  transition: transform 0.6s var(--vv-ease);
+}
+
+.vv-card:hover .vv-card-photo img {
+  transform: scale(1.05);
+}
+
+.vv-heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--vv-text);
+  pointer-events: none;
+}
+
+.vv-heart svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.vv-card h3 {
+  flex: 1;
+  margin: 0.6rem 0 0.2rem;
+  color: var(--vv-ink);
+  font: 600 0.72rem/1.35 var(--vv-sans);
+}
+
+.vv-price {
+  margin: 0;
+  color: var(--vv-mauve);
+  font: 700 0.78rem var(--vv-sans);
+}
+
+.vv-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.05rem;
+  margin: 0.25rem 0 0;
+  color: #e6a93c;
+}
+
+.vv-stars svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.vv-stars .is-off {
+  opacity: 0.3;
+}
+
+.vv-stars small {
+  margin-left: 0.2rem;
+  color: var(--vv-text);
+  font-size: 0.6rem;
+}
+
+.vv-add {
+  margin-top: 0.6rem;
+}
+
+.vv-add.is-added {
+  background: var(--vv-plum);
+}
+
+/* Perks strip */
+
+.vv-perks {
+  padding: 1rem 0;
+  background: var(--vv-blush);
+}
+
+.vv-perk-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 0.6rem;
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vv-perk-row strong {
+  text-transform: uppercase;
+}
+
+/* Plum footer */
+
+.vv-foot {
+  padding: 2.4rem 0 1.2rem;
+  background: var(--vv-plum);
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.78rem;
+}
+
+.vv-foot .vv-logo {
+  justify-items: start;
+  color: #fff;
+}
+
+.vv-foot .vv-flower {
+  fill: #e9a4b3;
+}
+
+.vv-foot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.8rem 1.2rem;
+}
+
+.vv-foot-brand,
+.vv-news {
+  grid-column: 1 / -1;
+}
+
+.vv-foot-brand > p {
+  max-width: 14rem;
+  margin: 0.8rem 0;
+}
+
+.vv-foot-social {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.vv-foot-social a {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  color: #fff;
+}
+
+.vv-foot-social svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.vv-foot-col {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+}
+
+.vv-foot h3 {
+  margin: 0 0 0.4rem;
+  color: #fff;
+  font: 600 0.72rem var(--vv-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vv-foot-col a {
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.vv-foot-col a:hover {
+  color: #fff;
+}
+
+.vv-news p {
+  margin: 0 0 0.8rem;
+}
+
+.vv-news-row {
+  display: flex;
+  width: min(100%, 22rem);
+}
+
+.vv-news input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 0.15rem 0 0 0.15rem;
+  font: 400 0.78rem var(--vv-sans);
+}
+
+.vv-news button {
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0 0.15rem 0.15rem 0;
+  background: var(--vv-pink);
+  color: #fff;
+  font: 600 0.66rem var(--vv-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.vv-news .kit-sent {
+  color: #fff;
+}
+
+.vv-copy {
+  margin-top: 1.8rem;
+  font-size: 0.68rem;
+  opacity: 0.8;
+}
+
+/* Tablets */
+
+@media (min-width: 700px) {
+  .vv-slide {
+    min-height: 26rem;
+  }
+
+  .vv-slide::after {
+    background: linear-gradient(90deg, rgb(250 240 240 / 0.75) 0%, rgb(250 240 240 / 0) 55%);
+  }
+
+  .vv-slide-copy {
+    align-self: center;
+    padding: 0 0 0 4%;
+  }
+
+  .vv-arrow {
+    display: grid;
+  }
+
+  .vv-trust-card,
+  .vv-perk-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .vv-ovals {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .vv-offer-row {
+    grid-template-columns: 0.66fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .vv-offer-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .vv-offer-photo {
+    aspect-ratio: auto;
+  }
+
+  .vv-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .vv-foot-grid {
+    grid-template-columns: 1.1fr 0.9fr 1fr 1.6fr;
+  }
+
+  .vv-foot-brand,
+  .vv-news {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .vv-nav {
+    display: flex;
+    gap: 1.8rem;
+  }
+
+  .vv-nav a {
+    position: relative;
+    padding: 0.4rem 0;
+    color: var(--vv-ink);
+    font: 500 0.68rem var(--vv-sans);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .vv-nav a[aria-current] {
+    color: var(--vv-active);
+  }
+
+  .vv-nav a[aria-current]::after {
+    position: absolute;
+    right: 0;
+    bottom: -0.3rem;
+    left: 0;
+    height: 2px;
+    background: var(--vv-active);
+    content: '';
+  }
+
+  .vv-nav a:hover {
+    color: var(--vv-active);
+  }
+
+  .vv-account {
+    display: grid;
+  }
+}
+
+/* Laptops: the reference's measurements, scaling with the screen. */
+
+@media (min-width: 1100px) {
+  html[data-template='velvet'] {
+    --vv-edge: 0rem;
+    font-size: calc(100vw / 90);
+  }
+
+  .vv-wrap {
+    width: 93.5%;
+  }
+
+  .vv-bar {
+    min-height: 3rem;
+    font-size: 0.85rem;
+  }
+
+  .vv-bar-social {
+    right: 3.4%;
+  }
+
+  .vv-head-row {
+    min-height: 8.8rem;
+    padding: 0 1.5%;
+  }
+
+  .vv-flower {
+    width: 2.2rem;
+  }
+
+  .vv-logo-name {
+    max-width: 18rem;
+    font-size: 2.15rem;
+  }
+
+  .vv-logo.is-long .vv-logo-name {
+    font-size: 1.6rem;
+  }
+
+  .vv-logo-note {
+    font-size: 0.72rem;
+  }
+
+  .vv-nav {
+    gap: 3.4rem;
+  }
+
+  .vv-nav a {
+    font-size: 0.98rem;
+  }
+
+  .vv-head-icons {
+    gap: 1rem;
+  }
+
+  .vv-icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .vv-slide {
+    height: 40.5rem;
+    min-height: 0;
+  }
+
+  .vv-slide::after {
+    display: none;
+  }
+
+  .vv-slide-copy {
+    padding-left: 5.5%;
+  }
+
+  .vv-eyebrow {
+    font-size: 0.98rem;
+  }
+
+  .vv-slide h1,
+  .vv-slide-title {
+    font-size: 4rem;
+    line-height: 1.14;
+  }
+
+  .vv-slide-copy > p:not(.vv-eyebrow) {
+    max-width: 27rem;
+    margin: 1.6rem 0 2.6rem;
+    font-size: 1.12rem;
+  }
+
+  .vv-button {
+    min-height: 3.4rem;
+    padding: 0 2.6rem;
+    font-size: 0.95rem;
+  }
+
+  .vv-button.is-small {
+    min-height: 2.9rem;
+    padding: 0 2.2rem;
+    font-size: 0.82rem;
+  }
+
+  .vv-arrow {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+
+  .vv-trust {
+    margin-top: -2.8rem;
+  }
+
+  .vv-trust-card {
+    width: 92%;
+    padding: 1.6rem 3rem;
+  }
+
+  .vv-trust-icon svg,
+  .vv-perk-icon svg {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .vv-trust-card strong,
+  .vv-perk-row strong {
+    font-size: 0.95rem;
+  }
+
+  .vv-trust-card li > span:last-child,
+  .vv-perk-row li > span:last-child {
+    font-size: 0.88rem;
+  }
+
+  .vv-trust-card li,
+  .vv-perk-row li {
+    gap: 1.2rem;
+  }
+
+  .vv-categories {
+    padding: 3rem 0 3.6rem;
+  }
+
+  .vv-title {
+    font-size: 1.6rem;
+  }
+
+  .vv-ovals {
+    gap: 1.4rem;
+    width: 96%;
+    margin: 2.6rem auto 0;
+  }
+
+  .vv-oval-label {
+    font-size: 0.98rem;
+  }
+
+  .vv-offer-row {
+    height: 27.5rem;
+    gap: 0.9rem;
+  }
+
+  .vv-offer-panel {
+    padding: 0 3.6rem;
+  }
+
+  .vv-offer-panel h2 {
+    font-size: 3rem;
+  }
+
+  .vv-offer-panel p:not(.vv-eyebrow) {
+    max-width: 22rem;
+    margin: 1.4rem 0 2.6rem;
+    font-size: 1.15rem;
+  }
+
+  .vv-best {
+    padding: 0.6rem 0 2rem;
+  }
+
+  .vv-best-head {
+    width: 87%;
+    margin: 0 auto 1.6rem;
+  }
+
+  .vv-best-head .vv-title {
+    font-size: 1.55rem;
+  }
+
+  .vv-view-all {
+    font-size: 0.95rem;
+  }
+
+  .vv-cards {
+    width: 87%;
+    gap: 1.55rem;
+    margin-inline: auto;
+  }
+
+  .vv-card {
+    padding: 0.9rem 1rem 1.6rem;
+  }
+
+  .vv-heart svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .vv-card h3 {
+    font-size: 0.95rem;
+  }
+
+  .vv-price {
+    font-size: 1rem;
+  }
+
+  .vv-stars svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .vv-stars small {
+    font-size: 0.82rem;
+  }
+
+  .vv-perks {
+    padding: 1.2rem 0;
+  }
+
+  .vv-foot {
+    padding: 3.2rem 0 1.4rem;
+    font-size: 0.95rem;
+  }
+
+  .vv-foot h3 {
+    font-size: 0.95rem;
+  }
+
+  .vv-news input {
+    min-height: 3.4rem;
+    font-size: 0.95rem;
+  }
+
+  .vv-news button {
+    padding: 0 2rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-page * {
+    transition: none !important;
+  }
+}
