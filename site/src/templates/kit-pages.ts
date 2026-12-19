@@ -2,6 +2,7 @@ import type { SafeHtml } from '../lib/html';
 import type { KitTemplate } from './kit-list';
 import { savorPage, savorReference } from './savor';
 import { velvetPage, velvetReference } from './velvet';
+import { barePage, bareReference } from './bare';
 import type { DemoView } from './view';
 
 /** Each newer design's business page and reference copy. */
@@ -11,4 +12,5 @@ export const KIT_PAGES: Record<
 > = {
   savor: { page: savorPage, reference: savorReference },
   velvet: { page: velvetPage, reference: velvetReference },
+  bare: { page: barePage, reference: bareReference },
 };
