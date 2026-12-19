@@ -11,6 +11,7 @@ export const KIT_TEMPLATES = [
   'amber',
   'luna',
   'fern',
+  'pearl',
 ] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
@@ -119,6 +120,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Calm, plant-powered beauty for every day',
       extension: 'webp',
       photos: ['lady', 'still', 'spa', 'p1'],
+      contact: '#contact',
+    },
+  },
+  pearl: {
+    title: 'Pearl',
+    about: 'skincare shop',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Gilda+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap',
+    reference: {
+      name: 'Lumière Skincare',
+      line: 'Luxury that loves your skin',
+      extension: 'webp',
+      photos: ['hero', 'c2', 'p1', 'serum'],
       contact: '#contact',
     },
   },

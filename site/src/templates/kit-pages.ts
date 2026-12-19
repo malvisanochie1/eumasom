@@ -7,6 +7,7 @@ import { blossomPage, blossomReference } from './blossom';
 import { amberPage, amberReference } from './amber';
 import { lunaPage, lunaReference } from './luna';
 import { fernPage, fernReference } from './fern';
+import { pearlPage, pearlReference } from './pearl';
 import type { DemoView } from './view';
 
 /** Each newer design's business page and reference copy. */
@@ -21,4 +22,5 @@ export const KIT_PAGES: Record<
   amber: { page: amberPage, reference: amberReference },
   luna: { page: lunaPage, reference: lunaReference },
   fern: { page: fernPage, reference: fernReference },
+  pearl: { page: pearlPage, reference: pearlReference },
 };

@@ -78,6 +78,7 @@ SHOP_DESIGNS = (
     "amber",
     "luna",
     "fern",
+    "pearl",
 )
 SHOP_SHOWCASE = os.environ.get("RENDER_SHOP_SHOWCASE", "the-denimcity-lagos-cvsvt")
 COVER_SIZE = (1200, 630)
