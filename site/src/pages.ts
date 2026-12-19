@@ -12,6 +12,8 @@ import { bitePage, biteReference } from './templates/bite';
 import { crownPage, crownReference } from './templates/crown';
 import { silkPage, silkReference } from './templates/silk';
 import { blushPage, blushReference } from './templates/blush';
+import { isKit, KIT_INFO, KIT_TEMPLATES, type KitTemplate } from './templates/kit-list';
+import { KIT_PAGES } from './templates/kit-pages';
 import { contactLinks, linksMarkup, linksPage, type LinksContent } from './templates/links';
 import { feastPage, feastReference } from './templates/feast';
 import { glowPage, glowReference } from './templates/glow';
@@ -34,7 +36,8 @@ type PageTemplate =
   | 'feast'
   | 'crown'
   | 'silk'
-  | 'blush';
+  | 'blush'
+  | KitTemplate;
 
 const PICKED: readonly string[] = ['classic', 'gala', 'folio', 'atlas', 'regent', 'nest'];
 
@@ -52,6 +55,7 @@ export function templateFor(demo: DemoPayload): PageTemplate {
   if (demo.template === 'crown') return 'crown';
   if (demo.template === 'silk') return 'silk';
   if (demo.template === 'blush') return 'blush';
+  if (isKit(demo.template)) return demo.template;
   if (demo.niche === 'beauty' && demo.template !== 'glam') return 'glow';
   if (demo.niche === 'food' && demo.template !== 'glam') return 'feast';
   if (demo.template === 'glam' || demo.niche === 'boutique' || demo.niche === 'hair') return 'glam';
@@ -60,6 +64,10 @@ export function templateFor(demo: DemoPayload): PageTemplate {
 }
 
 const PAGES: Record<PageTemplate, (view: DemoView) => SafeHtml> = {
+  ...(Object.fromEntries(KIT_TEMPLATES.map((id) => [id, KIT_PAGES[id].page])) as Record<
+    KitTemplate,
+    (view: DemoView) => SafeHtml
+  >),
   classic: classicPage,
   atlas: atlasPage,
   regent: regentPage,
@@ -131,7 +139,7 @@ export function renderSample(demo: DemoPayload, options: ViewOptions): SampleFil
     'index.html': finishPhotos(page.value, view),
     'theme.css': themeCss(theme),
   };
-  if (SHOP_TEMPLATES.includes(template)) {
+  if (SHOP_TEMPLATES.includes(template) || isKit(template)) {
     // The business's link page for its Instagram bio, beside the sample at links/.
     const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
     const absolute = buildView(demo, { ...options, heroBase: base });
@@ -255,7 +263,10 @@ function referenceLinks(
  */
 export function renderLayouts(demo: DemoPayload, options: ViewOptions): Record<string, string> {
   if (
-    ['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(templateFor(demo))
+    ['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(
+      templateFor(demo),
+    ) ||
+    isKit(templateFor(demo))
   )
     return {};
   const base = new URL(options.pageUrl).pathname.replace(/\/$/, '');
@@ -342,9 +353,27 @@ export function renderStaticPages(): Record<string, string> {
       template: 'crown',
       body: crownReference(),
     }).value,
+    // The newer designs' reference copies, each with its own words and photos.
+    ...Object.fromEntries(
+      KIT_TEMPLATES.map((id) => [
+        `designs/${id}/reference/index.html`,
+        layout({
+          title: `${KIT_INFO[id].title} · design reference`,
+          description: `The reference design for the ${KIT_INFO[id].title} ${KIT_INFO[id].about} template.`,
+          template: id,
+          body: KIT_PAGES[id].reference(),
+        }).value,
+      ]),
+    ),
     // Each design's reference link page.
     ...Object.fromEntries(
-      Object.entries(REFERENCE_LINKS).map(([design, content]) => [
+      [
+        ...Object.entries(REFERENCE_LINKS),
+        ...KIT_TEMPLATES.map((id): [string, LinksContent] => {
+          const { name, line, extension, photos, contact } = KIT_INFO[id].reference;
+          return [id, referenceLinks(id, name, line, extension, photos, contact)];
+        }),
+      ].map(([design, content]) => [
         `designs/${design}/reference/links/index.html`,
         layout({
           title: `${content.name} · links`,

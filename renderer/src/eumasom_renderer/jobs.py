@@ -45,6 +45,7 @@ class Draft(BaseModel, extra="allow"):
         "crown",
         "silk",
         "blush",
+        "savor",
     ]
     business: Business
     sourcePhotos: list[str] = Field(min_length=1, max_length=24)  # noqa: N815

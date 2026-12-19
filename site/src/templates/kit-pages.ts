@@ -1,0 +1,12 @@
+import type { SafeHtml } from '../lib/html';
+import type { KitTemplate } from './kit-list';
+import { savorPage, savorReference } from './savor';
+import type { DemoView } from './view';
+
+/** Each newer design's business page and reference copy. */
+export const KIT_PAGES: Record<
+  KitTemplate,
+  { page: (view: DemoView) => SafeHtml; reference: () => SafeHtml }
+> = {
+  savor: { page: savorPage, reference: savorReference },
+};

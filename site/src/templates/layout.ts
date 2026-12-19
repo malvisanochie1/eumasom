@@ -1,5 +1,6 @@
 import { asset } from '../lib/assets';
 import { html, type SafeHtml } from '../lib/html';
+import { isKit, KIT_INFO, type KitTemplate } from './kit-list';
 
 export interface LayoutOptions {
   title: string;
@@ -21,7 +22,8 @@ export interface LayoutOptions {
     | 'feast'
     | 'crown'
     | 'silk'
-    | 'blush';
+    | 'blush'
+    | KitTemplate;
   /** Absolute URL of the link-preview image. */
   previewImage?: string;
   canonicalUrl?: string;
@@ -33,7 +35,7 @@ export interface LayoutOptions {
   body: SafeHtml;
 }
 
-const FONTS: Record<LayoutOptions['template'], string> = {
+const FONTS: Record<Exclude<LayoutOptions['template'], KitTemplate>, string> = {
   haven:
     'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap',
   venue:
@@ -93,6 +95,7 @@ export function layout(options: LayoutOptions): SafeHtml {
       lang="en-NG"
       data-template="${templateAttr}"
       ${options.capture ? html`data-capture` : ''}
+      ${isKit(options.template) ? html`data-kit` : ''}
       ${options.preview ? html`data-preview` : ''}
       class="no-js"
     >
@@ -118,18 +121,23 @@ export function layout(options: LayoutOptions): SafeHtml {
         <link rel="icon" href="${asset('favicon-32.png')}" sizes="32x32" type="image/png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="stylesheet" href="${FONTS[options.template]}" />
+        <link
+          rel="stylesheet"
+          href="${isKit(options.template) ? KIT_INFO[options.template].fonts : FONTS[options.template]}"
+        />
         <link rel="stylesheet" href="${asset('demo.css')}" />
-        ${['glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
+        ${['glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) || isKit(options.template) ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
         ${
-          TEMPLATE_CSS[options.template]
-            ? html`<link rel="stylesheet" href="${asset(TEMPLATE_CSS[options.template]!)}" />`
-            : ''
+          isKit(options.template)
+            ? html`<link rel="stylesheet" href="${asset(`${options.template}.css`)}" />`
+            : TEMPLATE_CSS[options.template]
+              ? html`<link rel="stylesheet" href="${asset(TEMPLATE_CSS[options.template]!)}" />`
+              : ''
         }
         ${options.template === 'glam' ? html`<link rel="stylesheet" href="${asset('shop.css')}" />` : ''}
-        ${options.themeStylesheet && !['glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
+        ${options.themeStylesheet && !['glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) && !isKit(options.template) ? html`<link rel="stylesheet" href="${options.themeStylesheet}" data-theme-sheet />` : ''}
         <script src="${asset('demo.js')}" defer></script>
-        ${['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) ? html`<script src="${asset('shop.js')}" defer></script>` : ''}
+        ${['shop', 'glam', 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].includes(options.template) || isKit(options.template) ? html`<script src="${asset('shop.js')}" defer></script>` : ''}
       </head>
       <body>
         ${options.body}

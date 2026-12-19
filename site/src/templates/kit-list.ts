@@ -1,0 +1,42 @@
+/**
+ * The newer shop designs built on the shared kit, with what the page shell needs for each:
+ * fonts, and the reference copy's link page. Adding a design here lists it everywhere.
+ */
+
+export const KIT_TEMPLATES = ['savor'] as const;
+
+export type KitTemplate = (typeof KIT_TEMPLATES)[number];
+
+export interface KitInfo {
+  /** The design's name and what it is for, as the reference page describes it. */
+  title: string;
+  about: string;
+  fonts: string;
+  reference: {
+    name: string;
+    line: string;
+    extension: string;
+    photos: [string, string, string, string];
+    /** Where "Chat with us" lands on the reference copy. */
+    contact: string;
+  };
+}
+
+export const KIT_INFO: Record<KitTemplate, KitInfo> = {
+  savor: {
+    title: 'Savor',
+    about: 'food shop',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Outfit:wght@400;500;600&display=swap',
+    reference: {
+      name: 'Harvest Table',
+      line: 'Handmade noodles, stews and small plates',
+      extension: 'webp',
+      photos: ['hero', 'd1', 'd2', 'hero'],
+      contact: '#contact',
+    },
+  },
+};
+
+export const isKit = (template: string): template is KitTemplate =>
+  (KIT_TEMPLATES as readonly string[]).includes(template);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { KIT_TEMPLATES } from './templates/kit-list';
 
 /**
  * The finished sample, as the renderer stores it. Mirrors the schema the private pipeline writes,
@@ -33,6 +34,7 @@ export const sampleSchema = z.object({
     'crown',
     'silk',
     'blush',
+    ...KIT_TEMPLATES,
   ]),
   business: z.object({
     name: shortText(80),

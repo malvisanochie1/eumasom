@@ -1878,3 +1878,229 @@ html[data-capture] .lk-head,
 html[data-capture] .lk-list li {
   animation: none;
 }
+
+/* Shared parts of the newer designs (kit.ts). Each design sets the --kit- values. */
+
+.kit-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.kit-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kit-count {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.25rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: var(--kit-accent, #222);
+  color: var(--kit-accent-ink, #fff);
+  font: 700 0.6rem/1.05rem var(--kit-body, system-ui);
+  text-align: center;
+}
+
+.kit-sent {
+  display: none;
+  margin: 0.5rem 0 0;
+  color: var(--kit-accent, #222);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+form.is-sent .kit-sent {
+  display: block;
+}
+
+.kit-helpers {
+  padding: 3rem 1.25rem;
+  background: var(--kit-soft, #f6f3ef);
+  color: var(--kit-ink, #222);
+  font-family: var(--kit-body, system-ui);
+}
+
+.kit-helpers-inner {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.kit-helpers-title {
+  margin: 0;
+  font: var(--kit-title-weight, 600) 1.8rem/1.2 var(--kit-display, Georgia, serif);
+}
+
+.kit-helpers-lead {
+  margin: 0.6rem auto 1.6rem;
+  max-width: 30rem;
+  color: var(--kit-muted, #6b6b6b);
+  font-size: 0.88rem;
+}
+
+.kit-helpers-row {
+  display: grid;
+  gap: 1.2rem;
+  justify-items: center;
+  text-align: left;
+}
+
+.kit-chat,
+.kit-owner {
+  width: min(100%, 26rem);
+  box-sizing: border-box;
+  padding: 1.1rem;
+  border: 1px solid var(--kit-line, #e8e2dc);
+  border-radius: var(--kit-radius, 0.8rem);
+  background: var(--kit-card, #fff);
+  box-shadow: 0 1rem 2.2rem -1.5rem rgb(0 0 0 / 0.35);
+}
+
+.kit-chat-top {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.9rem;
+}
+
+.kit-chat-top > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--kit-accent, #222);
+  color: var(--kit-accent-ink, #fff);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.kit-chat-top strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.kit-chat-top small {
+  color: var(--kit-muted, #6b6b6b);
+  font-size: 0.72rem;
+}
+
+.kit-chat ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-chat .shop-bubble {
+  max-width: 85%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.kit-chat .shop-bubble.is-them {
+  justify-self: end;
+  background: var(--kit-soft, #f6f3ef);
+}
+
+.kit-chat .shop-bubble.is-shop {
+  background: var(--kit-accent, #222);
+  color: var(--kit-accent-ink, #fff);
+}
+
+.kit-owner-title {
+  margin: 0 0 0.8rem;
+  font: var(--kit-title-weight, 600) 1.1rem var(--kit-display, Georgia, serif);
+}
+
+.kit-owner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.kit-owner-stats p {
+  margin: 0;
+  padding: 0.6rem;
+  border-radius: calc(var(--kit-radius, 0.8rem) / 2);
+  background: var(--kit-soft, #f6f3ef);
+}
+
+.kit-owner-stats span {
+  display: block;
+  color: var(--kit-muted, #6b6b6b);
+  font-size: 0.68rem;
+}
+
+.kit-owner-stats strong {
+  font-size: 0.95rem;
+}
+
+.kit-owner ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-owner li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+}
+
+.kit-owner li img {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0.4rem;
+  object-fit: cover;
+}
+
+.kit-owner li span {
+  flex: 1;
+  min-width: 0;
+}
+
+.kit-owner li small {
+  display: block;
+  color: var(--kit-muted, #6b6b6b);
+  font-size: 0.68rem;
+}
+
+.kit-owner li em {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kit-accent, #222) 14%, transparent);
+  color: var(--kit-accent, #222);
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+@media (min-width: 640px) {
+  .kit-helpers {
+    padding: 4.4rem 1.25rem;
+  }
+
+  .kit-helpers-row {
+    grid-template-columns: repeat(2, minmax(0, 26rem));
+    justify-content: center;
+    align-items: start;
+  }
+}

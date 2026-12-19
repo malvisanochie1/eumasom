@@ -1,3 +1,4 @@
+import { KIT_INFO, KIT_TEMPLATES } from './templates/kit-list';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
@@ -530,6 +531,56 @@ describe('the link page', () => {
   });
 });
 
+describe('the newer shop designs', () => {
+  for (const id of KIT_TEMPLATES) {
+    const info = KIT_INFO[id];
+    it(`${id}: publishes its reference with the product page and no dead in-page links`, () => {
+      const page = renderStaticPages()[`designs/${id}/reference/index.html`]!;
+      expect(page).toContain(`data-template="${id}"`);
+      expect(page).toContain(`/${id}.css?v=`);
+      expect(page).toContain('id="all-products"');
+      expect(page).toContain('data-testid="hero-shop"');
+      for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
+        expect(page, target).toContain(`id="${target}"`);
+      expect(renderStaticPages()[`designs/${id}/reference/links/index.html`]).toContain(
+        'Message us on WhatsApp',
+      );
+    });
+
+    it(`${id}: builds a seller's page with every shop feature and none of the reference's words`, () => {
+      const files = renderSample(
+        sampleSchema.parse({
+          ...sample,
+          slug: 'kit-shop-lagos-abcde',
+          niche: 'beauty',
+          template: id,
+          products: [
+            { name: 'Glow Serum', price: 12500 },
+            { name: 'Body Butter', price: 8000 },
+          ],
+          photos: {
+            hero: 'media/kit-shop-lagos-abcde/hero.webp',
+            gallery: [
+              'media/kit-shop-lagos-abcde/photo-1.webp',
+              'media/kit-shop-lagos-abcde/photo-2.webp',
+            ],
+          },
+        }),
+        options,
+      );
+      const page = files['index.html'];
+      for (const hook of ['hero-shop', 'add-0', 'add-1', 'cart-open', 'chat-demo', 'owner-view'])
+        expect(page, hook).toContain(`data-testid="${hook}"`);
+      expect(page).toContain('id="all-products"');
+      expect(page).toContain('data-viewer');
+      expect(page).not.toContain(info.reference.name);
+      for (const [, target] of page.matchAll(/href="#([\w-]+)"/g))
+        expect(page, target).toContain(`id="${target}"`);
+      expect(files['links/index.html']).toContain('class="lk"');
+    });
+  }
+});
+
 describe('menus', () => {
   const navs = (page: string) =>
     [...page.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)].map((match) => match[1]!).join(' ');
@@ -542,10 +593,18 @@ describe('menus', () => {
         ],
       ],
     ),
-    ...['glow', 'bite', 'feast', 'crown', 'silk', 'blush'].map((design): [string, string] => [
-      `${design} reference`,
-      renderStaticPages()[`designs/${design}/reference/index.html`]!,
+    ...KIT_TEMPLATES.map((id): [string, string] => [
+      id,
+      renderSample(sampleSchema.parse({ ...sample, niche: 'boutique', template: id }), options)[
+        'index.html'
+      ],
     ]),
+    ...[...KIT_TEMPLATES, 'glow', 'bite', 'feast', 'crown', 'silk', 'blush'].map(
+      (design): [string, string] => [
+        `${design} reference`,
+        renderStaticPages()[`designs/${design}/reference/index.html`]!,
+      ],
+    ),
   ];
 
   it('opens the product page from Shop, and has no blog or product labels', () => {

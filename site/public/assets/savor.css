@@ -1,0 +1,926 @@
+/* Savor: a warm food shop on cream with peach blobs and olive waves, built from its reference
+   design. Phone first; from 1100px wide the page scales with the screen (root 100vw/90). */
+
+html[data-template='savor'] {
+  --sv-cream: #f7ecd8;
+  --sv-cream-light: #fbf3e4;
+  --sv-sand: #ecdcc2;
+  --sv-peach: #f4c3a0;
+  --sv-peach-deep: #e99f78;
+  --sv-olive: #6e6128;
+  --sv-olive-button: #6f6528;
+  --sv-olive-foot: #858039;
+  --sv-orange: #e5793d;
+  --sv-ink: #3b3326;
+  --sv-text: #6b6155;
+  --sv-serif: 'Fraunces', Georgia, serif;
+  --sv-sans: 'Outfit', system-ui, sans-serif;
+  --sv-edge: 1.25rem;
+  --sv-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --kit-accent: var(--sv-orange);
+  --kit-accent-ink: #fff;
+  --kit-ink: var(--sv-ink);
+  --kit-muted: var(--sv-text);
+  --kit-soft: var(--sv-cream);
+  --kit-card: #fffaf1;
+  --kit-line: #ead9bd;
+  --kit-display: var(--sv-serif);
+  --kit-body: var(--sv-sans);
+  --kit-radius: 1.2rem;
+  background: var(--sv-cream-light);
+}
+
+html[data-template='savor'] :is(.catalog, .lk) {
+  --c-bg: #fbf3e4;
+  --c-ink: #3b3326;
+  --c-muted: #7a6e5f;
+  --c-line: #ead9bd;
+  --c-accent: #e5793d;
+  --c-accent-ink: #fff;
+  --c-card: #fffaf1;
+  --c-price: #6e6128;
+  --c-display: 'Fraunces', Georgia, serif;
+  --c-body: 'Outfit', system-ui, sans-serif;
+  --c-title-weight: 600;
+  --c-radius: 1.2rem;
+}
+
+html[data-template='savor'] body {
+  margin: 0;
+  background: var(--sv-cream-light);
+  color: var(--sv-text);
+  font: 400 0.95rem/1.6 var(--sv-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sv-page {
+  overflow-x: clip;
+}
+
+.sv-page img {
+  display: block;
+  max-width: 100%;
+}
+
+.sv-page a {
+  color: inherit;
+}
+
+.sv-page :focus-visible {
+  outline: 2px solid var(--sv-orange);
+  outline-offset: 3px;
+}
+
+.sv-wrap {
+  width: min(100% - 2 * var(--sv-edge), 74rem);
+  margin-inline: auto;
+}
+
+/* Buttons */
+
+.sv-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.9rem;
+  padding: 0 1.6rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font: 500 0.88rem var(--sv-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--sv-ease),
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.sv-button:hover {
+  transform: translateY(-2px);
+}
+
+.sv-button.is-orange {
+  background: var(--sv-orange);
+  color: #fff !important;
+  box-shadow: 0 0.7rem 1.4rem -0.9rem rgb(229 121 61 / 0.9);
+}
+
+.sv-button.is-olive {
+  background: var(--sv-olive-button);
+  color: #fff !important;
+  box-shadow: 0 0.7rem 1.4rem -0.9rem rgb(80 70 20 / 0.8);
+}
+
+.sv-button.is-outline {
+  border-color: var(--sv-olive-button);
+  color: var(--sv-olive-button) !important;
+}
+
+.sv-button.is-small {
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  font-size: 0.8rem;
+}
+
+.sv-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Header */
+
+.sv-head {
+  position: relative;
+  z-index: 2;
+  background: var(--sv-cream);
+}
+
+.sv-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+}
+
+.sv-brand {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  color: var(--sv-orange) !important;
+  text-decoration: none;
+}
+
+.sv-emblem svg {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+
+.sv-brand-name {
+  max-width: 9rem;
+  overflow: hidden;
+  font: 600 0.55rem/1.2 var(--sv-sans);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sv-nav {
+  display: none;
+}
+
+.sv-head-end {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.sv-bag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sv-ink);
+  cursor: pointer;
+}
+
+.sv-bag svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.sv-head-cta {
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  font-size: 0.8rem;
+}
+
+/* Hero: the headline beside a plated dish on a peach blob, waves below. */
+
+.sv-hero {
+  position: relative;
+  padding: 1.6rem 0 6.5rem;
+  background: var(--sv-cream);
+}
+
+.sv-hero-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.6rem;
+}
+
+.sv-hero h1 {
+  margin: 0;
+  color: var(--sv-olive);
+  font: 600 2.5rem/1.08 var(--sv-serif);
+  letter-spacing: -0.01em;
+}
+
+.sv-hero p {
+  max-width: 26rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.9rem;
+}
+
+.sv-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 24rem);
+  margin-inline: auto;
+}
+
+.sv-hero-blob {
+  position: absolute;
+  top: -6%;
+  right: 4%;
+  width: 70%;
+  fill: var(--sv-peach);
+  transform: rotate(-12deg);
+}
+
+.sv-hero-plate {
+  position: relative;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.sv-hero-plate img {
+  width: 100%;
+  filter: drop-shadow(0 1.4rem 1.6rem rgb(90 60 20 / 0.28));
+}
+
+.sv-hero-plate.is-photo {
+  width: 86%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 0.7rem solid #f8f0e2;
+  border-radius: 50%;
+  box-shadow: 0 1.4rem 2.4rem -1rem rgb(90 60 20 / 0.45);
+}
+
+.sv-hero-plate.is-photo img {
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+
+.sv-wave {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4.5rem;
+}
+
+.sv-wave.is-sand {
+  bottom: 1.6rem;
+  fill: var(--sv-sand);
+}
+
+.sv-wave.is-cream {
+  fill: var(--sv-cream-light);
+}
+
+/* Section headings */
+
+.sv-heading {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.sv-heading h2 {
+  margin: 0;
+  color: var(--sv-ink);
+  font: 500 1.45rem/1.25 var(--sv-sans);
+}
+
+.sv-heading p {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+}
+
+/* Daily specials: round bowls on peach blobs, alternating sides */
+
+.sv-specials {
+  padding: 1rem 0 2rem;
+  background: var(--sv-cream-light);
+}
+
+.sv-special {
+  display: grid;
+  gap: 1.4rem;
+  align-items: center;
+  padding: 1.4rem 0;
+}
+
+.sv-special-copy h3 {
+  margin: 0.3rem 0 0.6rem;
+  color: var(--sv-olive);
+  font: italic 600 2rem/1.1 var(--sv-serif);
+}
+
+.sv-special-copy > p {
+  max-width: 26rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.sv-bean {
+  width: 2.8rem;
+  fill: var(--sv-peach-deep);
+}
+
+.sv-meta {
+  margin-top: 0.8rem !important;
+  color: var(--sv-ink);
+  font-size: 0.78rem !important;
+  font-weight: 500;
+}
+
+.sv-special-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.sv-price {
+  margin: 0;
+  color: var(--sv-olive);
+  font: 600 1.15rem var(--sv-serif);
+}
+
+.sv-special-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.sv-special-blob {
+  position: absolute;
+  inset: 4% -6% -8% 6%;
+  width: 100%;
+  fill: var(--sv-peach-deep);
+}
+
+.sv-sprinkles {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  color: var(--sv-olive);
+  pointer-events: none;
+}
+
+.sv-round {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.sv-special-bowl {
+  position: relative;
+  width: 80%;
+  height: auto;
+  box-shadow: 0 1.2rem 2.2rem -1rem rgb(90 50 20 / 0.5);
+  transition: transform 0.6s var(--sv-ease);
+}
+
+.sv-special-art:hover .sv-special-bowl {
+  transform: rotate(6deg);
+}
+
+/* Popular dishes */
+
+.sv-dishes {
+  padding: 2.4rem 0 3rem;
+  background: var(--sv-cream);
+}
+
+.sv-dish-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem 1rem;
+}
+
+.sv-dish {
+  text-align: center;
+}
+
+.sv-dish-photo {
+  position: relative;
+  width: 86%;
+  aspect-ratio: 1;
+  margin: 0 auto 0.8rem;
+}
+
+.sv-dish-blob {
+  position: absolute;
+  inset: 0 -8% -6% 4%;
+  width: 104%;
+  fill: var(--sv-peach);
+}
+
+.sv-dish-photo .sv-round {
+  position: relative;
+  box-shadow: 0 0.8rem 1.4rem -0.8rem rgb(90 50 20 / 0.5);
+}
+
+.sv-add {
+  position: absolute;
+  right: 0;
+  bottom: 2%;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sv-orange);
+  color: #fff;
+  box-shadow: 0 0.5rem 1rem -0.5rem rgb(229 121 61 / 0.9);
+  cursor: pointer;
+  transition: transform 0.2s var(--sv-ease);
+}
+
+.sv-add:hover {
+  transform: scale(1.08);
+}
+
+.sv-add.is-added {
+  background: var(--sv-olive-button);
+}
+
+.sv-add svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.sv-dish h3 {
+  margin: 0;
+  color: var(--sv-ink);
+  font: 600 0.95rem/1.3 var(--sv-serif);
+}
+
+.sv-dish-text {
+  margin: 0.2rem 0 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.sv-dish .sv-price {
+  font-size: 1rem;
+}
+
+.sv-all {
+  margin: 2rem 0 0;
+  text-align: center;
+}
+
+/* Order band */
+
+.sv-order {
+  padding: 2.8rem 0 3.2rem;
+  background: var(--sv-cream-light);
+}
+
+.sv-order-row {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.sv-order-copy h2 {
+  margin: 0.3rem 0 0.6rem;
+  color: var(--sv-olive);
+  font: italic 600 2rem/1.1 var(--sv-serif);
+}
+
+.sv-order-copy p {
+  max-width: 28rem;
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+}
+
+.sv-order-copy ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sv-order-copy li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--sv-ink);
+  font-size: 0.88rem;
+}
+
+.sv-order-copy li svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--sv-orange);
+}
+
+.sv-form {
+  display: grid;
+  gap: 0.8rem;
+  width: min(100%, 26rem);
+  box-sizing: border-box;
+  padding: 1.4rem;
+  border-radius: 1.4rem;
+  background: var(--sv-cream);
+}
+
+.sv-form label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--sv-ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.sv-form input {
+  min-height: 2.8rem;
+  padding: 0 1rem;
+  border: 1px solid #e3d0b0;
+  border-radius: 999px;
+  background: #fffaf1;
+  color: var(--sv-ink);
+  font: 400 0.9rem var(--sv-sans);
+}
+
+.sv-form input:focus {
+  border-color: var(--sv-orange);
+  outline: none;
+}
+
+.sv-form .sv-button {
+  justify-self: start;
+}
+
+/* Olive wave footer */
+
+.sv-foot {
+  position: relative;
+  padding-top: 4.4rem;
+  background: var(--sv-cream-light);
+  color: #f6eed8;
+}
+
+.sv-foot .sv-wave {
+  top: 0;
+  bottom: auto;
+  height: 4.6rem;
+}
+
+.sv-wave.is-peach {
+  fill: #f0b892;
+}
+
+.sv-wave.is-olive {
+  top: 0.8rem !important;
+  fill: var(--sv-olive-foot);
+}
+
+.sv-foot-body {
+  position: relative;
+  padding: 1.6rem 0 1.4rem;
+  background: var(--sv-olive-foot);
+}
+
+.sv-foot-row {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.sv-foot-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: #f9e2c4;
+  font: 600 1rem var(--sv-sans);
+}
+
+.sv-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--sv-orange);
+}
+
+.sv-foot-brand p:last-child {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.sv-foot-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.8rem;
+}
+
+.sv-foot-nav a {
+  font: 600 1.05rem var(--sv-serif);
+  text-decoration: none;
+}
+
+.sv-foot-nav a:hover {
+  color: #f9d1ae;
+}
+
+.sv-foot-social {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.sv-foot-social a {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.sv-foot-social svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.sv-copy {
+  margin-top: 1.4rem;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+/* Tablets */
+
+@media (min-width: 700px) {
+  .sv-nav {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .sv-nav a {
+    color: var(--sv-ink);
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+
+  .sv-nav a:hover {
+    color: var(--sv-orange);
+  }
+
+  .sv-hero-row {
+    grid-template-columns: 1fr 1.15fr;
+    align-items: center;
+  }
+
+  .sv-hero-art {
+    width: 100%;
+  }
+
+  .sv-special {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sv-special.is-flipped .sv-special-copy {
+    order: 2;
+  }
+
+  .sv-dish-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sv-order-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .sv-form {
+    justify-self: end;
+  }
+
+  .sv-foot-row {
+    grid-template-columns: 1.2fr 2fr auto;
+    align-items: center;
+  }
+
+  .sv-foot-nav {
+    justify-content: center;
+  }
+}
+
+/* Laptops: the reference's measurements, scaling with the screen. */
+
+@media (min-width: 1100px) {
+  html[data-template='savor'] {
+    --sv-edge: 0rem;
+    font-size: calc(100vw / 90);
+  }
+
+  .sv-wrap {
+    width: 83%;
+  }
+
+  .sv-head-row {
+    min-height: 6rem;
+  }
+
+  .sv-emblem svg {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .sv-brand-name {
+    font-size: 0.7rem;
+  }
+
+  .sv-nav {
+    gap: 3.4rem;
+    margin-right: auto;
+    margin-left: 4.6rem;
+  }
+
+  .sv-nav a {
+    font-size: 1rem;
+  }
+
+  .sv-head-end {
+    gap: 1.6rem;
+  }
+
+  .sv-head-cta {
+    min-height: 3.3rem;
+    padding: 0 2.3rem;
+    font-size: 0.95rem;
+  }
+
+  .sv-hero {
+    padding: 2rem 0 10rem;
+  }
+
+  .sv-hero-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sv-hero h1 {
+    font-size: 4.9rem;
+    line-height: 1.05;
+  }
+
+  .sv-hero p {
+    max-width: 31rem;
+    margin: 2rem 0 2.6rem;
+    font-size: 1rem;
+  }
+
+  .sv-button {
+    min-height: 3.5rem;
+    padding: 0 2.6rem;
+    font-size: 1rem;
+  }
+
+  .sv-button.is-small {
+    min-height: 2.9rem;
+    padding: 0 1.6rem;
+    font-size: 0.9rem;
+  }
+
+  .sv-hero-art {
+    width: 112%;
+    margin-right: -10%;
+  }
+
+  .sv-wave {
+    height: 8rem;
+  }
+
+  .sv-wave.is-sand {
+    bottom: 3rem;
+  }
+
+  .sv-heading {
+    margin-bottom: 3rem;
+  }
+
+  .sv-heading h2 {
+    font-size: 2.3rem;
+  }
+
+  .sv-heading p {
+    font-size: 0.95rem;
+  }
+
+  .sv-special {
+    gap: 4rem;
+    min-height: 40rem;
+    padding: 1rem 0;
+  }
+
+  .sv-special-copy {
+    padding-left: 2rem;
+  }
+
+  .sv-special.is-flipped .sv-special-copy {
+    padding-left: 4rem;
+  }
+
+  .sv-special-copy h3 {
+    font-size: 3.7rem;
+  }
+
+  .sv-special-copy > p {
+    max-width: 30rem;
+    font-size: 1rem;
+  }
+
+  .sv-bean {
+    width: 4.2rem;
+  }
+
+  .sv-special-art {
+    width: 32rem;
+  }
+
+  .sv-dishes,
+  .sv-order {
+    padding: 5rem 0;
+  }
+
+  .sv-dish-row {
+    gap: 3rem;
+  }
+
+  .sv-dish h3 {
+    font-size: 1.2rem;
+  }
+
+  .sv-dish-text {
+    font-size: 0.88rem;
+  }
+
+  .sv-add {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .sv-order-copy h2 {
+    font-size: 3.4rem;
+  }
+
+  .sv-order-copy p,
+  .sv-order-copy li {
+    font-size: 1rem;
+  }
+
+  .sv-form {
+    padding: 2rem;
+  }
+
+  .sv-foot {
+    padding-top: 8rem;
+  }
+
+  .sv-foot .sv-wave {
+    height: 8.4rem;
+  }
+
+  .sv-wave.is-olive {
+    top: 1.4rem !important;
+  }
+
+  .sv-foot-body {
+    padding: 2rem 0;
+  }
+
+  .sv-foot-nav {
+    gap: 5rem;
+  }
+
+  .sv-foot-nav a {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-page * {
+    transition: none !important;
+  }
+}

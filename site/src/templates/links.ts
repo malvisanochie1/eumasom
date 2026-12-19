@@ -217,7 +217,7 @@ export function linksPage(view: DemoView, template: string, base: string): SafeH
       },
       {
         label: 'Chat with us: instant replies',
-        href: `${home}${CHAT_SECTION[template] ?? ''}`,
+        href: `${home}${CHAT_SECTION[template] ?? '#ask'}`,
         photo: at(1),
       },
       ...contactLinks(demo.business.name, {
