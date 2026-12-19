@@ -76,7 +76,8 @@ SHOP_DESIGNS = (
     "bare",
     "blossom",
     "amber",
-, "luna")
+    "luna",
+)
 SHOP_SHOWCASE = os.environ.get("RENDER_SHOP_SHOWCASE", "the-denimcity-lagos-cvsvt")
 COVER_SIZE = (1200, 630)
 MIN_PHOTOS = 3
