@@ -189,6 +189,32 @@
 (() => {
   'use strict';
 
+  // A sale countdown ([data-countdown]) runs down to the end of the week, then starts again.
+  document.querySelectorAll('[data-countdown]').forEach((clock) => {
+    const parts = Object.fromEntries(
+      [...clock.querySelectorAll('[data-cd]')].map((part) => [part.dataset.cd, part]),
+    );
+    const pad = (value) => String(value).padStart(2, '0');
+    const tick = () => {
+      const now = new Date();
+      const end = new Date(now);
+      end.setDate(now.getDate() + ((7 - now.getDay()) % 7));
+      end.setHours(23, 59, 59, 999);
+      let left = Math.max(0, Math.floor((end - now) / 1000));
+      const days = Math.floor(left / 86400);
+      left -= days * 86400;
+      const hours = Math.floor(left / 3600);
+      left -= hours * 3600;
+      const minutes = Math.floor(left / 60);
+      if (parts.d) parts.d.textContent = pad(days);
+      if (parts.h) parts.h.textContent = pad(hours);
+      if (parts.m) parts.m.textContent = pad(minutes);
+      if (parts.s) parts.s.textContent = pad(left - minutes * 60);
+    };
+    tick();
+    setInterval(tick, 1000);
+  });
+
   // The link page: a choice the business hasn't given us yet says so in a small note.
   const linkNote = document.querySelector('[data-lk-dialog]');
   if (linkNote) {

@@ -12,6 +12,7 @@ export const KIT_TEMPLATES = [
   'luna',
   'fern',
   'pearl',
+  'nova',
 ] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
@@ -133,6 +134,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Luxury that loves your skin',
       extension: 'webp',
       photos: ['hero', 'c2', 'p1', 'serum'],
+      contact: '#contact',
+    },
+  },
+  nova: {
+    title: 'Nova',
+    about: 'everyday shop',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
+    reference: {
+      name: 'NovaTrend',
+      line: 'Trending products for modern lifestyles',
+      extension: 'webp',
+      photos: ['model', 'c1', 'n3', 'summer'],
       contact: '#contact',
     },
   },
