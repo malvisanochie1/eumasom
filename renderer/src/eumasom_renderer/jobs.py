@@ -16,6 +16,11 @@ class Business(BaseModel):
     rating: float | None = None
     reviewCount: int = Field(ge=0)  # noqa: N815 (mirrors the shared JSON schema)
     instagramHandle: str | None = None  # noqa: N815
+    whatsapp: str | None = Field(default=None, pattern=r"^\d{8,15}$")
+    whatsappGroup: str | None = Field(  # noqa: N815
+        default=None, pattern=r"^https://chat\.whatsapp\.com/[A-Za-z0-9]{15,40}$"
+    )
+    address: str | None = Field(default=None, min_length=1, max_length=140)
 
 
 class Draft(BaseModel, extra="allow"):

@@ -478,10 +478,10 @@ export function feastReference(): SafeHtml {
     logoNote: 'KITCHEN',
     menu: [
       { label: 'Home', href: '#top' },
-      { label: 'Menu', href: '#arrivals' },
+      { label: 'Menu', href: CATALOG_HASH },
       { label: 'Categories', href: '#categories' },
       { label: 'About', href: '#about' },
-      { label: 'Blog', href: '#reviews' },
+      { label: 'Reviews', href: '#reviews' },
       { label: 'Contact', href: '#contact' },
     ],
     hero: {
@@ -760,7 +760,7 @@ export function feastPage(view: DemoView): SafeHtml {
     name,
     menu: [
       { label: 'Home', href: '#top' },
-      { label: 'Menu', href: '#arrivals' },
+      { label: 'Menu', href: CATALOG_HASH },
       { label: 'Categories', href: '#categories' },
       { label: 'About', href: '#about' },
       { label: 'Reviews', href: '#reviews' },

@@ -320,7 +320,7 @@ export function blushMarkup(content: BlushContent): SafeHtml {
           </div>
         </section>
 
-        <section class="bl-about" id="gallery">
+        <section class="bl-about" id="about">
           <div class="bl-about-copy">
             ${title(about.title)}
             <p>${about.text}</p>
@@ -484,8 +484,9 @@ export function blushReference(): SafeHtml {
     menu: [
       { label: 'Home', href: '#top' },
       { label: 'Services', href: '#services' },
+      { label: 'Shop', href: CATALOG_HASH },
       { label: 'Team', href: '#team' },
-      { label: 'Gallery', href: '#gallery' },
+      { label: 'About', href: '#about' },
       { label: 'Contact', href: '#contact' },
     ],
     primary: { label: 'Book Appointment', href: '#contact' },
@@ -633,7 +634,7 @@ export function blushPage(view: DemoView): SafeHtml {
     instagram,
     menu: [
       { label: 'Home', href: '#top' },
-      { label: 'Shop', href: '#pieces' },
+      { label: 'Shop', href: CATALOG_HASH },
       { label: 'Best sellers', href: '#team' },
       { label: 'Ask us', href: '#ask' },
       { label: 'Contact', href: '#contact' },

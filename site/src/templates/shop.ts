@@ -1,7 +1,7 @@
 import { formatNaira } from '../sample';
 import { html, jsonForScript, type SafeHtml } from '../lib/html';
 import { icons } from './icons';
-import { catalogLink, catalogPage, photoViewer } from './catalog';
+import { CATALOG_HASH, catalogLink, catalogPage, photoViewer } from './catalog';
 import type { DemoView } from './view';
 
 /** Delivery shown in the sample's checkout: a typical Lagos dispatch fee. */
@@ -113,7 +113,7 @@ export function shopPage(view: DemoView): SafeHtml {
       <a class="shop-logo" href="#top">${demo.business.name}</a>
       <nav aria-label="Sections">
         <a href="#new">New in</a>
-        ${catalogLink('All products')}
+        ${catalogLink('Shop')}
         <a href="#ask">Ask us</a>
         <a href="#owner">Your view</a>
       </nav>
@@ -129,7 +129,9 @@ export function shopPage(view: DemoView): SafeHtml {
         <div class="shop-hero-copy">
           <p class="shop-kicker">${demo.business.city}${hair ? ' · Hair' : ' · Fashion'}</p>
           <h1>${demo.copy.tagline}</h1>
-          <a class="shop-button" href="#new" data-testid="hero-shop">Shop new in ${icons.arrow}</a>
+          <a class="shop-button" href="${CATALOG_HASH}" data-catalog-open data-testid="hero-shop"
+            >Shop now ${icons.arrow}</a
+          >
         </div>
       </section>
 

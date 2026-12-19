@@ -259,7 +259,9 @@ export function glowMarkup(content: GlowContent): SafeHtml {
             <span class="gw-hero-second">${content.hero.second}</span>
           </h1>
           <p>${content.hero.lead}</p>
-          <a class="gw-pill" href="#best" data-testid="hero-shop">${content.hero.button}</a>
+          <a class="gw-pill" href="${CATALOG_HASH}" data-catalog-open data-testid="hero-shop"
+            >${content.hero.button}</a
+          >
         </div>
         <span class="gw-dot" aria-hidden="true"></span>
       </section>
@@ -599,7 +601,7 @@ export function glowPage(view: DemoView): SafeHtml {
     name,
     announce: 'Delivery nationwide · Pay by card or transfer',
     menu: [
-      { label: 'Shop all', href: CATALOG_HASH },
+      { label: 'Shop', href: CATALOG_HASH },
       { label: 'Best sellers', href: '#best' },
       { label: 'Collections', href: '#collections' },
       { label: 'Reviews', href: '#reviews' },
@@ -711,11 +713,12 @@ export function glowReference(): SafeHtml {
     name: 'Glamoreglows',
     announce: 'Free shipping this week on order over $75',
     menu: [
-      { label: 'Wigs', href: '#collections' },
-      { label: 'Shampoo', href: '#best' },
-      { label: 'Conditioner', href: '#best' },
-      { label: 'Combs & brushes', href: '#collections' },
-      { label: 'Hair boosters', href: '#collections' },
+      { label: 'Shop', href: CATALOG_HASH },
+      { label: 'Wigs', href: CATALOG_HASH },
+      { label: 'Shampoo', href: CATALOG_HASH },
+      { label: 'Conditioner', href: CATALOG_HASH },
+      { label: 'Combs & brushes', href: CATALOG_HASH },
+      { label: 'Hair boosters', href: CATALOG_HASH },
       { label: 'Contact us', href: '#contact' },
     ],
     headerMarks: true,

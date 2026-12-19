@@ -44,6 +44,16 @@ export const sampleSchema = z.object({
       .string()
       .regex(/^[a-z0-9._]{1,30}$/)
       .nullable(),
+    /** The business's WhatsApp number in the form wa.me links take (2348012345678). */
+    whatsapp: z
+      .string()
+      .regex(/^\d{8,15}$/)
+      .nullish(),
+    whatsappGroup: z
+      .string()
+      .regex(/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{15,40}$/)
+      .nullish(),
+    address: z.string().trim().min(1).max(140).nullish(),
   }),
   copy: z.object({
     tagline: shortText(90),

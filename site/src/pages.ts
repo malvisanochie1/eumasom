@@ -12,7 +12,7 @@ import { bitePage, biteReference } from './templates/bite';
 import { crownPage, crownReference } from './templates/crown';
 import { silkPage, silkReference } from './templates/silk';
 import { blushPage, blushReference } from './templates/blush';
-import { linksMarkup, linksPage, type LinksContent } from './templates/links';
+import { contactLinks, linksMarkup, linksPage, type LinksContent } from './templates/links';
 import { feastPage, feastReference } from './templates/feast';
 import { glowPage, glowReference } from './templates/glow';
 import { shopPage } from './templates/shop';
@@ -229,7 +229,7 @@ function referenceLinks(
   const photo = (file: string) => `${home}${file}.${extension}`;
   return {
     name,
-    handle: name.toLowerCase(),
+    handle: name.toLowerCase().replace(/[^a-z0-9._]/g, ''),
     line,
     photo: photo(photos[0]),
     links: [
@@ -239,8 +239,12 @@ function referenceLinks(
         href: `${home}#all-products`,
         photo: photo(photos[1]),
       },
-      { label: 'Chat with us', href: `${home}${contact}`, photo: photo(photos[2]) },
-      { label: 'Where to find us', href: `${home}${contact}`, photo: photo(photos[3]) },
+      {
+        label: 'Chat with us: instant replies',
+        href: `${home}${contact}`,
+        photo: photo(photos[2]),
+      },
+      ...contactLinks(name, {}),
     ],
   };
 }

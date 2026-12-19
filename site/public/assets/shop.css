@@ -1753,6 +1753,63 @@ body:has(> .lk) {
   object-fit: cover;
 }
 
+button.lk-link {
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lk-thumb.is-icon {
+  display: grid;
+  place-items: center;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.lk-thumb.is-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.lk-dialog {
+  width: min(100% - 2.5rem, 22rem);
+  box-sizing: border-box;
+  padding: 1.4rem 1.3rem 1.1rem;
+  border: 1px solid var(--c-line);
+  border-radius: 1.1rem;
+  background: var(--c-card);
+  color: var(--c-ink);
+  font-family: var(--c-body);
+  text-align: center;
+  box-shadow: 0 1.6rem 3rem -1.4rem rgb(0 0 0 / 0.55);
+}
+
+.lk-dialog[open] {
+  animation: lk-rise 0.35s var(--c-ease) both;
+}
+
+.lk-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.lk-dialog p {
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.lk-dialog-ok {
+  min-width: 7rem;
+  min-height: 2.6rem;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+  font: 600 0.9rem var(--c-body);
+  cursor: pointer;
+}
+
 .lk-label {
   font-size: 0.95rem;
   font-weight: 600;

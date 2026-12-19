@@ -479,6 +479,45 @@ describe('the link page', () => {
     }
   });
 
+  it('links WhatsApp and the group when we have them, and says what is missing when not', () => {
+    const withWhatsapp = renderSample(
+      sampleSchema.parse({
+        ...sample,
+        niche: 'hair',
+        template: 'silk',
+        business: {
+          ...sample.business,
+          whatsapp: '2348012345678',
+          whatsappGroup: 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOp12',
+        },
+      }),
+      options,
+    )['links/index.html']!;
+    expect(withWhatsapp).toContain('href="https://wa.me/2348012345678?text=');
+    expect(withWhatsapp).toContain('href="https://chat.whatsapp.com/AbCdEfGhIjKlMnOp12"');
+    expect(withWhatsapp).toContain('Your shop address hasn');
+    expect(withWhatsapp).toContain('data-lk-dialog');
+
+    const without = renderSample(
+      sampleSchema.parse({ ...sample, niche: 'hair', template: 'glam' }),
+      options,
+    )['links/index.html']!;
+    for (const label of ['Message us on WhatsApp', 'Join our WhatsApp group', 'Where to find us'])
+      expect(without).toContain(label);
+    expect(without).toContain('have your WhatsApp number');
+    expect(without).toContain('have your group link');
+    expect(without).not.toContain('wa.me');
+  });
+
+  it('refuses a WhatsApp group address that is not a WhatsApp invite', () => {
+    expect(() =>
+      sampleSchema.parse({
+        ...sample,
+        business: { ...sample.business, whatsappGroup: 'https://evil.example/chat.whatsapp.com/x' },
+      }),
+    ).toThrow();
+  });
+
   it('is not made for booking sites', () => {
     const files = renderSample(sample, options);
     expect(files['links/index.html']).toBeUndefined();
@@ -488,6 +527,33 @@ describe('the link page', () => {
     const pages = renderStaticPages();
     for (const design of ['glow', 'bite', 'feast', 'crown', 'silk', 'blush'])
       expect(pages[`designs/${design}/reference/links/index.html`], design).toContain('class="lk"');
+  });
+});
+
+describe('menus', () => {
+  const navs = (page: string) =>
+    [...page.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)].map((match) => match[1]!).join(' ');
+  const shopPages = (): [string, string][] => [
+    ...(['glam', 'glow', 'shop', 'crown', 'silk', 'blush', 'bite', 'feast'] as const).map(
+      (template): [string, string] => [
+        template,
+        renderSample(sampleSchema.parse({ ...sample, niche: 'boutique', template }), options)[
+          'index.html'
+        ],
+      ],
+    ),
+    ...['glow', 'bite', 'feast', 'crown', 'silk', 'blush'].map((design): [string, string] => [
+      `${design} reference`,
+      renderStaticPages()[`designs/${design}/reference/index.html`]!,
+    ]),
+  ];
+
+  it('opens the product page from Shop, and has no blog or product labels', () => {
+    for (const [name, page] of shopPages()) {
+      const nav = navs(page);
+      expect(nav, name).toMatch(/href="#all-products"[^>]*>\s*(Shop|Menu)\s*</);
+      expect(nav, name).not.toMatch(/>\s*(Blogs?|Products|All products)\s*</);
+    }
   });
 });
 

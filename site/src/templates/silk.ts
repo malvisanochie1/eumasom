@@ -283,10 +283,10 @@ function helpers(shop: NonNullable<SilkContent['shop']>, lazy: string) {
 
 const MENU: Link[] = [
   { label: 'Home', href: '#top' },
-  { label: 'Shop', href: '#featured' },
-  { label: 'About Us', href: '#collections' },
+  { label: 'Shop', href: CATALOG_HASH },
+  { label: 'Collections', href: '#collections' },
+  { label: 'Featured', href: '#featured' },
   { label: 'Contact', href: '#contact' },
-  { label: 'Blogs', href: '#spotlight' },
 ];
 
 /** The design exactly as it was given: its own words and photos. */
@@ -365,7 +365,7 @@ export function silkPage(view: DemoView): SafeHtml {
     notice: demo.copy.tagline,
     menu: [
       { label: 'Home', href: '#top' },
-      { label: 'Shop', href: '#featured' },
+      { label: 'Shop', href: CATALOG_HASH },
       { label: 'Collections', href: '#collections' },
       { label: 'Ask us', href: '#ask' },
       { label: 'Contact', href: '#contact' },

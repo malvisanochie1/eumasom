@@ -189,6 +189,24 @@
 (() => {
   'use strict';
 
+  // The link page: a choice the business hasn't given us yet says so in a small note.
+  const linkNote = document.querySelector('[data-lk-dialog]');
+  if (linkNote) {
+    const text = linkNote.querySelector('[data-lk-dialog-text]');
+    document.querySelectorAll('[data-missing]').forEach((button) =>
+      button.addEventListener('click', () => {
+        text.textContent = button.dataset.missing;
+        linkNote.showModal();
+      }),
+    );
+    linkNote
+      .querySelector('[data-lk-dialog-close]')
+      .addEventListener('click', () => linkNote.close());
+    linkNote.addEventListener('click', (event) => {
+      if (event.target === linkNote) linkNote.close();
+    });
+  }
+
   const dataElement = document.getElementById('shop-data');
   const dialog = document.querySelector('[data-checkout]');
   if (!dataElement || !dialog) return;

@@ -1,7 +1,7 @@
 import { formatNaira } from '../sample';
 import { html, jsonForScript, type SafeHtml } from '../lib/html';
 import { icons } from './icons';
-import { catalogLink, catalogPage, viewerAddButton } from './catalog';
+import { CATALOG_HASH, catalogLink, catalogPage, viewerAddButton } from './catalog';
 import { chatScript, checkoutDialog, DELIVERY_FEE, price, shopItems, type ShopItem } from './shop';
 import type { DemoView } from './view';
 
@@ -102,7 +102,7 @@ export function glamPage(view: DemoView): SafeHtml {
         </div>
       </div>
       <nav class="glam-nav" aria-label="Sections">
-        ${catalogLink('All products')}
+        ${catalogLink('Shop')}
         <a href="#arrivals">New arrivals</a>
         <a href="#ask">Ask us</a>
         <a href="#pay">Payment</a>
@@ -118,7 +118,9 @@ export function glamPage(view: DemoView): SafeHtml {
           <p class="glam-script-sub" aria-hidden="true">meets confidence</p>
           <h1>Prices from ${formatNaira(from)}</h1>
           <p class="glam-hero-note">New drops every week · Pay securely</p>
-          <a class="glam-button" href="#products" data-testid="hero-shop">Shop now</a>
+          <a class="glam-button" href="${CATALOG_HASH}" data-catalog-open data-testid="hero-shop"
+            >Shop now</a
+          >
         </div>
         <div class="glam-hero-photo">
           <img src="${view.heroUrl}" alt="" fetchpriority="high" />
@@ -517,7 +519,7 @@ export function glamPage(view: DemoView): SafeHtml {
       <div class="glam-footer-cols">
         <div>
           <h3>Shop</h3>
-          ${catalogLink('All products')}<a href="#arrivals">New arrivals</a>
+          ${catalogLink('Shop')}<a href="#arrivals">New arrivals</a>
         </div>
         <div>
           <h3>Help</h3>

@@ -626,7 +626,7 @@ export function biteReference(): SafeHtml {
     name: 'HotBite',
     menu: [
       { label: 'About', href: '#about' },
-      { label: 'Products', href: '#products' },
+      { label: 'Shop', href: CATALOG_HASH },
       { label: 'Jobs', href: '#jobs' },
       { label: 'Locations', href: '#locations' },
       { label: 'Contact', href: '#contact' },
@@ -794,7 +794,7 @@ export function biteReference(): SafeHtml {
       tagline: '🔥 Great Food, Amazing Experience - Visit Us Today!',
       pages: [
         { label: 'About', href: '#about' },
-        { label: 'Products', href: '#products' },
+        { label: 'Shop', href: CATALOG_HASH },
         { label: 'Jobs', href: '#jobs' },
         { label: 'Locations', href: '#locations' },
         { label: 'Contact', href: '#contact' },
@@ -875,7 +875,7 @@ export function bitePage(view: DemoView): SafeHtml {
     name,
     menu: [
       { label: 'About', href: '#about' },
-      { label: 'Products', href: '#products' },
+      { label: 'Shop', href: CATALOG_HASH },
       { label: 'Menu', href: '#menu' },
       { label: 'Locations', href: '#locations' },
       { label: 'Contact', href: '#contact' },
@@ -967,14 +967,14 @@ export function bitePage(view: DemoView): SafeHtml {
       tagline: `🔥 Great Food, Amazing Experience - Order from ${name} Today!`,
       pages: [
         { label: 'About', href: '#about' },
-        { label: 'Products', href: '#products' },
+        { label: 'Shop', href: CATALOG_HASH },
         { label: 'Menu', href: '#menu' },
         { label: 'Locations', href: '#locations' },
         { label: 'Contact', href: '#contact' },
       ],
       products: [
         ...groups.slice(0, 4).map((group) => ({ label: group, href: '#menu' })),
-        { label: 'All products', href: CATALOG_HASH },
+        { label: 'Shop', href: CATALOG_HASH },
       ],
       subscribe: 'Subscribe for exclusive deals and updates',
       legal: [`© ${new Date().getFullYear()} ${name}`, 'Sample by Eumasom'],

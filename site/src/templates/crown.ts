@@ -485,10 +485,9 @@ function helpers(shop: NonNullable<CrownContent['shop']>, lazy: string) {
 const MENU: Link[] = [
   { label: 'Home', href: '#top' },
   { label: 'Collections', href: '#collections' },
-  { label: 'Shop', href: '#products' },
-  { label: 'Hair color', href: '#story' },
-  { label: 'Wigs', href: '#products' },
-  { label: 'Blog', href: '#care' },
+  { label: 'Shop', href: CATALOG_HASH },
+  { label: 'Our story', href: '#story' },
+  { label: 'Hair care', href: '#care' },
   { label: 'Contact us', href: '#questions' },
 ];
 
@@ -606,7 +605,7 @@ export function crownPage(view: DemoView): SafeHtml {
     menu: [
       { label: 'Home', href: '#top' },
       { label: 'Collections', href: '#collections' },
-      { label: 'Shop', href: '#products' },
+      { label: 'Shop', href: CATALOG_HASH },
       { label: 'Our story', href: '#story' },
       { label: hair ? 'Hair care' : 'How to order', href: '#care' },
       { label: 'Contact us', href: '#questions' },
