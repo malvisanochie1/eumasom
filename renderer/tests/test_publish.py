@@ -83,8 +83,46 @@ def make_publisher(storage, session):
     publisher._session = session
     publisher._storage = storage
     publisher._site = "s"
+    publisher._project = ""
     publisher._hosting = ("https://media.example.com", "https://s3.example.com", "")
     return publisher
+
+
+class PruningSession(FakeSession):
+    """Firebase with eight finished versions on one site; the second newest is live."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.deleted: list[str] = []
+        self.retention: dict | None = None
+        names = [f"sites/s/versions/v{n}" for n in range(8)]
+        self.versions = [
+            {"name": name, "status": "FINALIZED", "createTime": f"2026-12-{10 + n:02d}T00:00:00Z"}
+            for n, name in enumerate(names)
+        ]
+        self.live = "sites/s/versions/v1"
+
+    def request(self, method, url, json=None, timeout=None):
+        if method == "PATCH" and "channels/live" in url:
+            self.retention = json
+            return FakeResponse()
+        if method == "GET" and url.endswith("channels/live"):
+            return FakeResponse({"release": {"version": {"name": self.live}}})
+        if method == "GET" and "/versions?" in url:
+            return FakeResponse({"versions": self.versions})
+        if method == "DELETE":
+            self.deleted.append(url.rsplit("/v1beta1/", 1)[1])
+            return FakeResponse()
+        return super().request(method, url, json, timeout)
+
+
+def test_old_versions_are_deleted_so_free_storage_never_fills() -> None:
+    session = PruningSession()
+    publisher = make_publisher(FakeStorage(), session)
+    assert publisher.prune() == 2
+    # The five newest stay, and so does the live one even though it is old.
+    assert sorted(session.deleted) == ["sites/s/versions/v0", "sites/s/versions/v2"]
+    assert session.retention == {"retainedReleaseCount": 5}
 
 
 def test_gzip_is_deterministic() -> None:

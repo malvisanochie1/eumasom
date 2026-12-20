@@ -9,6 +9,7 @@ uploaded again if Firebase ever asks for it.
 import gzip
 import hashlib
 import json
+import sys
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
@@ -25,6 +26,9 @@ MANIFEST_KEY = "site/manifest.json"
 TRAFFIC_KEY = "site/traffic.json"
 POPULATE_BATCH = 1000
 TIMEOUT = 60
+# Releases kept on each site. Every publish makes a new version, and old versions count
+# against the free Hosting storage until they are deleted.
+KEEP_RELEASES = 5
 
 
 def gzip_bytes(data: bytes) -> bytes:
@@ -148,9 +152,9 @@ class FirebasePublisher:
         storage_endpoint: str,
         dashboard_url: str = "",
     ) -> None:
-        credentials = service_account.Credentials.from_service_account_info(
-            json.loads(service_account_json), scopes=SCOPES
-        )
+        info = json.loads(service_account_json)
+        credentials = service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
+        self._project = str(info.get("project_id", ""))
         self._session = AuthorizedSession(credentials)
         self._storage = storage
         self._site = site
@@ -174,6 +178,13 @@ class FirebasePublisher:
                 self._storage.put_bytes(stored_copy_key(digest), gzipped, "application/gzip")
             manifest[path] = digest
 
+        try:
+            removed = self.prune()
+            if removed:
+                sys.stderr.write(f"[publish] deleted {removed} old Hosting versions\n")
+        except RuntimeError as error:
+            # Cleaning up must never stop a publish; the next run tries again.
+            sys.stderr.write(f"[publish] could not delete old Hosting versions: {error}\n")
         # Today's choice of host is read at the last moment, so a publish never undoes a switch.
         traffic = self._storage.get_json_or(TRAFFIC_KEY, {})
         redirect_to = traffic.get("target", "") if traffic.get("mode") == "github" else ""
@@ -203,6 +214,47 @@ class FirebasePublisher:
         self._forget_unused(manifest)
         return uploaded
 
+    def prune(self) -> int:
+        """Keeps only the newest releases on every site in the project and deletes older versions.
+
+        This covers the dashboard sites too, whose deploys add a version each time. Returns how
+        many versions were deleted.
+        """
+        sites = [self._site]
+        if self._project:
+            listed = self._call("GET", f"{API}/projects/{self._project}/sites", None)
+            sites = [site["name"].rsplit("/", 1)[-1] for site in listed.get("sites", [])] or sites
+        deleted = 0
+        for site in sites:
+            self._call(
+                "PATCH",
+                f"{API}/sites/{site}/channels/live?updateMask=retainedReleaseCount",
+                {"retainedReleaseCount": KEEP_RELEASES},
+            )
+            deleted += self._delete_old_versions(site)
+        return deleted
+
+    def _delete_old_versions(self, site: str) -> int:
+        live = self._call("GET", f"{API}/sites/{site}/channels/live", None)
+        live_version = live.get("release", {}).get("version", {}).get("name", "")
+        finished: list[dict] = []
+        token = ""
+        while True:
+            query = "pageSize=100" + (f"&pageToken={token}" if token else "")
+            page = self._call("GET", f"{API}/sites/{site}/versions?{query}", None)
+            finished += [v for v in page.get("versions", []) if v.get("status") == "FINALIZED"]
+            token = page.get("nextPageToken", "")
+            if not token:
+                break
+        finished.sort(key=lambda v: v.get("createTime", ""), reverse=True)
+        deleted = 0
+        for version in finished[KEEP_RELEASES:]:
+            if version["name"] == live_version:
+                continue
+            self._call("DELETE", f"{API}/{version['name']}", None)
+            deleted += 1
+        return deleted
+
     def _forget_unused(self, manifest: dict[str, str]) -> None:
         in_use = set(manifest.values())
         for key, _ in self._storage.list_keys("site/files/"):
@@ -210,7 +262,7 @@ class FirebasePublisher:
             if digest not in in_use:
                 self._storage.delete(key)
 
-    def _call(self, method: str, url: str, body: dict) -> dict:
+    def _call(self, method: str, url: str, body: dict | None) -> dict:
         response = self._session.request(method, url, json=body, timeout=TIMEOUT)
         if not response.ok:
             try:
