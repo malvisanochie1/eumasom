@@ -59,6 +59,7 @@ class Draft(BaseModel, extra="allow"):
         "zest",
         "platter",
         "ember",
+        "noir",
     ]
     business: Business
     sourcePhotos: list[str] = Field(min_length=1, max_length=24)  # noqa: N815

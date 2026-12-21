@@ -53,6 +53,7 @@ CUTOUT_TEMPLATES = frozenset(
         "zest",
         "platter",
         "ember",
+        "noir",
     }
 )
 # Designs that also feature a second dish further down the page.

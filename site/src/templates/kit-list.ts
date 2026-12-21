@@ -18,6 +18,7 @@ export const KIT_TEMPLATES = [
   'zest',
   'platter',
   'ember',
+  'noir',
 ] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
@@ -217,6 +218,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Creating memories one dish at a time',
       extension: 'webp',
       photos: ['hero', 'a1', 'b1', 'm1'],
+      contact: '#contact',
+    },
+  },
+  noir: {
+    title: 'Noir',
+    about: 'restaurant',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Playfair+Display:wght@500;600&display=swap',
+    reference: {
+      name: 'Velvet Table',
+      line: 'Fine dining, fresh ingredients and flavours you remember',
+      extension: 'webp',
+      photos: ['hero', 'd1', 'd2', 'd3'],
       contact: '#contact',
     },
   },
