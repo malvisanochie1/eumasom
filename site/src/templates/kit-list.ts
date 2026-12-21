@@ -17,6 +17,7 @@ export const KIT_TEMPLATES = [
   'stack',
   'zest',
   'platter',
+  'ember',
 ] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
@@ -203,6 +204,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Bold flavours and a table waiting for you',
       extension: 'webp',
       photos: ['hero', 'p1', 'p2', 'p3'],
+      contact: '#contact',
+    },
+  },
+  ember: {
+    title: 'Ember',
+    about: 'restaurant',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Rubik:wght@400;500;600&display=swap',
+    reference: {
+      name: 'Ember House',
+      line: 'Creating memories one dish at a time',
+      extension: 'webp',
+      photos: ['hero', 'a1', 'b1', 'm1'],
       contact: '#contact',
     },
   },

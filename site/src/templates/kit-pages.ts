@@ -13,6 +13,7 @@ import { chicPage, chicReference } from './chic';
 import { stackPage, stackReference } from './stack';
 import { zestPage, zestReference } from './zest';
 import { platterPage, platterReference } from './platter';
+import { emberPage, emberReference } from './ember';
 import type { DemoView } from './view';
 
 /** Each newer design's business page and reference copy. */
@@ -33,4 +34,5 @@ export const KIT_PAGES: Record<
   stack: { page: stackPage, reference: stackReference },
   zest: { page: zestPage, reference: zestReference },
   platter: { page: platterPage, reference: platterReference },
+  ember: { page: emberPage, reference: emberReference },
 };
