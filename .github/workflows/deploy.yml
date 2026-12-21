@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
@@ -129,7 +129,7 @@ jobs:
           fi
 
       - if: steps.ready.outputs.ok == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
@@ -220,7 +220,7 @@ jobs:
           fi
 
       - if: steps.ready.outputs.ok == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
@@ -436,7 +436,7 @@ jobs:
           fi
 
       - if: steps.ready.outputs.ok == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
@@ -498,7 +498,7 @@ jobs:
           fi
 
       - if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
