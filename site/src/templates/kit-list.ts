@@ -14,6 +14,7 @@ export const KIT_TEMPLATES = [
   'pearl',
   'nova',
   'chic',
+  'stack',
 ] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
@@ -161,6 +162,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Wear your confidence',
       extension: 'webp',
       photos: ['model', 'c1', 'n2', 'rack'],
+      contact: '#contact',
+    },
+  },
+  stack: {
+    title: 'Stack',
+    about: 'burger shop',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Inter:wght@400;500;600&family=Kanit:wght@500;600&display=swap',
+    reference: {
+      name: 'Bunstack',
+      line: 'Handcrafted burgers, crispy sides and cold drinks',
+      extension: 'webp',
+      photos: ['hero', 'b1', 'b2', 'm2'],
       contact: '#contact',
     },
   },

@@ -10,6 +10,7 @@ import { fernPage, fernReference } from './fern';
 import { pearlPage, pearlReference } from './pearl';
 import { novaPage, novaReference } from './nova';
 import { chicPage, chicReference } from './chic';
+import { stackPage, stackReference } from './stack';
 import type { DemoView } from './view';
 
 /** Each newer design's business page and reference copy. */
@@ -27,4 +28,5 @@ export const KIT_PAGES: Record<
   pearl: { page: pearlPage, reference: pearlReference },
   nova: { page: novaPage, reference: novaReference },
   chic: { page: chicPage, reference: chicReference },
+  stack: { page: stackPage, reference: stackReference },
 };
