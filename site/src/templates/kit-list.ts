@@ -16,6 +16,7 @@ export const KIT_TEMPLATES = [
   'chic',
   'stack',
   'zest',
+  'platter',
 ] as const;
 
 export type KitTemplate = (typeof KIT_TEMPLATES)[number];
@@ -189,6 +190,19 @@ export const KIT_INFO: Record<KitTemplate, KitInfo> = {
       line: 'Fresh breakfasts, big lunches and cosy dinners',
       extension: 'webp',
       photos: ['hero', 'm1', 'm2', 'bowl'],
+      contact: '#contact',
+    },
+  },
+  platter: {
+    title: 'Platter',
+    about: 'restaurant',
+    fonts:
+      'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap',
+    reference: {
+      name: 'Green Plate',
+      line: 'Bold flavours and a table waiting for you',
+      extension: 'webp',
+      photos: ['hero', 'p1', 'p2', 'p3'],
       contact: '#contact',
     },
   },
