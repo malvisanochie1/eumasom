@@ -693,23 +693,140 @@ html[data-template='shop'] .shop-final h2 {
 
 .shop-bag li {
   display: grid;
-  grid-template-columns: 4.2rem 1fr auto;
-  gap: 0.8rem;
+  grid-template-columns: 4.2rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'photo name price'
+    'photo qty remove';
+  gap: 0.35rem 0.8rem;
   align-items: center;
-  padding: 0.6rem 0;
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--line);
 }
 
 .shop-bag img {
+  grid-area: photo;
   width: 4.2rem;
   height: 5rem;
   object-fit: cover;
   border-radius: 0.7rem;
 }
 
+.shop-bag-name {
+  grid-area: name;
+  min-width: 0;
+}
+
+.shop-bag-name b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .shop-bag small {
   display: block;
   color: var(--muted);
+}
+
+.shop-bag-price {
+  grid-area: price;
+  text-align: right;
+}
+
+.shop-qty {
+  grid-area: qty;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.shop-qty button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.shop-qty svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.shop-qty output {
+  min-width: 1.6rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.shop-bag-remove {
+  grid-area: remove;
+  justify-self: end;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: 0.82rem var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.shop-bag-remove:hover {
+  color: var(--ink);
+}
+
+.shop-bag .shop-empty {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 3rem 0;
+  border: 0;
+  text-align: center;
+}
+
+.shop-empty span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.shop-steps {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.8rem 1.2rem 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.shop-steps[hidden] {
+  display: none;
+}
+
+.shop-steps li {
+  flex: 1;
+  padding-top: 0.45rem;
+  border-top: 3px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.shop-steps li.is-on {
+  border-color: var(--accent);
+  color: var(--ink);
 }
 
 .shop-checkout label {
@@ -721,12 +838,30 @@ html[data-template='shop'] .shop-final h2 {
 }
 
 .shop-checkout input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   padding: 0.85rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: 0.8rem;
   background: var(--card);
   color: var(--ink);
   font: 1rem var(--font-body);
+}
+
+.shop-checkout input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.shop-delivery.is-checked input:invalid {
+  border-color: #d64545;
+}
+
+.shop-checkout input[readonly] {
+  color: var(--muted);
+  cursor: default;
+  letter-spacing: 0.06em;
 }
 
 .shop-hint {
@@ -755,7 +890,7 @@ html[data-template='shop'] .shop-final h2 {
   cursor: pointer;
 }
 
-.shop-pay-options button[aria-pressed='true'] {
+.shop-pay-options button[aria-checked='true'] {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
@@ -771,19 +906,115 @@ html[data-template='shop'] .shop-final h2 {
   height: 1.2rem;
 }
 
-.shop-card-form {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.4rem 1rem;
+.shop-pay-sheet {
   margin-top: 1rem;
-  padding: 1rem;
+  padding: 1rem 1rem 0.2rem;
+  border: 1px solid var(--line);
   border-radius: 0.9rem;
-  background: var(--card);
-  font-size: 0.9rem;
 }
 
-.shop-card-form span {
+.shop-pay-sheet[hidden] {
+  display: none;
+}
+
+.shop-pay-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.shop-account {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0.6rem 0;
+}
+
+.shop-account dt {
   color: var(--muted);
+}
+
+.shop-account dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.shop-secure {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.shop-secure svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.shop-paying {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 4rem 0;
+  text-align: center;
+}
+
+.shop-paying p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.shop-spinner {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: shop-spin 0.9s linear infinite;
+}
+
+@keyframes shop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.shop-own {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.6rem;
+  padding: 1.1rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.shop-own p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.shop-own a {
+  justify-self: start;
+  margin-top: 0.3rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
 }
 
 .shop-done {
@@ -827,6 +1058,10 @@ html[data-template='shop'] .shop-final h2 {
   border-top: 1px solid var(--line);
 }
 
+.shop-totals[hidden] {
+  display: none;
+}
+
 .shop-totals dt {
   color: var(--muted);
 }
@@ -850,6 +1085,10 @@ html[data-template='shop'] .shop-final h2 {
 .shop-checkout-foot .shop-button {
   width: 100%;
   justify-content: center;
+}
+
+.shop-checkout-foot .shop-button[hidden] {
+  display: none;
 }
 
 /* Wider screens --------------------------------------------------------- */

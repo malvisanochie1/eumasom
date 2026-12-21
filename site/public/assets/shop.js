@@ -250,20 +250,32 @@
   // The header and the product page each show how many pieces are in the bag.
   const counts = document.querySelectorAll('[data-cart-count]');
   const list = dialog.querySelector('[data-bag]');
+  const rowTemplate = dialog.querySelector('[data-bag-row]');
   const totals = dialog.querySelector('[data-totals]');
   const title = dialog.querySelector('[data-checkout-title]');
   const next = dialog.querySelector('[data-checkout-next]');
   const stages = dialog.querySelectorAll('[data-stage]');
+  const steps = dialog.querySelectorAll('[data-steps] li');
+  const delivery = dialog.querySelector('[data-delivery]');
   let stage = 1;
+  let method = 'card';
 
   const subtotal = () =>
     [...bag.entries()].reduce((sum, [index, qty]) => sum + data.items[index].price * qty, 0);
+  const total = () => subtotal() + data.delivery;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+  }
+
+  function setQuantity(index, qty) {
+    if (qty <= 0) bag.delete(index);
+    else bag.set(index, Math.min(qty, 20));
+    renderBag();
+    if (stage === 1) showStage(1);
   }
 
   function renderBag() {
@@ -280,22 +292,38 @@
     list.replaceChildren();
     for (const [index, qty] of bag) {
       const item = data.items[index];
-      const row = element('li');
-      const img = element('img');
+      const row = rowTemplate.content.firstElementChild.cloneNode(true);
+      const img = row.querySelector('img');
       img.src = item.photo || photos[index] || '';
-      img.alt = '';
-      const name = element('span', '', item.name);
-      name.append(element('small', '', `Qty ${qty}`));
-      row.append(img, name, element('strong', '', money(item.price * qty)));
+      row.querySelector('b').textContent = item.name;
+      row.querySelector('small').textContent = `${money(item.price)} each`;
+      row.querySelector('output').textContent = String(qty);
+      row.querySelector('.shop-bag-price').textContent = money(item.price * qty);
+      const [less, more] = row.querySelectorAll('[data-qty]');
+      less.setAttribute('aria-label', `One less ${item.name}`);
+      more.setAttribute('aria-label', `One more ${item.name}`);
+      less.addEventListener('click', () => setQuantity(index, qty - 1));
+      more.addEventListener('click', () => setQuantity(index, qty + 1));
+      const remove = row.querySelector('[data-remove]');
+      remove.setAttribute('aria-label', `Remove ${item.name}`);
+      remove.addEventListener('click', () => setQuantity(index, 0));
       list.append(row);
     }
-    if (bag.size === 0) list.append(element('li', 'shop-hint', 'Your bag is empty.'));
+    if (bag.size === 0) {
+      const empty = element('li', 'shop-empty');
+      empty.append(
+        element('strong', '', 'Your bag is empty'),
+        element('span', '', 'Add something you like and it will show here.'),
+      );
+      list.append(empty);
+    }
 
     totals.replaceChildren();
+    if (bag.size === 0) return;
     const lines = [
       ['Items', money(subtotal())],
-      ['Delivery', money(data.delivery)],
-      ['Total', money(subtotal() + data.delivery)],
+      ['Delivery', data.delivery ? money(data.delivery) : 'Free'],
+      ['Total', money(total())],
     ];
     lines.forEach(([label, value], index) => {
       const last = index === lines.length - 1;
@@ -304,24 +332,51 @@
         element('dd', last ? 'is-total' : '', value),
       );
     });
+    const amount = dialog.querySelector('[data-pay-amount]');
+    if (amount) amount.textContent = money(total());
   }
 
   function showStage(value) {
     stage = value;
     stages.forEach((section) => (section.hidden = Number(section.dataset.stage) !== stage));
-    title.textContent = ['Your bag', 'Delivery details', 'Payment', 'Order confirmed'][stage - 1];
+    steps.forEach((step, index) => {
+      step.classList.toggle('is-on', index < Math.min(stage, 3));
+      step.parentElement.hidden = stage >= 4;
+    });
+    totals.hidden = stage >= 4;
+    title.textContent = ['Your bag', 'Delivery details', 'Payment', 'Order confirmed', 'Payment'][
+      stage - 1
+    ];
+    next.disabled = stage === 5;
+    next.hidden = stage === 5;
+    const empty = bag.size === 0;
     next.textContent =
       stage === 1
-        ? 'Checkout'
+        ? empty
+          ? 'Start shopping'
+          : 'Checkout'
         : stage === 2
           ? 'Continue to payment'
           : stage === 3
-            ? `Pay ${money(subtotal() + data.delivery)}`
+            ? method === 'card'
+              ? `Pay ${money(total())}`
+              : 'I have sent the money'
             : 'Continue shopping';
   }
 
+  /** After a paid order the shop starts fresh: an empty bag and every Add button back. */
+  function resetShop() {
+    bag.clear();
+    renderBag();
+    document
+      .querySelectorAll('[data-add].is-added, [data-viewer-add].is-added')
+      .forEach((button) => button.classList.remove('is-added'));
+    delivery?.reset();
+    delivery?.classList.remove('is-checked');
+  }
+
   function add(index) {
-    bag.set(index, (bag.get(index) || 0) + 1);
+    bag.set(index, Math.min((bag.get(index) || 0) + 1, 20));
     renderBag();
   }
 
@@ -517,7 +572,6 @@
 
   document.querySelectorAll('[data-cart-open]').forEach((button) =>
     button.addEventListener('click', () => {
-      if (bag.size === 0) add(0);
       showStage(1);
       dialog.showModal();
     }),
@@ -528,39 +582,77 @@
     if (event.target === dialog) dialog.close();
   });
 
-  dialog
-    .querySelectorAll('.shop-pay-options button')
-    .forEach((button, _index, all) =>
-      button.addEventListener('click', () =>
-        all.forEach((other) => other.setAttribute('aria-pressed', String(other === button))),
-      ),
-    );
+  dialog.querySelectorAll('[data-method]').forEach((button, _index, all) =>
+    button.addEventListener('click', () => {
+      method = button.dataset.method;
+      all.forEach((other) => other.setAttribute('aria-checked', String(other === button)));
+      dialog
+        .querySelectorAll('[data-pay]')
+        .forEach((sheet) => (sheet.hidden = sheet.dataset.pay !== method));
+      showStage(3);
+    }),
+  );
+
+  // The film capture walks the checkout with a sample customer already filled in.
+  if (isCapture && delivery) {
+    delivery.elements.name.value = 'Chiamaka Obi';
+    delivery.elements.phone.value = '0803 000 0000';
+    delivery.elements.address.value = '14 Admiralty Way, Lekki';
+  }
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, isCapture ? 0 : ms));
+
+  async function pay() {
+    const paid = total();
+    const pieces = [...bag.values()].reduce((sum, qty) => sum + qty, 0);
+    const phone = delivery?.elements.phone.value.trim();
+    const text = dialog.querySelector('[data-paying-text]');
+    showStage(5);
+    text.textContent = method === 'card' ? 'Processing payment…' : 'Looking for your transfer…';
+    await wait(1300);
+    text.textContent = 'Confirming with the bank…';
+    await wait(900);
+    const code = (data.seed || 'shop')
+      .replace(/[^a-z0-9]/gi, '')
+      .slice(-4)
+      .toUpperCase();
+    const number = 1000 + Math.floor(Math.random() * 9000);
+    dialog.querySelector('[data-order-ref]').textContent =
+      `Order #${code}-${number} · ${pieces} ${pieces === 1 ? 'item' : 'items'} · ${money(paid)}`;
+    dialog.querySelector('[data-order-note]').textContent = phone
+      ? `Confirmed by the bank, not a screenshot. Your receipt is on its way to ${phone}.`
+      : 'Confirmed by the bank, not a screenshot. Your receipt is on its way.';
+    resetShop();
+    showStage(4);
+  }
 
   next.addEventListener('click', () => {
     if (stage === 4) {
       dialog.close();
       return;
     }
+    if (stage === 1 && bag.size === 0) {
+      dialog.close();
+      document.querySelector('[data-catalog-open], a[href="#all-products"]')?.click();
+      return;
+    }
+    if (stage === 2) {
+      delivery.classList.add('is-checked');
+      if (!delivery.checkValidity()) {
+        delivery.reportValidity();
+        return;
+      }
+    }
     if (stage === 3) {
-      // A short pause, as a real card payment takes a moment to confirm.
-      next.disabled = true;
-      next.textContent = 'Confirming payment…';
-      setTimeout(
-        () => {
-          next.disabled = false;
-          const code = (data.seed || 'shop')
-            .replace(/[^a-z0-9]/gi, '')
-            .slice(-4)
-            .toUpperCase();
-          dialog.querySelector('[data-order-ref]').textContent =
-            `Order #${code}-1042 · ${money(subtotal() + data.delivery)}`;
-          showStage(4);
-        },
-        isCapture ? 0 : 900,
-      );
+      pay();
       return;
     }
     showStage(stage + 1);
+  });
+
+  // Closing on the confirmation leaves a fresh shop; closing midway keeps the bag.
+  dialog.addEventListener('close', () => {
+    if (stage === 4) showStage(1);
   });
 
   renderBag();

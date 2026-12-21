@@ -328,48 +328,145 @@ export function shopPage(view: DemoView): SafeHtml {
     </script>`;
 }
 
-/** The bag and checkout. Nothing typed here ever leaves the page. */
+/** Where a business owner who likes the sample can reach Eumasom. */
+const EUMASOM_MESSAGE = 'https://ig.me/m/eumasom_media';
+
+const minus = html`<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <path d="M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+</svg>`;
+
+const lock = html`<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <rect x="5" y="10.5" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8" />
+  <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.8" />
+</svg>`;
+
+/**
+ * The bag and checkout: the bag with quantities, delivery details, a payment sheet and the
+ * confirmation. It is a preview, so nothing typed here ever leaves the page, and the card on the
+ * payment sheet is a fixed sample that cannot be edited, so nobody types a real card.
+ */
 export function checkoutDialog(): SafeHtml {
   return html`<dialog class="shop-checkout" data-checkout aria-labelledby="checkout-title">
     <div class="shop-checkout-head">
       <h2 id="checkout-title" data-checkout-title>Your bag</h2>
       <button type="button" data-checkout-close aria-label="Close">${icons.close}</button>
     </div>
+    <ol class="shop-steps" data-steps aria-label="Checkout steps">
+      <li class="is-on">Bag</li>
+      <li>Delivery</li>
+      <li>Payment</li>
+    </ol>
     <div class="shop-checkout-body">
       <section data-stage="1">
         <ul class="plain shop-bag" data-bag></ul>
+        <template data-bag-row>
+          <li>
+            <img alt="" />
+            <span class="shop-bag-name"><b></b><small></small></span>
+            <span class="shop-qty">
+              <button type="button" data-qty="-1">${minus}</button>
+              <output></output>
+              <button type="button" data-qty="1">${icons.plus}</button>
+            </span>
+            <strong class="shop-bag-price"></strong>
+            <button class="shop-bag-remove" type="button" data-remove>Remove</button>
+          </li>
+        </template>
       </section>
       <section data-stage="2" hidden>
-        <p class="shop-hint">This is a preview. Nothing you type here is sent anywhere.</p>
-        <label>Full name<input type="text" autocomplete="off" value="Chiamaka Obi" /></label>
-        <label>Phone number<input type="tel" autocomplete="off" value="0803 000 0000" /></label>
-        <label
-          >Delivery address<input type="text" autocomplete="off" value="14 Admiralty Way, Lekki"
-        /></label>
+        <form class="shop-delivery" data-delivery novalidate>
+          <label
+            >Full name<input
+              name="name"
+              type="text"
+              autocomplete="off"
+              placeholder="Your name"
+              required
+              minlength="2"
+          /></label>
+          <label
+            >Phone number<input
+              name="phone"
+              type="tel"
+              autocomplete="off"
+              placeholder="0803 000 0000"
+              required
+              pattern="[+0-9 ]{10,16}"
+          /></label>
+          <label
+            >Delivery address<input
+              name="address"
+              type="text"
+              autocomplete="off"
+              placeholder="House number, street and area"
+              required
+              minlength="6"
+          /></label>
+          <p class="shop-hint">This is a preview. Nothing you type here is sent anywhere.</p>
+        </form>
       </section>
       <section data-stage="3" hidden>
-        <div class="shop-pay-options">
-          <button type="button" aria-pressed="true">
+        <div class="shop-pay-options" role="radiogroup" aria-label="Payment method">
+          <button type="button" role="radio" aria-checked="true" data-method="card">
             ${icons.card} Card<small>Verve, Visa, Mastercard</small>
           </button>
-          <button type="button" aria-pressed="false">
-            Bank transfer<small>Confirmed automatically</small>
+          <button type="button" role="radio" aria-checked="false" data-method="transfer">
+            ${icons.bolt} Bank transfer<small>Confirmed automatically</small>
           </button>
         </div>
-        <div class="shop-card-form" aria-hidden="true">
-          <span>Card number</span><strong>5399 •••• •••• 2041</strong> <span>Expiry</span
-          ><strong>08/28</strong>
+        <div class="shop-pay-sheet" data-pay="card">
+          <label
+            >Card number<input
+              type="text"
+              value="5399 8300 0000 2041"
+              readonly
+              tabindex="-1"
+              aria-readonly="true"
+          /></label>
+          <div class="shop-pay-row">
+            <label
+              >Expiry<input type="text" value="08 / 28" readonly tabindex="-1" aria-readonly="true"
+            /></label>
+            <label
+              >CVV<input type="text" value="•••" readonly tabindex="-1" aria-readonly="true"
+            /></label>
+          </div>
+          <p class="shop-hint">Sample card for this preview. No money is taken.</p>
         </div>
-        <p class="shop-hint">Preview only: no payment is taken.</p>
+        <div class="shop-pay-sheet" data-pay="transfer" hidden>
+          <p class="shop-hint">Transfer the total to this account. It confirms by itself.</p>
+          <dl class="shop-account">
+            <dt>Bank</dt>
+            <dd>Sample Bank</dd>
+            <dt>Account number</dt>
+            <dd>0123 456 789</dd>
+            <dt>Amount</dt>
+            <dd data-pay-amount></dd>
+          </dl>
+          <p class="shop-hint">Sample account for this preview. Please do not send money.</p>
+        </div>
+        <p class="shop-secure">${lock} Payments are encrypted and confirmed by the bank.</p>
       </section>
       <section data-stage="4" hidden>
         <div class="shop-done">
           <span class="shop-done-tick">${icons.check}</span>
           <h3>Payment confirmed</h3>
           <p data-order-ref></p>
-          <p class="shop-hint">
-            Confirmed by the bank, not a screenshot. Your receipt is on its way.
+          <p class="shop-hint" data-order-note></p>
+        </div>
+        <aside class="shop-own">
+          <strong>This is a sample shop.</strong>
+          <p>
+            When this shop is live, your customers order and pay right here, by card or transfer,
+            and the money goes straight to your account.
           </p>
+          <a href="${EUMASOM_MESSAGE}" target="_blank" rel="noopener">Get this shop</a>
+        </aside>
+      </section>
+      <section data-stage="5" hidden>
+        <div class="shop-paying" role="status">
+          <span class="shop-spinner" aria-hidden="true"></span>
+          <p data-paying-text>Processing payment…</p>
         </div>
       </section>
       <dl class="shop-totals" data-totals></dl>
