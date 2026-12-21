@@ -40,7 +40,7 @@ from .storage import Storage
 HERO_WIDTH = 1600
 # Designs that float one dish, cut from its background, on their own backdrop.
 CUTOUT_TEMPLATES = frozenset(
-    {"bite", "feast", "crown", "savor", "bare", "fern", "nova", "chic", "stack"}
+    {"bite", "feast", "crown", "savor", "bare", "fern", "nova", "chic", "stack", "zest"}
 )
 # Designs that also feature a second dish further down the page.
 SECOND_CUTOUT_TEMPLATES = frozenset({"feast", "zest"})
@@ -403,6 +403,41 @@ def run_jobs(storage: Storage, config: Config, root: Path, font_dir: Path) -> Ru
     return state
 
 
+def add_missing_cutouts(storage: Storage, slug: str, sample: dict, page_dir: Path) -> bool:
+    """A sample moved to a design that floats a cut-out gets one made from its own photos, so
+    the rebuilt page looks the way the design was drawn. Returns whether the sample changed."""
+    template = sample.get("template")
+    if sample.get("niche") not in SHOP_NICHES or template not in CUTOUT_TEMPLATES:
+        return False
+    photos = sample.get("photos") or {}
+    wanted = 2 if template in SECOND_CUTOUT_TEMPLATES else 1
+    have = 1 if photos.get("cutout") else 0
+    have += 1 if photos.get("offerCutout") else 0
+    if have >= wanted:
+        return False
+    kinds = photos.get("kinds") or []
+    images: list[tuple[object, str | None]] = []
+    for index, key in enumerate(photos.get("gallery") or []):
+        try:
+            images.append(
+                (decode(storage.get_bytes(key)), kinds[index] if index < len(kinds) else None)
+            )
+        except Exception:  # noqa: BLE001, S112 (an unreadable photo is left out)
+            continue
+    if not images:
+        return False
+    worn = [entry for entry in images if entry[1] == "worn"]
+    pool = (worn or images) if template in PERSON_CUTOUT_TEMPLATES else images
+    cuts = hero_cutouts(storage, slug, pool, page_dir, wanted)
+    if not cuts:
+        return False
+    photos["cutout"] = cuts[0]
+    if len(cuts) > 1:
+        photos["offerCutout"] = cuts[1]
+    sample["photos"] = photos
+    return True
+
+
 def rebuild_pages(
     storage: Storage, config: Config, root: Path, skip: set[str], only: set[str] | None = None
 ) -> dict[str, str]:
@@ -428,6 +463,8 @@ def rebuild_pages(
                 except Exception:  # noqa: BLE001 (storage limits: keep serving from storage)
                     media_base = config.media_base_url
                     break
+            if add_missing_cutouts(storage, slug, sample, page_dir):
+                storage.put_json(key, sample)
             build_page(
                 config.site_cli,
                 sample,

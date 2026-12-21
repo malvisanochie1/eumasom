@@ -13,6 +13,10 @@ on:
         description: Re-check the photos of every older sample in this run
         type: boolean
         default: false
+      refresh_unsent:
+        description: Give every business not yet messaged a fresh design and the new two-part message (no search this run)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -72,8 +76,10 @@ jobs:
           cache: pnpm
       - if: steps.ready.outputs.ok == 'true'
         run: pnpm install --frozen-lockfile --filter @eumasom/pipeline...
-      - if: steps.ready.outputs.ok == 'true'
+      - if: steps.ready.outputs.ok == 'true' && !inputs.refresh_unsent
         run: pnpm --filter @eumasom/pipeline daily
+      - if: steps.ready.outputs.ok == 'true' && inputs.refresh_unsent
+        run: pnpm --filter @eumasom/pipeline refresh
       # GitHub often skips the publisher's ten-minute schedule when busy, so start it now:
       # samples queued by this run are filmed and published straight away.
       - if: steps.ready.outputs.ok == 'true'

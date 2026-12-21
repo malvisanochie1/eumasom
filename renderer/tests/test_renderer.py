@@ -227,3 +227,35 @@ def test_person_designs_cut_out_a_photo_of_the_item_being_worn(tmp_path, monkeyp
     assert seen[1] == ["product", "worn", "product"]
     assert "bare" in main.CUTOUT_TEMPLATES
     assert main.PERSON_CUTOUT_TEMPLATES <= main.CUTOUT_TEMPLATES
+
+
+def test_a_sample_moved_to_a_cutout_design_gets_its_cutouts_on_rebuild(tmp_path, monkeypatch):
+    from eumasom_renderer import main
+
+    asked: list[int] = []
+
+    def fake_cutouts(storage, slug, pool, media_dir, keep=1):
+        asked.append(keep)
+        return [f"media/{slug}/hero-cut.webp", f"media/{slug}/offer-cut.webp"][:keep]
+
+    rng = np.random.default_rng(5)
+    image = rng.integers(0, 255, (700, 600, 3), dtype=np.uint8)
+    photo = cv2.imencode(".jpg", image)[1].tobytes()
+
+    class Storage:
+        def get_bytes(self, key) -> bytes:
+            return photo
+
+    monkeypatch.setattr(main, "hero_cutouts", fake_cutouts)
+    sample = {
+        "niche": "food",
+        "template": "zest",
+        "photos": {"gallery": ["media/s/photo-1.webp"], "kinds": ["product"]},
+    }
+    assert main.add_missing_cutouts(Storage(), "s", sample, tmp_path)
+    assert sample["photos"]["cutout"] == "media/s/hero-cut.webp"
+    assert sample["photos"]["offerCutout"] == "media/s/offer-cut.webp"
+    # Already cut, or a design without a cut-out: nothing to do.
+    assert not main.add_missing_cutouts(Storage(), "s", sample, tmp_path)
+    assert not main.add_missing_cutouts(Storage(), "s", {**sample, "template": "glam"}, tmp_path)
+    assert asked == [2]
