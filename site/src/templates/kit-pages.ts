@@ -11,6 +11,7 @@ import { pearlPage, pearlReference } from './pearl';
 import { novaPage, novaReference } from './nova';
 import { chicPage, chicReference } from './chic';
 import { stackPage, stackReference } from './stack';
+import { zestPage, zestReference } from './zest';
 import type { DemoView } from './view';
 
 /** Each newer design's business page and reference copy. */
@@ -29,4 +30,5 @@ export const KIT_PAGES: Record<
   nova: { page: novaPage, reference: novaReference },
   chic: { page: chicPage, reference: chicReference },
   stack: { page: stackPage, reference: stackReference },
+  zest: { page: zestPage, reference: zestReference },
 };

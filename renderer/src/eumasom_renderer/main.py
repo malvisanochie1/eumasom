@@ -43,7 +43,7 @@ CUTOUT_TEMPLATES = frozenset(
     {"bite", "feast", "crown", "savor", "bare", "fern", "nova", "chic", "stack"}
 )
 # Designs that also feature a second dish further down the page.
-SECOND_CUTOUT_TEMPLATES = frozenset({"feast"})
+SECOND_CUTOUT_TEMPLATES = frozenset({"feast", "zest"})
 # Designs whose cut-out is a person standing on the design (a circle, a shape), so a photo of
 # the item being worn is cut out first.
 PERSON_CUTOUT_TEMPLATES = frozenset({"fern", "nova", "chic"})
