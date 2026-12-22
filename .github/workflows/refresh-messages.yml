@@ -1,0 +1,65 @@
+name: Refresh unsent messages
+
+# Started by hand: rewrites every unsent message in the current wording, fixes slogan names and
+# gives never-refreshed samples a new design. It is given no Instagram login, so it can run while
+# the Daily pipeline is switched off.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Only to start the sample publisher when a page needs rebuilding.
+  actions: write
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Refresh unsent messages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      STORAGE_ENDPOINT: ${{ vars.STORAGE_ENDPOINT }}
+      STORAGE_REGION: ${{ vars.STORAGE_REGION }}
+      STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET }}
+      STORAGE_ACCESS_KEY_ID: ${{ secrets.STORAGE_ACCESS_KEY_ID }}
+      STORAGE_SECRET_ACCESS_KEY: ${{ secrets.STORAGE_SECRET_ACCESS_KEY }}
+      # The address sent to businesses: Firebase unless SAMPLE_LINKS_URL names the GitHub Pages copy.
+      SAMPLES_URL: ${{ vars.SAMPLE_LINKS_URL || format('https://{0}.web.app', vars.FIREBASE_SAMPLES_SITE) }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - name: Check the database is configured
+        id: ready
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ] || [ -z "${{ vars.FIREBASE_SAMPLES_SITE }}" ]; then
+            echo "Supabase or Firebase settings are not added yet; nothing to run."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: malvisanochie1/eumasom-core
+          token: ${{ secrets.CORE_READ_TOKEN }}
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile --filter @eumasom/pipeline...
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm --filter @eumasom/pipeline refresh
+      # Pages with a corrected name or a new design are rebuilt straight away.
+      - if: steps.ready.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run render.yml --repo "$GITHUB_REPOSITORY" --ref main
