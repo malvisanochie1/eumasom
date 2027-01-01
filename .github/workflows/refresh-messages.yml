@@ -48,7 +48,7 @@ jobs:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
       - if: steps.ready.outputs.ok == 'true'
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
       - if: steps.ready.outputs.ok == 'true'
         uses: actions/setup-node@v4
         with:
