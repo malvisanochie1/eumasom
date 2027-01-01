@@ -77,7 +77,7 @@ jobs:
           repository: malvisanochie1/eumasom-core
           token: ${{ secrets.CORE_READ_TOKEN }}
           ref: ${{ needs.changes.outputs.sha }}
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -226,7 +226,7 @@ jobs:
           token: ${{ secrets.CORE_READ_TOKEN }}
           ref: ${{ needs.changes.outputs.sha }}
       - if: steps.ready.outputs.ok == 'true'
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
       - if: steps.ready.outputs.ok == 'true'
         uses: actions/setup-node@v4
         with:
@@ -442,7 +442,7 @@ jobs:
           token: ${{ secrets.CORE_READ_TOKEN }}
           ref: ${{ needs.changes.outputs.sha }}
       - if: steps.ready.outputs.ok == 'true'
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
       - if: steps.ready.outputs.ok == 'true'
         uses: actions/setup-node@v4
         with:
@@ -504,7 +504,7 @@ jobs:
           token: ${{ secrets.CORE_READ_TOKEN }}
           ref: ${{ needs.changes.outputs.sha }}
       - if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
       - if: steps.ready.outputs.ok == 'true' && env.OWNER_DASHBOARD == 'on'
         uses: actions/setup-node@v4
         with:
